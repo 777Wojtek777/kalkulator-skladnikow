@@ -38,6 +38,7 @@ select,input,button{background:#1a1a1a;color:#e6e6e6;border:1px solid #2a2a2a;bo
 .h{color:#999;font-size:.72rem;margin:16px 0 6px;text-transform:uppercase;letter-spacing:.08em}
 .top{display:flex;justify-content:space-between;gap:4px}
 .s{background:none;border:0;color:#555;padding:0 2px;font-size:1.15rem;line-height:1;flex:none;align-self:flex-start}.s.f{color:#f2b84b}
+.vs{display:flex;gap:4px;margin-top:6px}.v{flex:1;padding:6px 2px;font-size:.78rem;border-radius:8px;color:#aaa}.v.sel{border-color:#4fd1a5;color:#fff}
 </style>
 </head>
 <body>
@@ -124,7 +125,7 @@ function calc(d,g){
     glu:v('glu')+v('suc')/2+v('lac')/2+v('starch')+v('glyc'),
     fru:v('fru')+v('suc')/2};
 }
-const STEP={wat_wol:50,wat_dr:50,mie10:50,mie20:50,mlek4:100,mlek32:100,mlekS:100,maslo:10,ghee:10,ogkis:50,cukier:5,miod:10,jajko:1,zoltko:1,sm30:50,sm36:50,sokpom:100,kak_n:5,kak_a:5,ziem_g:50,ziem_s:50,banan:1,arbuz:100,kiwi:1,dakt:1};
+const STEP={wat_wol:50,wat_dr:50,mie10:50,mie20:50,mlek4:100,mlek32:100,mlekS:100,maslo:5,ghee:5,ogkis:50,cukier:10,miod:15,jajko:1,zoltko:1,sm30:50,sm36:50,sokpom:100,kak_n:5,kak_a:5,ziem_g:50,ziem_s:50,banan:1,arbuz:100,kiwi:1,dakt:1};
 const fac=d=>d.pcs?d.pcs.g:(d.dens||1);
 const nu=d=>d.pcs?'szt.':d.dens?'ml':'g';
 function bump(id,dir){
@@ -135,14 +136,24 @@ function bump(id,dir){
   save();render();
 }
 $('clr').onclick=()=>{rows=[];save();render()};
-const SHORT={wat_wol:'Wątróbka wołowa',wat_dr:'Wątróbka drobiowa',mie10:'Mielone 10%',mie20:'Mielone 20%',mlek4:'Mleko 4%',mlek32:'Mleko 3,2%',mlekS:'Mleko surowe',maslo:'Masło',ghee:'Masło klarowane',ogkis:'Ogórki kiszone',cukier:'Cukier',miod:'Miód',jajko:'Jajko',zoltko:'Żółtko',sm30:'Śmietanka 30%',sm36:'Śmietanka 36%',sokpom:'Sok pomarańczowy',kak_n:'Kakao naturalne',kak_a:'Kakao alkalizowane',ziem_g:'Ziemniaki gotowane',ziem_s:'Ziemniaki surowe',banan:'Banan',arbuz:'Arbuz',kiwi:'Kiwi',dakt:'Daktyle'};
-const GROUPS=[['Baza',['wat_wol','wat_dr','mie10','mie20','jajko','zoltko']],['Węgle',['ziem_g','ziem_s','banan','arbuz','kiwi','dakt','cukier','miod','sokpom']],['Dodatki',['mlek4','mlek32','mlekS','maslo','ghee','sm30','sm36','kak_n','kak_a','ogkis']]];
+const SHORT={wat_wol:'Wątróbka wołowa',wat_dr:'Wątróbka drobiowa',mie10:'Mielone 10%',mie20:'Mielone 20%',mlek4:'Mleko 4%',mlek32:'Mleko 3,2%',mlekS:'Mleko surowe',maslo:'Masło',ghee:'Masło klarowane',ogkis:'Ogórki kiszone',cukier:'Cukier',miod:'Miód',jajko:'Jajko',zoltko:'Żółtko',sm30:'Śmietanka 30%',sm36:'Śmietanka 36%',sokpom:'Sok pomarańczowy',kak_n:'Kakao',kak_a:'Kakao alkalizowane',ziem_g:'Ziemniaki gotowane',ziem_s:'Ziemniaki surowe',banan:'Banan',arbuz:'Arbuz',kiwi:'Kiwi',dakt:'Daktyle'};
+const VAR={mleko:{n:'Mleko',ids:['mlek4','mlek32'],labels:['4%','3,2%']},maslo:{n:'Masło',ids:['maslo','ghee'],labels:['zwykłe','klarowane']}};
+const selV={};
+const GROUPS=[['Baza',['wat_wol','wat_dr','mie10','mie20','jajko','zoltko']],['Węgle',['ziem_s','banan','arbuz','kiwi','dakt','cukier','miod','sokpom']],['Dodatki',['g:mleko','g:maslo','sm36','kak_n','ogkis']]];
+const VISIBLE=new Set(GROUPS.flatMap(g=>g[1]).flatMap(id=>id.startsWith('g:')?VAR[id.slice(2)].ids:[id]));
+rows=rows.filter(r=>VISIBLE.has(r.id));
 let favs=[];try{favs=JSON.parse(localStorage.getItem(KEY+'-fav'))||[]}catch(e){favs=[]}
 function tile(d){const r=rows.find(x=>x.id===d.id),v=r?+(r.g/fac(d)).toFixed(1):0,f=favs.includes(d.id);
   return `<div class="t${v>0?' on':''}"><div class="top"><div class="n">${SHORT[d.id]||d.n}<small>krok ${STEP[d.id]} ${nu(d)}</small></div><button class="s${f?' f':''}" data-star="${d.id}">${f?'★':'☆'}</button></div><div class="c"><button data-b="-1" data-id="${d.id}">−</button><input data-id="${d.id}" type="number" min="0" step="any" inputmode="decimal" value="${v}"><button data-b="1" data-id="${d.id}">+</button></div></div>`}
+function vtile(key){const V=VAR[key],cur=selV[key]||V.ids[0],d=byId[cur];
+  const am=id=>{const r=rows.find(x=>x.id===id);return r?+(r.g/fac(byId[id])).toFixed(1):0};
+  const chips=V.ids.map((id,i)=>`<button class="v${id===cur?' sel':''}" data-var="${key}" data-vid="${id}">${V.labels[i]}${am(id)>0?' · '+am(id):''}</button>`).join('');
+  const f=favs.includes('g:'+key),on=V.ids.some(id=>am(id)>0);
+  return `<div class="t${on?' on':''}"><div class="top"><div class="n">${V.n}<small>krok ${STEP[cur]} ${nu(d)}</small></div><button class="s${f?' f':''}" data-star="g:${key}">${f?'★':'☆'}</button></div><div class="vs">${chips}</div><div class="c"><button data-b="-1" data-id="${cur}">−</button><input data-id="${cur}" type="number" min="0" step="any" inputmode="decimal" value="${am(cur)}"><button data-b="1" data-id="${cur}">+</button></div></div>`}
 function render(){
-  const sec=(t,ids)=>ids.length?`<div class="h">${t}</div><div class="g">${ids.map(id=>tile(byId[id])).join('')}</div>`:'';
-  $('rows').innerHTML=sec('★ Ulubione',favs.filter(id=>byId[id]))+GROUPS.map(g=>sec(g[0],g[1].filter(id=>!favs.includes(id)))).join('');
+  const T=id=>id.startsWith('g:')?vtile(id.slice(2)):tile(byId[id]);
+  const sec=(t,ids)=>ids.length?`<div class="h">${t}</div><div class="g">${ids.map(T).join('')}</div>`:'';
+  $('rows').innerHTML=sec('★ Ulubione',favs.filter(id=>byId[id]||VAR[id.slice(2)]))+GROUPS.map(g=>sec(g[0],g[1].filter(id=>!favs.includes(id)))).join('');
   update();
 }
 function addG(id,g){const r=rows.find(x=>x.id===id);if(r)r.g=Math.round((r.g+g)*100)/100;else rows.push({id:id,g:Math.round(g*100)/100})}
@@ -153,7 +164,7 @@ function update(){
   $('res').innerHTML=it('kcal',fmt(t.kcal,0))+it('białko',fmt(t.p))+it('tłuszcz',fmt(t.f))+it('węgle',fmt(t.c))+it('glukoza',fmt(t.glu))+it('fruktoza',fmt(t.fru));
 }
 $('rows').addEventListener('input',e=>{const t=e.target;if(!t.dataset.id||t.dataset.b)return;let r=rows.find(x=>x.id===t.dataset.id);if(!r){r={id:t.dataset.id,g:0};rows.push(r)}r.g=Math.max(0,parseFloat(t.value)||0)*fac(byId[r.id]);t.closest('.t').classList.toggle('on',r.g>0);save();update()});
-$('rows').addEventListener('click',e=>{const st=e.target.closest('[data-star]');if(st){const id=st.dataset.star;favs=favs.includes(id)?favs.filter(x=>x!==id):favs.concat(id);try{localStorage.setItem(KEY+'-fav',JSON.stringify(favs))}catch(x){}render();return}const b=e.target.closest('[data-b]');if(!b)return;bump(b.dataset.id,+b.dataset.b)});
+$('rows').addEventListener('click',e=>{const vb=e.target.closest('[data-var]');if(vb){selV[vb.dataset.var]=vb.dataset.vid;render();return}const st=e.target.closest('[data-star]');if(st){const id=st.dataset.star;favs=favs.includes(id)?favs.filter(x=>x!==id):favs.concat(id);try{localStorage.setItem(KEY+'-fav',JSON.stringify(favs))}catch(x){}render();return}const b=e.target.closest('[data-b]');if(!b)return;bump(b.dataset.id,+b.dataset.b)});
 render();
 </script>
 </body>
