@@ -39,6 +39,7 @@ select,input,button{background:#1a1a1a;color:#e6e6e6;border:1px solid #2a2a2a;bo
 .top{display:flex;justify-content:space-between;gap:4px}
 .s{background:none;border:0;color:#555;padding:0 2px;font-size:1.15rem;line-height:1;flex:none;align-self:flex-start}.s.f{color:#f2b84b}
 .vs{display:flex;gap:4px;margin-top:6px}.v{flex:1;padding:6px 2px;font-size:.78rem;border-radius:8px;color:#aaa}.v.sel{border-color:#4fd1a5;color:#fff}
+.p{height:5px;background:#262626;border-radius:3px;margin-top:7px;overflow:hidden}.p i{display:block;height:100%}.p .lo{background:#8a7a3a}.p .ok{background:#4fd1a5}.p .hi{background:#e08a3a}.pt{font-size:.66rem;color:#888;margin-top:2px}
 </style>
 </head>
 <body>
@@ -103,13 +104,15 @@ const DANE = [
  // USDA: Potatoes raw flesh+skin (SR 11352): 77 kcal, 2,05 B, 0,09 T, 17,5 W, błonnik 2,1, cukry 0,78. Skrobia ~15,3 g -> glukoza.
  {id:'ziem_s', n:'Ziemniaki surowe', kcal:77, p:2.05, f:0.1, c:17.5, glu:0.3, fru:0.25, suc:0.2, starch:15.3},
  // USDA: Bananas raw (SR 09040): 89 kcal, 1,09 B, 0,33 T, 22,8 W, błonnik 2,6; glukoza 5,0; fruktoza 4,85; sacharoza 2,4. Skrobia (~5 g w dojrzałym) NIE liczona jako glukoza – zostaje w „inne".
- {id:'banan', n:'Banany', kcal:89, p:1.1, f:0.3, c:22.8, glu:5.0, fru:4.85, suc:2.4,pcs:{name:'szt.',g:120}},
+ {id:'banan', n:'Banany', kcal:89, p:1.1, f:0.3, c:22.8, glu:5.0, fru:4.85, suc:2.4,pcs:{name:'szt.',g:90}},
  // USDA: Watermelon raw (SR 09326): 30 kcal, 0,61 B, 0,15 T, 7,55 W; glukoza 1,58; fruktoza 3,36; sacharoza 1,21.
  {id:'arbuz', n:'Arbuz', kcal:30, p:0.6, f:0.15, c:7.55, glu:1.58, fru:3.36, suc:1.21},
  // USDA: Kiwifruit green raw (SR 09148): 61 kcal, 1,14 B, 0,52 T, 14,66 W, błonnik 3,0; glukoza 4,11; fruktoza 4,35; sacharoza 0,15.
  {id:'kiwi', n:'Kiwi', kcal:61, p:1.1, f:0.5, c:14.7, glu:4.11, fru:4.35, suc:0.15,pcs:{name:'szt.',g:70}},
  // USDA: Dates medjool (SR 09421): 277 kcal, 1,81 B, 0,15 T, 74,97 W, błonnik 6,7; glukoza ~33,7; fruktoza ~31,8; sacharoza ~0,5 (rozbicie przybliżone, zależy od odmiany/suszenia).
- {id:'dakt', n:'Daktyle (Medjool/suszone)', kcal:277, p:1.8, f:0.15, c:75.0, glu:33.7, fru:31.8, suc:0.5,pcs:{name:'szt.',g:24}}
+ {id:'dakt', n:'Daktyle (Medjool/suszone)', kcal:277, p:1.8, f:0.15, c:75.0, glu:33.7, fru:31.8, suc:0.5,pcs:{name:'szt.',g:24}},
+ // USDA: Gelatins dry powder unsweetened: 335 kcal, 85,6 B, 0,1 T, 0 W.
+ {id:'zel', n:'Żelatyna (sucha)', kcal:335, p:85.6, f:0.1, c:0}
 ];
 
 const KEY='kalkulator-skladnikow-v2';
@@ -125,7 +128,7 @@ function calc(d,g){
     glu:v('glu')+v('suc')/2+v('lac')/2+v('starch')+v('glyc'),
     fru:v('fru')+v('suc')/2};
 }
-const STEP={wat_wol:50,wat_dr:50,mie10:50,mie20:50,mlek4:100,mlek32:100,mlekS:100,maslo:5,ghee:5,ogkis:50,cukier:10,miod:15,jajko:1,zoltko:1,sm30:50,sm36:50,sokpom:100,kak_n:5,kak_a:5,ziem_g:50,ziem_s:50,banan:1,arbuz:100,kiwi:1,dakt:1};
+const STEP={wat_wol:50,wat_dr:50,mie10:50,mie20:50,mlek4:100,mlek32:100,mlekS:100,maslo:5,ghee:5,ogkis:50,cukier:10,miod:15,jajko:1,zoltko:1,sm30:50,sm36:50,sokpom:100,kak_n:5,kak_a:5,ziem_g:50,ziem_s:50,banan:1,arbuz:100,kiwi:1,dakt:1,zel:5};
 const fac=d=>d.pcs?d.pcs.g:(d.dens||1);
 const nu=d=>d.pcs?'szt.':d.dens?'ml':'g';
 function bump(id,dir){
@@ -136,20 +139,29 @@ function bump(id,dir){
   save();render();
 }
 $('clr').onclick=()=>{rows=[];save();render()};
-const SHORT={wat_wol:'Wątróbka wołowa',wat_dr:'Wątróbka drobiowa',mie10:'Mielone 10%',mie20:'Mielone 20%',mlek4:'Mleko 4%',mlek32:'Mleko 3,2%',mlekS:'Mleko surowe',maslo:'Masło',ghee:'Masło klarowane',ogkis:'Ogórki kiszone',cukier:'Cukier',miod:'Miód',jajko:'Jajko',zoltko:'Żółtko',sm30:'Śmietanka 30%',sm36:'Śmietanka 36%',sokpom:'Sok pomarańczowy',kak_n:'Kakao',kak_a:'Kakao alkalizowane',ziem_g:'Ziemniaki gotowane',ziem_s:'Ziemniaki surowe',banan:'Banan',arbuz:'Arbuz',kiwi:'Kiwi',dakt:'Daktyle'};
-const VAR={mleko:{n:'Mleko',ids:['mlek4','mlek32'],labels:['4%','3,2%']},maslo:{n:'Masło',ids:['maslo','ghee'],labels:['zwykłe','klarowane']}};
+const SHORT={wat_wol:'Wątróbka wołowa',wat_dr:'Wątróbka drobiowa',mie10:'Mielone 10%',mie20:'Mielone 20%',mlek4:'Mleko 4%',mlek32:'Mleko 3,2%',mlekS:'Mleko surowe',maslo:'Masło',ghee:'Masło klarowane',ogkis:'Ogórki kiszone',cukier:'Cukier',miod:'Miód',jajko:'Jajko',zoltko:'Żółtko',sm30:'Śmietanka 30%',sm36:'Śmietanka 36%',sokpom:'Sok pomarańczowy',kak_n:'Kakao',kak_a:'Kakao alkalizowane',ziem_g:'Ziemniaki gotowane',ziem_s:'Ziemniaki surowe',banan:'Banan',arbuz:'Arbuz',kiwi:'Kiwi',dakt:'Daktyle',zel:'Żelatyna',mlek4:'Mleko 4%'};
+const VAR={maslo:{n:'Masło',ids:['maslo','ghee'],labels:['zwykłe','klarowane']},mieso:{n:'Wołowina mielona',ids:['mie10','mie20'],labels:['10%','20%']},watr:{n:'Wątróbka',ids:['wat_dr','wat_wol'],labels:['drobiowa','wołowa']}};
 const selV={};
-const GROUPS=[['Baza',['wat_wol','wat_dr','mie10','mie20','jajko','zoltko']],['Węgle',['ziem_s','banan','arbuz','kiwi','dakt','cukier','miod','sokpom']],['Dodatki',['g:mleko','g:maslo','sm36','kak_n','ogkis']]];
+const TARGET={'mieso':[300,400],'watr':[200,200],zoltko:[6,8],mlek4:[1000,2000],ziem_s:[500,700],sokpom:[1000,2000],banan:[1,3],kak_n:[10,10],ogkis:[50,50,'opcjonalne']};
+const KCAL=3600;
+const GROUPS=[['Baza',['g:mieso','g:watr','zoltko','jajko']],['Węgle',['ziem_s','banan','sokpom','arbuz','kiwi','dakt']],['Dodatki',['mlek4','kak_n','ogkis','sm36']],['Do dobicia kcal',['g:maslo','cukier','miod','zel']]];
 const VISIBLE=new Set(GROUPS.flatMap(g=>g[1]).flatMap(id=>id.startsWith('g:')?VAR[id.slice(2)].ids:[id]));
 rows=rows.filter(r=>VISIBLE.has(r.id));
 let favs=[];try{favs=JSON.parse(localStorage.getItem(KEY+'-fav'))||[]}catch(e){favs=[]}
+function bar(key){const T=TARGET[key];if(!T)return '';
+  const ids=VAR[key]?VAR[key].ids:[key],d0=byId[ids[0]];
+  const v=ids.reduce((a,id)=>{const r=rows.find(x=>x.id===id);return a+(r?r.g/fac(byId[id]):0)},0),mn=T[0],mx=T[1];
+  const cls=v<mn?'lo':(mx>mn&&v>mx?'hi':'ok'),w=Math.min(100,v/(mx>mn?mx:mn)*100);
+  return `<div class="p"><i class="${cls}" style="width:${w}%"></i></div><div class="pt">cel ${mx>mn?mn+'–'+mx:mn} ${nu(d0)}${T[2]?' ('+T[2]+')':''}</div>`}
+function kcalBar(k){const cls=k<KCAL*0.97?'lo':(k>KCAL*1.05?'hi':'ok');
+  return `<div style="grid-column:1/-1"><div class="p"><i class="${cls}" style="width:${Math.min(100,k/KCAL*100)}%"></i></div><div class="pt">${fmt(k,0)} / ${KCAL} kcal · ${k<KCAL?'brakuje '+fmt(KCAL-k,0):'cel osiągnięty'}</div></div>`}
 function tile(d){const r=rows.find(x=>x.id===d.id),v=r?+(r.g/fac(d)).toFixed(1):0,f=favs.includes(d.id);
-  return `<div class="t${v>0?' on':''}"><div class="top"><div class="n">${SHORT[d.id]||d.n}<small>krok ${STEP[d.id]} ${nu(d)}</small></div><button class="s${f?' f':''}" data-star="${d.id}">${f?'★':'☆'}</button></div><div class="c"><button data-b="-1" data-id="${d.id}">−</button><input data-id="${d.id}" type="number" min="0" step="any" inputmode="decimal" value="${v}"><button data-b="1" data-id="${d.id}">+</button></div></div>`}
+  return `<div class="t${v>0?' on':''}"><div class="top"><div class="n">${SHORT[d.id]||d.n}<small>krok ${STEP[d.id]} ${nu(d)}</small></div><button class="s${f?' f':''}" data-star="${d.id}">${f?'★':'☆'}</button></div><div class="c"><button data-b="-1" data-id="${d.id}">−</button><input data-id="${d.id}" type="number" min="0" step="any" inputmode="decimal" value="${v}"><button data-b="1" data-id="${d.id}">+</button></div>${bar(d.id)}</div>`}
 function vtile(key){const V=VAR[key],cur=selV[key]||V.ids[0],d=byId[cur];
   const am=id=>{const r=rows.find(x=>x.id===id);return r?+(r.g/fac(byId[id])).toFixed(1):0};
   const chips=V.ids.map((id,i)=>`<button class="v${id===cur?' sel':''}" data-var="${key}" data-vid="${id}">${V.labels[i]}${am(id)>0?' · '+am(id):''}</button>`).join('');
   const f=favs.includes('g:'+key),on=V.ids.some(id=>am(id)>0);
-  return `<div class="t${on?' on':''}"><div class="top"><div class="n">${V.n}<small>krok ${STEP[cur]} ${nu(d)}</small></div><button class="s${f?' f':''}" data-star="g:${key}">${f?'★':'☆'}</button></div><div class="vs">${chips}</div><div class="c"><button data-b="-1" data-id="${cur}">−</button><input data-id="${cur}" type="number" min="0" step="any" inputmode="decimal" value="${am(cur)}"><button data-b="1" data-id="${cur}">+</button></div></div>`}
+  return `<div class="t${on?' on':''}"><div class="top"><div class="n">${V.n}<small>krok ${STEP[cur]} ${nu(d)}</small></div><button class="s${f?' f':''}" data-star="g:${key}">${f?'★':'☆'}</button></div><div class="vs">${chips}</div><div class="c"><button data-b="-1" data-id="${cur}">−</button><input data-id="${cur}" type="number" min="0" step="any" inputmode="decimal" value="${am(cur)}"><button data-b="1" data-id="${cur}">+</button></div>${bar(key)}</div>`}
 function render(){
   const T=id=>id.startsWith('g:')?vtile(id.slice(2)):tile(byId[id]);
   const sec=(t,ids)=>ids.length?`<div class="h">${t}</div><div class="g">${ids.map(T).join('')}</div>`:'';
@@ -161,9 +173,10 @@ function update(){
   const t={kcal:0,p:0,f:0,c:0,glu:0,fru:0};
   rows.forEach(r=>{const c=calc(byId[r.id],r.g);for(const k in t)t[k]+=c[k]});
   const it=(l,v)=>`<div>${l}<b>${v}</b></div>`;
-  $('res').innerHTML=it('kcal',fmt(t.kcal,0))+it('białko',fmt(t.p))+it('tłuszcz',fmt(t.f))+it('węgle',fmt(t.c))+it('glukoza',fmt(t.glu))+it('fruktoza',fmt(t.fru));
+  $('res').innerHTML=it('kcal',fmt(t.kcal,0))+it('białko',fmt(t.p))+it('tłuszcz',fmt(t.f))+it('węgle',fmt(t.c))+it('glukoza',fmt(t.glu))+it('fruktoza',fmt(t.fru))+kcalBar(t.kcal);
 }
 $('rows').addEventListener('input',e=>{const t=e.target;if(!t.dataset.id||t.dataset.b)return;let r=rows.find(x=>x.id===t.dataset.id);if(!r){r={id:t.dataset.id,g:0};rows.push(r)}r.g=Math.max(0,parseFloat(t.value)||0)*fac(byId[r.id]);t.closest('.t').classList.toggle('on',r.g>0);save();update()});
+$('rows').addEventListener('change',e=>{if(e.target.dataset.id&&!e.target.dataset.b)render()});
 $('rows').addEventListener('click',e=>{const vb=e.target.closest('[data-var]');if(vb){selV[vb.dataset.var]=vb.dataset.vid;render();return}const st=e.target.closest('[data-star]');if(st){const id=st.dataset.star;favs=favs.includes(id)?favs.filter(x=>x!==id):favs.concat(id);try{localStorage.setItem(KEY+'-fav',JSON.stringify(favs))}catch(x){}render();return}const b=e.target.closest('[data-b]');if(!b)return;bump(b.dataset.id,+b.dataset.b)});
 render();
 </script>
