@@ -54,6 +54,8 @@ html{-webkit-text-size-adjust:100%;touch-action:manipulation}*{touch-action:mani
 #res b{font-size:clamp(1.05rem,5.6vw,1.35rem)}
 .li{gap:10px}.li>div{min-width:0}.li span{white-space:nowrap;flex:none}
 .day svg{width:min(40px,10vw);height:min(40px,10vw)}
+.w{padding:calc(12px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left))}
+html,body{overflow-x:hidden;max-width:100%}
 </style>
 </head>
 <body>
@@ -179,8 +181,9 @@ function kcalBar(k){const cls=k<KCAL*0.97?'lo':(k>KCAL*1.05?'hi':'ok');
   return `<div style="grid-column:1/-1"><div class="p"><i class="${cls}" style="width:${Math.min(100,k/KCAL*100)}%"></i></div><div class="pt">${fmt(k,0)} / ${KCAL} kcal · ${k<KCAL?'brakuje '+fmt(KCAL-k,0):'cel osiągnięty'}</div></div>`}
 function tile(d){const r=rows.find(x=>x.id===d.id),v=r?+(r.g/fac(d)).toFixed(1):0,f=favs.includes(d.id);
   return `<div class="t${v>0?' on':''}"><div class="top"><div class="n">${SHORT[d.id]||d.n}<small>krok ${STEP[d.id]} ${nu(d)}</small></div><button class="s${f?' f':''}" data-star="${d.id}">${f?'★':'☆'}</button></div><div class="c"><button data-b="-1" data-id="${d.id}">−</button><input data-id="${d.id}" type="number" min="0" step="any" inputmode="decimal" value="${v}"><button data-b="1" data-id="${d.id}">+</button></div></div>`}
-function vtile(key){const V=VAR[key],cur=selV[key]||V.ids[0],d=byId[cur];
+function vtile(key){const V=VAR[key];
   const am=id=>{const r=rows.find(x=>x.id===id);return r?+(r.g/fac(byId[id])).toFixed(1):0};
+  const cur=selV[key]||V.ids.find(id=>am(id)>0)||V.ids[0],d=byId[cur];
   const chips=V.ids.map((id,i)=>`<button class="v${id===cur?' sel':''}" data-var="${key}" data-vid="${id}">${V.labels[i]}${am(id)>0?'<small>'+am(id)+' '+nu(byId[id])+'</small>':''}</button>`).join('');
   const f=favs.includes('g:'+key),on=V.ids.some(id=>am(id)>0);
   return `<div class="t${on?' on':''}"><div class="top"><div class="n">${V.n}<small>krok ${STEP[cur]} ${nu(d)}</small></div><button class="s${f?' f':''}" data-star="g:${key}">${f?'★':'☆'}</button></div><div class="vs">${chips}</div><div class="c"><button data-b="-1" data-id="${cur}">−</button><input data-id="${cur}" type="number" min="0" step="any" inputmode="decimal" value="${am(cur)}"><button data-b="1" data-id="${cur}">+</button></div></div>`}
