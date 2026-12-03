@@ -35,6 +35,9 @@ select,input,button{background:#1a1a1a;color:#e6e6e6;border:1px solid #2a2a2a;bo
 .c button{width:38px;height:36px;padding:0;font-size:1.25rem;color:#fff;flex:none}
 .c input{flex:1;min-width:0;width:100%;text-align:center;padding:7px 2px}
 #res{position:sticky;top:0;z-index:5;background:rgba(17,17,17,.94);padding-top:6px}
+.h{color:#999;font-size:.72rem;margin:16px 0 6px;text-transform:uppercase;letter-spacing:.08em}
+.top{display:flex;justify-content:space-between;gap:4px}
+.s{background:none;border:0;color:#555;padding:0 2px;font-size:1.15rem;line-height:1;flex:none;align-self:flex-start}.s.f{color:#f2b84b}
 </style>
 </head>
 <body>
@@ -136,9 +139,13 @@ function bump(id,dir){
 }
 $('clr').onclick=()=>{rows=[];save();render()};
 const SHORT={wat_wol:'Wątróbka wołowa',wat_dr:'Wątróbka drobiowa',mie10:'Mielone 10%',mie20:'Mielone 20%',mlek4:'Mleko 4%',mlek32:'Mleko 3,2%',mlekS:'Mleko surowe',maslo:'Masło',ghee:'Masło klarowane',ogkis:'Ogórki kiszone',cukier:'Cukier',miod:'Miód',jajko:'Jajko',zoltko:'Żółtko',sm30:'Śmietanka 30%',sm36:'Śmietanka 36%',sokpom:'Sok pomarańczowy',kak_n:'Kakao naturalne',kak_a:'Kakao alkalizowane',ziem_g:'Ziemniaki gotowane',ziem_s:'Ziemniaki surowe',banan:'Banan',arbuz:'Arbuz',kiwi:'Kiwi',dakt:'Daktyle'};
+const GROUPS=[['Baza',['wat_wol','wat_dr','mie10','mie20','jajko','zoltko']],['Węgle',['ziem_g','ziem_s','banan','arbuz','kiwi','dakt','cukier','miod','sokpom']],['Dodatki',['mlek4','mlek32','mlekS','maslo','ghee','sm30','sm36','kak_n','kak_a','ogkis']]];
+let favs=[];try{favs=JSON.parse(localStorage.getItem(KEY+'-fav'))||[]}catch(e){favs=[]}
+function tile(d){const r=rows.find(x=>x.id===d.id),v=r?+(r.g/fac(d)).toFixed(1):0,f=favs.includes(d.id);
+  return `<div class="t${v>0?' on':''}"><div class="top"><div class="n">${SHORT[d.id]||d.n}<small>krok ${STEP[d.id]} ${nu(d)}</small></div><button class="s${f?' f':''}" data-star="${d.id}">${f?'★':'☆'}</button></div><div class="c"><button data-b="-1" data-id="${d.id}">−</button><input data-id="${d.id}" type="number" min="0" step="any" inputmode="decimal" value="${v}"><button data-b="1" data-id="${d.id}">+</button></div></div>`}
 function render(){
-  $('rows').innerHTML='<div class="g">'+DANE.map(d=>{const r=rows.find(x=>x.id===d.id),v=r?+(r.g/fac(d)).toFixed(1):0;
-    return `<div class="t${v>0?' on':''}" data-t="${d.id}"><div class="n">${SHORT[d.id]||d.n}<small>krok ${STEP[d.id]} ${nu(d)}</small></div><div class="c"><button data-b="-1" data-id="${d.id}">−</button><input data-id="${d.id}" type="number" min="0" step="any" inputmode="decimal" value="${v}"><button data-b="1" data-id="${d.id}">+</button></div></div>`}).join('')+'</div>';
+  const sec=(t,ids)=>ids.length?`<div class="h">${t}</div><div class="g">${ids.map(id=>tile(byId[id])).join('')}</div>`:'';
+  $('rows').innerHTML=sec('★ Ulubione',favs.filter(id=>byId[id]))+GROUPS.map(g=>sec(g[0],g[1].filter(id=>!favs.includes(id)))).join('');
   update();
 }
 function addG(id,g){const r=rows.find(x=>x.id===id);if(r)r.g=Math.round((r.g+g)*100)/100;else rows.push({id:id,g:Math.round(g*100)/100})}
@@ -149,7 +156,7 @@ function update(){
   $('res').innerHTML=it('kcal',fmt(t.kcal,0))+it('białko',fmt(t.p))+it('tłuszcz',fmt(t.f))+it('węgle',fmt(t.c))+it('glukoza',fmt(t.glu))+it('fruktoza',fmt(t.fru));
 }
 $('rows').addEventListener('input',e=>{const t=e.target;if(!t.dataset.id||t.dataset.b)return;let r=rows.find(x=>x.id===t.dataset.id);if(!r){r={id:t.dataset.id,g:0};rows.push(r)}r.g=Math.max(0,parseFloat(t.value)||0)*fac(byId[r.id]);t.closest('.t').classList.toggle('on',r.g>0);save();update()});
-$('rows').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b)return;bump(b.dataset.id,+b.dataset.b)});
+$('rows').addEventListener('click',e=>{const st=e.target.closest('[data-star]');if(st){const id=st.dataset.star;favs=favs.includes(id)?favs.filter(x=>x!==id):favs.concat(id);try{localStorage.setItem(KEY+'-fav',JSON.stringify(favs))}catch(x){}render();return}const b=e.target.closest('[data-b]');if(!b)return;bump(b.dataset.id,+b.dataset.b)});
 const ALIAS={wat_wol:'watrob wolow',wat_dr:'watrob drob',mie10:'mielon wolow 10',mie20:'mielon wolow 20',mlek4:'mlek 4',mlek32:'mlek 3.2',mlekS:'mlek surow',maslo:'masl',ghee:'masl klarow ghee',ogkis:'ogork kisz',cukier:'cukier',miod:'miod',jajko:'jajk jajec',zoltko:'zolt',sm30:'smietan 30',sm36:'smietan 36',sokpom:'sok pomaran',kak_n:'kak nieal natur',kak_a:'kak alkal',ziem_g:'ziemni gotow',ziem_s:'ziemni surow',banan:'banan',arbuz:'arbuz',kiwi:'kiwi',dakt:'daktyl'};
 const NUMW={jeden:1,jedno:1,jedna:1,dwa:2,dwie:2,trzy:3,cztery:4,piec:5,szesc:6,siedem:7,osiem:8,dziewiec:9,dziesiec:10,sto:100,dwiescie:200,trzysta:300,czterysta:400,piecset:500,szescset:600};
 const UNIT=/^(kg|kilogram\w*|g|gram\w*|dag|dkg|ml|mililitr\w*|l|litr\w*|szt\w*|sztuk\w*)$/;
