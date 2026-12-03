@@ -73,6 +73,7 @@
     <rect x="540" y="1222" width="160" height="4" rx="2"/>
   </g>
 
+  <g transform="translate(540,1920) scale(1.12) translate(-540,-1920)">
   <!-- ziemia -->
   <path d="M0 1340 Q540 1270 1080 1340 L1080 1920 L0 1920Z" fill="url(#ground)"/>
 
@@ -98,7 +99,7 @@
   <g fill="#5f8a3a"><ellipse cx="680" cy="1398" rx="14" ry="4" transform="rotate(-40 680 1398)"/><ellipse cx="700" cy="1385" rx="14" ry="4" transform="rotate(20 700 1385)"/><ellipse cx="718" cy="1376" rx="14" ry="4" transform="rotate(-35 718 1376)"/><ellipse cx="735" cy="1370" rx="12" ry="4" transform="rotate(15 735 1370)"/></g>
 
   <!-- butelka mleka -->
-  <g>
+  <g transform="translate(60,0)">
     <path d="M150 1560 L150 1520 Q150 1490 175 1470 L175 1430 L235 1430 L235 1470 Q260 1490 260 1520 L260 1800 Q260 1825 235 1825 L175 1825 Q150 1825 150 1800Z" fill="url(#milk)"/>
     <rect x="170" y="1410" width="70" height="26" rx="6" fill="#3a6aa0"/>
     <rect x="160" y="1600" width="90" height="70" rx="8" fill="#c9b48a" opacity=".85"/>
@@ -106,7 +107,7 @@
   </g>
 
   <!-- słoik miodu -->
-  <g>
+  <g transform="translate(110,0)">
     <path d="M40 1690 Q40 1650 70 1650 L170 1650 Q200 1650 200 1690 L200 1840 Q200 1870 170 1870 L70 1870 Q40 1870 40 1840Z" fill="url(#honey)" opacity=".95"/>
     <rect x="48" y="1625" width="144" height="32" rx="8" fill="#6a4a22"/>
     <path d="M70 1650 Q72 1700 62 1720 Q56 1735 66 1740" fill="none" stroke="#ffd860" stroke-width="10" stroke-linecap="round"/>
@@ -117,7 +118,7 @@
   </g>
 
   <!-- granaty -->
-  <g>
+  <g transform="translate(-70,0)">
     <circle cx="900" cy="1760" r="105" fill="url(#pom)"/>
     <path d="M880 1660 L870 1630 L888 1645 L900 1622 L912 1645 L930 1630 L920 1660Z" fill="#7a1022"/>
     <path d="M840 1700 Q860 1680 880 1690" stroke="#ff8a96" stroke-width="10" fill="none" stroke-linecap="round" opacity=".6"/>
@@ -131,4 +132,5 @@
     </g>
     <g fill="#ff9aa8" opacity=".8"><circle cx="757" cy="1819" r="3"/><circle cx="779" cy="1823" r="3"/><circle cx="749" cy="1840" r="3"/><circle cx="771" cy="1843" r="3"/></g>
   </g>
+</g>
 </svg>
