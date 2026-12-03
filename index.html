@@ -27,6 +27,14 @@ select,input,button{background:#1a1a1a;color:#e6e6e6;border:1px solid #2a2a2a;bo
 .r span{flex:1;font-size:.95rem;line-height:1.2}.r input{width:62px;padding:7px 4px;text-align:right}
 .r button{width:42px;height:38px;padding:0;font-size:1.3rem;color:#fff}.r small{color:#888;width:26px}
 .clr{margin-top:18px;border:0;background:none;color:#555;padding:0;font-size:.8rem}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.t{background:rgba(24,24,24,.88);border:1px solid #2a2a2a;border-radius:10px;padding:8px}
+.t.on{border-color:#4fd1a5}
+.n{font-size:.85rem;line-height:1.2}.n small{display:block;color:#888;font-size:.68rem;margin-top:1px}
+.c{display:flex;align-items:center;gap:3px;margin-top:7px}
+.c button{width:38px;height:36px;padding:0;font-size:1.25rem;color:#fff;flex:none}
+.c input{flex:1;min-width:0;width:100%;text-align:center;padding:7px 2px}
+#res{position:sticky;top:0;z-index:5;background:rgba(17,17,17,.94);padding-top:6px}
 </style>
 </head>
 <body>
@@ -34,7 +42,7 @@ select,input,button{background:#1a1a1a;color:#e6e6e6;border:1px solid #2a2a2a;bo
   <div id="res"></div>
   <div class="say"><input id="say" placeholder="podyktuj: 200 g wątróbki i 2 jajka"><button id="mic" title="dyktuj">🎤</button></div>
   <div id="msg"></div>
-  <div class="add"><select id="sel"></select><button id="addBtn">+</button></div>
+  
   <div id="rows"></div>
   <button class="clr" id="clr">wyczyść</button>
   <div style="margin-top:14px;font-size:.65rem;color:#555">Tło: MrBeast 2023, Steven Khan, CC BY 4.0, Wikimedia Commons</div>
@@ -116,7 +124,6 @@ function calc(d,g){
     glu:v('glu')+v('suc')/2+v('lac')/2+v('starch')+v('glyc'),
     fru:v('fru')+v('suc')/2};
 }
-$('sel').innerHTML=DANE.map(d=>`<option value="${d.id}">${d.n}</option>`).join('');
 const STEP={wat_wol:50,wat_dr:50,mie10:50,mie20:50,mlek4:100,mlek32:100,mlekS:100,maslo:10,ghee:10,ogkis:50,cukier:5,miod:10,jajko:1,zoltko:1,sm30:50,sm36:50,sokpom:100,kak_n:5,kak_a:5,ziem_g:50,ziem_s:50,banan:1,arbuz:100,kiwi:1,dakt:1};
 const fac=d=>d.pcs?d.pcs.g:(d.dens||1);
 const nu=d=>d.pcs?'szt.':d.dens?'ml':'g';
@@ -127,19 +134,21 @@ function bump(id,dir){
   if(v<=0)rows=rows.filter(x=>x!==r);else r.g=Math.round(v*fac(d)*100)/100;
   save();render();
 }
-$('addBtn').onclick=()=>bump($('sel').value,1);
 $('clr').onclick=()=>{rows=[];save();render()};
+const SHORT={wat_wol:'Wątróbka wołowa',wat_dr:'Wątróbka drobiowa',mie10:'Mielone 10%',mie20:'Mielone 20%',mlek4:'Mleko 4%',mlek32:'Mleko 3,2%',mlekS:'Mleko surowe',maslo:'Masło',ghee:'Masło klarowane',ogkis:'Ogórki kiszone',cukier:'Cukier',miod:'Miód',jajko:'Jajko',zoltko:'Żółtko',sm30:'Śmietanka 30%',sm36:'Śmietanka 36%',sokpom:'Sok pomarańczowy',kak_n:'Kakao naturalne',kak_a:'Kakao alkalizowane',ziem_g:'Ziemniaki gotowane',ziem_s:'Ziemniaki surowe',banan:'Banan',arbuz:'Arbuz',kiwi:'Kiwi',dakt:'Daktyle'};
 function render(){
-  $('rows').innerHTML=rows.map(r=>{const d=byId[r.id];return `<div class="r"><span>${d.n}</span><button data-b="-1" data-id="${r.id}">−</button><input data-id="${r.id}" type="number" min="0" step="any" inputmode="decimal" value="${+(r.g/fac(d)).toFixed(1)}"><small>${nu(d)}</small><button data-b="1" data-id="${r.id}">+</button></div>`}).join('');
+  $('rows').innerHTML='<div class="g">'+DANE.map(d=>{const r=rows.find(x=>x.id===d.id),v=r?+(r.g/fac(d)).toFixed(1):0;
+    return `<div class="t${v>0?' on':''}" data-t="${d.id}"><div class="n">${SHORT[d.id]||d.n}<small>krok ${STEP[d.id]} ${nu(d)}</small></div><div class="c"><button data-b="-1" data-id="${d.id}">−</button><input data-id="${d.id}" type="number" min="0" step="any" inputmode="decimal" value="${v}"><button data-b="1" data-id="${d.id}">+</button></div></div>`}).join('')+'</div>';
   update();
 }
+function addG(id,g){const r=rows.find(x=>x.id===id);if(r)r.g=Math.round((r.g+g)*100)/100;else rows.push({id:id,g:Math.round(g*100)/100})}
 function update(){
   const t={kcal:0,p:0,f:0,c:0,glu:0,fru:0};
   rows.forEach(r=>{const c=calc(byId[r.id],r.g);for(const k in t)t[k]+=c[k]});
   const it=(l,v)=>`<div>${l}<b>${v}</b></div>`;
   $('res').innerHTML=it('kcal',fmt(t.kcal,0))+it('białko',fmt(t.p))+it('tłuszcz',fmt(t.f))+it('węgle',fmt(t.c))+it('glukoza',fmt(t.glu))+it('fruktoza',fmt(t.fru));
 }
-$('rows').addEventListener('input',e=>{const t=e.target;if(!t.dataset.id||t.dataset.b)return;const r=rows.find(x=>x.id===t.dataset.id);if(!r)return;r.g=Math.max(0,parseFloat(t.value)||0)*fac(byId[r.id]);save();update()});
+$('rows').addEventListener('input',e=>{const t=e.target;if(!t.dataset.id||t.dataset.b)return;let r=rows.find(x=>x.id===t.dataset.id);if(!r){r={id:t.dataset.id,g:0};rows.push(r)}r.g=Math.max(0,parseFloat(t.value)||0)*fac(byId[r.id]);t.closest('.t').classList.toggle('on',r.g>0);save();update()});
 $('rows').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b)return;bump(b.dataset.id,+b.dataset.b)});
 const ALIAS={wat_wol:'watrob wolow',wat_dr:'watrob drob',mie10:'mielon wolow 10',mie20:'mielon wolow 20',mlek4:'mlek 4',mlek32:'mlek 3.2',mlekS:'mlek surow',maslo:'masl',ghee:'masl klarow ghee',ogkis:'ogork kisz',cukier:'cukier',miod:'miod',jajko:'jajk jajec',zoltko:'zolt',sm30:'smietan 30',sm36:'smietan 36',sokpom:'sok pomaran',kak_n:'kak nieal natur',kak_a:'kak alkal',ziem_g:'ziemni gotow',ziem_s:'ziemni surow',banan:'banan',arbuz:'arbuz',kiwi:'kiwi',dakt:'daktyl'};
 const NUMW={jeden:1,jedno:1,jedna:1,dwa:2,dwie:2,trzy:3,cztery:4,piec:5,szesc:6,siedem:7,osiem:8,dziewiec:9,dziesiec:10,sto:100,dwiescie:200,trzysta:300,czterysta:400,piecset:500,szescset:600};
@@ -166,7 +175,7 @@ function parse(text){
     else if(/^ml|^milil/.test(u))g=v*(best.dens||1);
     else if(/^szt/.test(u)||(best.pcs&&!/^g/.test(u)&&v<=12))g=best.pcs?v*best.pcs.g:v;
     else g=v;
-    rows.push({id:best.id,g:Math.round(g*100)/100});added.push(best.n);
+    addG(best.id,g);added.push(best.n);
   });
   save();render();
   $('msg').textContent=(added.length?'dodano: '+added.join(', '):'')+(bad.length?'  | nie rozpoznano: '+bad.join('; '):'');
