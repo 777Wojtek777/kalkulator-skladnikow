@@ -158,7 +158,7 @@ $('clr').onclick=()=>{rows=[];save();render()};
 const SHORT={wat_wol:'Wątróbka wołowa',wat_dr:'Wątróbka drobiowa',mie10:'Mielone 10%',mie20:'Mielone 20%',mlek4:'Mleko 4%',mlek32:'Mleko 3,2%',mlekS:'Mleko surowe',maslo:'Masło',ghee:'Masło klarowane',ogkis:'Ogórki kiszone',cukier:'Cukier',miod:'Miód',jajko:'Jajko',zoltko:'Żółtko',sm30:'Śmietanka 30%',sm36:'Śmietanka 36%',sokpom:'Sok pomarańczowy',kak_n:'Kakao',kak_a:'Kakao alkalizowane',ziem_g:'Ziemniaki gotowane',ziem_s:'Ziemniaki surowe',banan:'Banan',arbuz:'Arbuz',kiwi:'Kiwi',dakt:'Daktyle',zel:'Żelatyna',mlek4:'Mleko 4%'};
 const VAR={maslo:{n:'Masło',ids:['maslo','ghee'],labels:['zwykłe','klarowane']},mieso:{n:'Wołowina mielona',ids:['mie10','mie20'],labels:['10%','20%']},watr:{n:'Wątróbka',ids:['wat_dr','wat_wol'],labels:['drobiowa','wołowa']}};
 const selV={};
-const TARGET={'mieso':[300,400],'watr':[200,200],zoltko:[6,8],mlek4:[1000,2000],ziem_s:[500,700],sokpom:[1000,2000],banan:[1,3],kak_n:[10,10],ogkis:[50,50,'opcjonalne']};
+const TARGET={'mieso':[300,400],'watr':[200,200],zoltko:[6,8],mlek4:[1000,2000],ziem_s:[500,700],sokpom:[1000,2000],banan:[250,500,null,'g'],kak_n:[10,10],ogkis:[50,50,'opcjonalne']};
 const KCAL=3600;
 const GROUPS=[['Baza',['g:mieso','g:watr','zoltko','jajko']],['Węgle',['ziem_s','banan','sokpom','arbuz','kiwi','dakt']],['Dodatki',['mlek4','kak_n','ogkis','sm36']],['Do dobicia kcal',['g:maslo','cukier','miod','zel']]];
 const VISIBLE=new Set(GROUPS.flatMap(g=>g[1]).flatMap(id=>id.startsWith('g:')?VAR[id.slice(2)].ids:[id]));
@@ -196,7 +196,7 @@ $('rows').addEventListener('change',e=>{if(e.target.dataset.id&&!e.target.datase
 $('rows').addEventListener('click',e=>{const vb=e.target.closest('[data-var]');if(vb){selV[vb.dataset.var]=vb.dataset.vid;render();return}const st=e.target.closest('[data-star]');if(st){const id=st.dataset.star;favs=favs.includes(id)?favs.filter(x=>x!==id):favs.concat(id);try{localStorage.setItem(KEY+'-fav',JSON.stringify(favs))}catch(x){}render();return}const b=e.target.closest('[data-b]');if(!b)return;bump(b.dataset.id,+b.dataset.b)});
 const REQ=Object.keys(TARGET);
 const tname=k=>VAR[k]?VAR[k].n:(SHORT[k]||byId[k].n);
-function vOf(rs,k){const ids=VAR[k]?VAR[k].ids:[k];return rs.reduce((a,r)=>a+(ids.includes(r.id)?r.g/fac(byId[r.id]):0),0)}
+function vOf(rs,k){const ids=VAR[k]?VAR[k].ids:[k],inG=TARGET[k]&&TARGET[k][3]==='g';return rs.reduce((a,r)=>a+(ids.includes(r.id)?(inG?r.g:r.g/fac(byId[r.id])):0),0)}
 function stats(rs){rs=rs||[];let kcal=0;rs.forEach(r=>{if(byId[r.id])kcal+=calc(byId[r.id],r.g).kcal});
   const items=REQ.map(k=>({k,v:vOf(rs,k),opt:!!TARGET[k][2],ok:vOf(rs,k)>=TARGET[k][0]}));
   const kOk=kcal>=KCAL*0.97,need=items.filter(i=>!i.opt),done=need.filter(i=>i.ok).length+(kOk?1:0),total=need.length+1;
@@ -212,7 +212,7 @@ function renderGoals(){
   const beefDays=DN.filter((n,i)=>vOf(LOG[addDays(mon,i)]||[],'wat_wol')>0).length;
   const st=stats(LOG[gSel]),s=streak();
   const d=new Date(gSel+'T12:00:00').toLocaleDateString('pl-PL',{weekday:'long',day:'numeric',month:'long'});
-  const li=st.items.map(i=>{const T=TARGET[i.k],u=nu(byId[VAR[i.k]?VAR[i.k].ids[0]:i.k]);return `<div class="li${i.ok?' ok':''}${i.opt?' opt':''}"><div><i>${i.ok?'✓':''}</i>${tname(i.k)}${i.opt?' (opc.)':''}</div><span>${fmt(i.v,0)} / ${T[1]>T[0]?T[0]+'–'+T[1]:T[0]} ${u}</span></div>`}).join('');
+  const li=st.items.map(i=>{const T=TARGET[i.k],u=T[3]||nu(byId[VAR[i.k]?VAR[i.k].ids[0]:i.k]);return `<div class="li${i.ok?' ok':''}${i.opt?' opt':''}"><div><i>${i.ok?'✓':''}</i>${tname(i.k)}${i.opt?' (opc.)':''}</div><span>${fmt(i.v,0)} / ${T[1]>T[0]?T[0]+'–'+T[1]:T[0]} ${u}</span></div>`}).join('');
   $('vc').innerHTML=`
   <div class="card streak"><div class="fire">🔥</div><div><b>${s}</b> <span>${s===1?'dzień':'dni'} z rzędu</span><small>rekord: ${best()} · dzień zaliczony = kcal + wszystkie składniki</small></div></div>
   <div class="card"><div class="week">${week}</div></div>
