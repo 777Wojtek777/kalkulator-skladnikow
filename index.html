@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Crect width=%27100%27 height=%27100%27 fill=%27%23111%27/%3E%3Ctext x=%2750%27 y=%2770%27 font-size=%2765%27 text-anchor=%27middle%27 fill=%27%234fd1a5%27%3Ekc%3C/text%3E%3C/svg%3E">
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#111;color:#e6e6e6;font:17px/1.4 system-ui,sans-serif}
+body{margin:0;background:#111 linear-gradient(rgba(10,10,10,.82),rgba(10,10,10,.82)),url(tlo.jpg) center top/cover fixed no-repeat;min-height:100vh;color:#e6e6e6;font:17px/1.4 system-ui,sans-serif}
 .w{max-width:420px;margin:0 auto;padding:16px}
 #res{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 8px;padding-bottom:16px;margin-bottom:14px;border-bottom:1px solid #2a2a2a}
 #res div{font-size:.75rem;color:#888}
@@ -36,6 +36,7 @@ select,input,button{background:#1a1a1a;color:#e6e6e6;border:1px solid #2a2a2a;bo
   <div class="add"><select id="sel"></select><button id="addBtn">+</button></div>
   <div id="rows"></div>
   <button class="clr" id="clr">wyczyść</button>
+  <div style="margin-top:14px;font-size:.65rem;color:#555">Tło: MrBeast 2023, Steven Khan, CC BY 4.0, Wikimedia Commons</div>
 </div>
 <script>
 /* ===========================================================
