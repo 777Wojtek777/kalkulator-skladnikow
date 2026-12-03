@@ -2,7 +2,7 @@
 <html lang="pl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Kalkulator</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Kalkulator">
@@ -48,6 +48,12 @@ select,input,button{background:#1a1a1a;color:#e6e6e6;border:1px solid #2a2a2a;bo
 .li{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #222;font-size:.95rem}.li:last-child{border-bottom:0}.li span{color:#888;font-size:.85rem}.li i{font-style:normal;display:inline-block;width:22px;height:22px;border-radius:50%;border:2px solid #444;text-align:center;line-height:18px;font-size:.75rem;margin-right:9px}.li.ok i{background:#4fd1a5;border-color:#4fd1a5;color:#0b2a20}.li.opt{opacity:.55}
 .lbl{color:#888;font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}
 .big{height:8px;background:#262626;border-radius:4px;overflow:hidden;margin-top:8px}.big i{display:block;height:100%;background:linear-gradient(90deg,#4fd1a5,#6ea8fe)}
+html{-webkit-text-size-adjust:100%;touch-action:manipulation}*{touch-action:manipulation}
+.t{min-width:0}.n{min-width:0;overflow-wrap:anywhere}
+.v{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.74rem;line-height:1.15;min-width:0}.v small{display:block;font-size:.68rem;color:#4fd1a5}
+#res b{font-size:clamp(1.05rem,5.6vw,1.35rem)}
+.li{gap:10px}.li>div{min-width:0}.li span{white-space:nowrap;flex:none}
+.day svg{width:min(40px,10vw);height:min(40px,10vw)}
 </style>
 </head>
 <body>
@@ -175,7 +181,7 @@ function tile(d){const r=rows.find(x=>x.id===d.id),v=r?+(r.g/fac(d)).toFixed(1):
   return `<div class="t${v>0?' on':''}"><div class="top"><div class="n">${SHORT[d.id]||d.n}<small>krok ${STEP[d.id]} ${nu(d)}</small></div><button class="s${f?' f':''}" data-star="${d.id}">${f?'★':'☆'}</button></div><div class="c"><button data-b="-1" data-id="${d.id}">−</button><input data-id="${d.id}" type="number" min="0" step="any" inputmode="decimal" value="${v}"><button data-b="1" data-id="${d.id}">+</button></div></div>`}
 function vtile(key){const V=VAR[key],cur=selV[key]||V.ids[0],d=byId[cur];
   const am=id=>{const r=rows.find(x=>x.id===id);return r?+(r.g/fac(byId[id])).toFixed(1):0};
-  const chips=V.ids.map((id,i)=>`<button class="v${id===cur?' sel':''}" data-var="${key}" data-vid="${id}">${V.labels[i]}${am(id)>0?' · '+am(id):''}</button>`).join('');
+  const chips=V.ids.map((id,i)=>`<button class="v${id===cur?' sel':''}" data-var="${key}" data-vid="${id}">${V.labels[i]}${am(id)>0?'<small>'+am(id)+' '+nu(byId[id])+'</small>':''}</button>`).join('');
   const f=favs.includes('g:'+key),on=V.ids.some(id=>am(id)>0);
   return `<div class="t${on?' on':''}"><div class="top"><div class="n">${V.n}<small>krok ${STEP[cur]} ${nu(d)}</small></div><button class="s${f?' f':''}" data-star="g:${key}">${f?'★':'☆'}</button></div><div class="vs">${chips}</div><div class="c"><button data-b="-1" data-id="${cur}">−</button><input data-id="${cur}" type="number" min="0" step="any" inputmode="decimal" value="${am(cur)}"><button data-b="1" data-id="${cur}">+</button></div></div>`}
 function render(){
