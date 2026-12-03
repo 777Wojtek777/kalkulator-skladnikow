@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kalkulator</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kalkulator">
+<meta name="theme-color" content="#111111">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Crect width=%27100%27 height=%27100%27 fill=%27%23111%27/%3E%3Ctext x=%2750%27 y=%2770%27 font-size=%2765%27 text-anchor=%27middle%27 fill=%27%234fd1a5%27%3Ekc%3C/text%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#111;color:#e6e6e6;font:17px/1.4 system-ui,sans-serif}
+.w{max-width:420px;margin:0 auto;padding:16px}
+#res{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 8px;padding-bottom:16px;margin-bottom:14px;border-bottom:1px solid #2a2a2a}
+#res div{font-size:.75rem;color:#888}
+#res b{display:block;font-size:1.7rem;font-weight:500;color:#fff}
+.say{display:flex;gap:6px}
+select,input,button{background:#1a1a1a;color:#e6e6e6;border:1px solid #2a2a2a;border-radius:6px;padding:9px;font-size:1rem}
+.say input{flex:1;min-width:0}
+#msg{color:#888;font-size:.8rem;min-height:1.3em;margin:6px 0 8px}
+#mic.on{background:#7a1f1f}
+.add{display:flex;gap:6px;margin-bottom:10px}
+.add select{min-width:0}#sel{flex:1}#unit{width:70px}.add input{width:70px;text-align:right}
+.r{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #1e1e1e}
+.r span{flex:1}.r input{width:70px;padding:5px 7px;text-align:right}
+.r button{border:0;background:none;color:#777;padding:4px 6px}
+.clr{margin-top:18px;border:0;background:none;color:#555;padding:0;font-size:.8rem}
+</style>
+</head>
+<body>
+<div class="w">
+  <div id="res"></div>
+  <div class="say"><input id="say" placeholder="podyktuj: 200 g wątróbki i 2 jajka"><button id="mic" title="dyktuj">🎤</button></div>
+  <div id="msg"></div>
+  <div class="add"><select id="sel"></select><input id="amt" type="number" min="0" step="any" value="100"><select id="unit"></select><button id="addBtn">+</button></div>
+  <div id="rows"></div>
+  <button class="clr" id="clr">wyczyść</button>
+</div>
+<script>
+/* ===========================================================
+   DANE NA 100 g  (łatwo edytowalne)
+   Pola: kcal, p (białko), f (tłuszcz), c (węglowodany ogółem),
+   glu, fru, gal  – wolne cukry proste,
+   suc (sacharoza), lac (laktoza),
+   starch (skrobia liczona jako glukoza – tylko ziemniaki),
+   glyc (glikogen liczony jako glukoza – wątróbki),
+   reszta węglowodanów (c - suma przeliczonych cukrów) = „inne".
+   Opcjonalnie: pcs:{name,g} – sztuki; dens – gęstość g/ml (włącza ml).
+   =========================================================== */
+const DANE = [
+ // USDA FDC: Beef liver raw (SR 13341). Węgl. 3,89 g to głównie glikogen -> glukoza. Udział glikogenu = oszacowanie (USDA nie rozbija).
+ {id:'wat_wol', n:'Wątróbka wołowa (surowa)', kcal:135, p:20.4, f:3.6, c:3.9, glyc:3.9},
+ // USDA: Chicken liver raw (SR 05028?). Węgl. 0,73 g – przyjęte jako glikogen -> glukoza (szacunek).
+ {id:'wat_dr', n:'Wątróbka drobiowa (surowa)', kcal:119, p:16.9, f:4.8, c:0.7, glyc:0.7},
+ // USDA: Ground beef 90% lean raw. Brak węglowodanów.
+ {id:'mie10', n:'Mięso mielone wołowe 10% tłuszczu', kcal:176, p:20.0, f:10.0, c:0},
+ // USDA: Ground beef 80% lean / 20% fat raw.
+ {id:'mie20', n:'Mięso mielone wołowe 20% tłuszczu', kcal:254, p:17.2, f:20.0, c:0},
+ // Brak dokładnego odpowiednika USDA 4% – interpolacja od mleka pełnego USDA (3,25%): laktoza ~4,7 g. Szacunek.
+ {id:'mlek4', n:'Mleko 4%', kcal:67, p:3.3, f:4.0, c:4.7, lac:4.7, dens:1.03},
+ // USDA: Milk whole 3.25% (SR 01077): 61 kcal, 3,15 B, 3,25 T, 4,67 W; laktoza ok. 4,7–5,0. Dla 3,2% praktycznie identyczne.
+ {id:'mlek32', n:'Mleko 3,2%', kcal:60, p:3.2, f:3.2, c:4.7, lac:4.7, dens:1.03},
+ // Mleko surowe pełne (krowie, niepasteryzowane) – wartości jak pełne ~3,8%; laktoza ~4,7. Szacunek (zależy od rasy/laktacji).
+ {id:'mlekS', n:'Mleko surowe (krowie, pełne)', kcal:64, p:3.3, f:3.8, c:4.7, lac:4.7, dens:1.03},
+ // Masło 82% (Polska/UE): ~740 kcal, ślad laktozy (~0,6 g). USDA butter salted: 717 kcal przy 81% tłuszczu.
+ {id:'maslo', n:'Masło (82% tłuszczu)', kcal:740, p:0.7, f:82, c:0.6, lac:0.6},
+ // USDA: Butter oil, anhydrous (ghee) 876 kcal, 99,5 g tłuszczu, ~0 węglowodanów.
+ {id:'ghee', n:'Masło klarowane (ghee, ~99,5% tł.)', kcal:876, p:0.3, f:99.5, c:0},
+ // USDA: Pickles cucumber dill/kosher ok. 11–12 kcal. Cukry po fermentacji są niskie – podział glukoza/fruktoza to szacunek; reszta = błonnik.
+ {id:'ogkis', n:'Ogórki kiszone', kcal:12, p:0.5, f:0.1, c:1.5, glu:0.4, fru:0.4},
+ // USDA: Sugars granulated: 387 kcal, 99,98 g węgl., sacharoza 99,8 g -> 50% glukoza + 50% fruktoza.
+ {id:'cukier', n:'Cukier (sacharoza)', kcal:387, p:0, f:0, c:99.98, suc:99.98},
+ // USDA: Honey (SR 19296): 304 kcal, węgl. 82,4; fruktoza 38,2; glukoza 31,0; maltoza 7,3; sacharoza 1,5 (maltoza itp. -> inne).
+ {id:'miod', n:'Miód', kcal:304, p:0.3, f:0, c:82.4, glu:31.0, fru:38.2, suc:1.5},
+ // USDA: Egg whole raw (SR 01123): 143 kcal, 12,56 B, 9,51 T, 0,72 W, cukry ~0,37 (głównie glukoza). Jajko M bez skorupy ~50 g.
+ {id:'jajko', n:'Jajko całe', kcal:143, p:12.6, f:9.5, c:0.7, glu:0.37, pcs:{name:'szt. (M, ~50 g)', g:50}},
+ // USDA: Egg yolk raw (SR 01125): 322 kcal, 15,86 B, 26,54 T, 3,59 W, cukry 0,56. Żółtko ~17 g.
+ {id:'zoltko', n:'Żółtko jaja', kcal:322, p:15.9, f:26.5, c:3.6, glu:0.56, pcs:{name:'szt. (~17 g)', g:17}},
+ // USDA: Cream fluid light whipping (ok. 30–35%): ~292 kcal, 2,2 B, 30,9 T, 3,0 W (laktoza). Gęstość 1,01.
+ {id:'sm30', n:'Śmietanka 30%', kcal:292, p:2.2, f:30, c:3.0, lac:3.0, dens:1.01},
+ // USDA: Cream fluid heavy whipping (SR 01053): 340 kcal, 2,84 B, 36,08 T, 2,74 W (laktoza ~2,7). Gęstość 1,01.
+ {id:'sm36', n:'Śmietanka 36%', kcal:340, p:2.8, f:36.1, c:2.8, lac:2.8, dens:1.01},
+ // USDA: Orange juice raw (SR 09206): 45 kcal, 0,7 B, 0,2 T, 10,4 W; cukry 8,4 (glukoza ~2,0; fruktoza ~2,2; sacharoza ~4,2 – rozbicie przybliżone). Gęstość 1,04.
+ {id:'sokpom', n:'Sok pomarańczowy (100%)', kcal:45, p:0.7, f:0.2, c:10.4, glu:2.0, fru:2.2, suc:4.2, dens:1.04},
+ // USDA: Cocoa dry powder unsweetened (SR 19165): 228 kcal, 19,6 B, 13,7 T, 57,9 W, w tym BŁONNIK ~33 g (bardzo dużo!). Cukry znikome (~0,5 g) – reszta do „inne" (błonnik, skrobia).
+ {id:'kak_n', n:'Kakao niealkalizowane (naturalne)', kcal:228, p:19.6, f:13.7, c:57.9, glu:0.1, fru:0.1, suc:0.3},
+ // USDA: Cocoa Dutch-process (alkalized) ok. 229 kcal, 19,6 B, 13,7 T, 54,3 W, błonnik ~33 g. Cukry znikome, reszta do „inne".
+ {id:'kak_a', n:'Kakao alkalizowane', kcal:229, p:19.6, f:13.7, c:54.3, glu:0.1, fru:0.1, suc:0.3},
+ // USDA: Potatoes boiled, flesh (SR 11674): 87 kcal, 1,9 B, 0,1 T, 20,1 W, błonnik 1,8, cukry ~0,85. Skrobia ~16 g (szacunek) liczona jako glukoza.
+ {id:'ziem_g', n:'Ziemniaki gotowane', kcal:87, p:1.9, f:0.1, c:20.1, glu:0.35, fru:0.3, suc:0.2, starch:16},
+ // USDA: Potatoes raw flesh+skin (SR 11352): 77 kcal, 2,05 B, 0,09 T, 17,5 W, błonnik 2,1, cukry 0,78. Skrobia ~15,3 g -> glukoza.
+ {id:'ziem_s', n:'Ziemniaki surowe', kcal:77, p:2.05, f:0.1, c:17.5, glu:0.3, fru:0.25, suc:0.2, starch:15.3},
+ // USDA: Bananas raw (SR 09040): 89 kcal, 1,09 B, 0,33 T, 22,8 W, błonnik 2,6; glukoza 5,0; fruktoza 4,85; sacharoza 2,4. Skrobia (~5 g w dojrzałym) NIE liczona jako glukoza – zostaje w „inne".
+ {id:'banan', n:'Banany', kcal:89, p:1.1, f:0.3, c:22.8, glu:5.0, fru:4.85, suc:2.4,pcs:{name:'szt.',g:120}},
+ // USDA: Watermelon raw (SR 09326): 30 kcal, 0,61 B, 0,15 T, 7,55 W; glukoza 1,58; fruktoza 3,36; sacharoza 1,21.
+ {id:'arbuz', n:'Arbuz', kcal:30, p:0.6, f:0.15, c:7.55, glu:1.58, fru:3.36, suc:1.21},
+ // USDA: Kiwifruit green raw (SR 09148): 61 kcal, 1,14 B, 0,52 T, 14,66 W, błonnik 3,0; glukoza 4,11; fruktoza 4,35; sacharoza 0,15.
+ {id:'kiwi', n:'Kiwi', kcal:61, p:1.1, f:0.5, c:14.7, glu:4.11, fru:4.35, suc:0.15,pcs:{name:'szt.',g:70}},
+ // USDA: Dates medjool (SR 09421): 277 kcal, 1,81 B, 0,15 T, 74,97 W, błonnik 6,7; glukoza ~33,7; fruktoza ~31,8; sacharoza ~0,5 (rozbicie przybliżone, zależy od odmiany/suszenia).
+ {id:'dakt', n:'Daktyle (Medjool/suszone)', kcal:277, p:1.8, f:0.15, c:75.0, glu:33.7, fru:31.8, suc:0.5,pcs:{name:'szt.',g:24}}
+];
+
+const KEY='kalkulator-skladnikow-v2';
+const $=id=>document.getElementById(id);
+const byId=Object.fromEntries(DANE.map(d=>[d.id,d]));
+let rows=[];try{rows=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){rows=[]}
+rows=rows.filter(r=>byId[r.id]);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(rows))}catch(e){}};
+const fmt=(v,d=1)=>v.toLocaleString('pl-PL',{minimumFractionDigits:d,maximumFractionDigits:d});
+function calc(d,g){
+  const k=g/100,v=x=>(d[x]||0)*k;
+  return {kcal:v('kcal'),p:v('p'),f:v('f'),c:v('c'),
+    glu:v('glu')+v('suc')/2+v('lac')/2+v('starch')+v('glyc'),
+    fru:v('fru')+v('suc')/2};
+}
+$('sel').innerHTML=DANE.map(d=>`<option value="${d.id}">${d.n}</option>`).join('');
+function units(d){const u=[['g','g']];if(d.pcs)u.push(['pcs','szt.']);if(d.dens)u.push(['ml','ml']);return u}
+function fillUnits(){$('unit').innerHTML=units(byId[$('sel').value]).map(u=>`<option value="${u[0]}">${u[1]}</option>`).join('')}
+$('sel').onchange=fillUnits;fillUnits();
+const toG=(d,v,u)=>u==='pcs'?v*d.pcs.g:u==='ml'?v*d.dens:v;
+$('addBtn').onclick=()=>{const d=byId[$('sel').value],v=parseFloat($('amt').value);if(!(v>0))return;rows.push({id:d.id,g:Math.round(toG(d,v,$('unit').value)*100)/100});save();render()};
+$('amt').addEventListener('keydown',e=>{if(e.key==='Enter')$('addBtn').click()});
+$('clr').onclick=()=>{rows=[];save();render()};
+function render(){
+  $('rows').innerHTML=rows.map((r,i)=>`<div class="r"><span>${byId[r.id].n}</span><input data-i="${i}" type="number" min="0" step="any" value="${r.g}">g<button data-del="${i}">✕</button></div>`).join('');
+  update();
+}
+function update(){
+  const t={kcal:0,p:0,f:0,c:0,glu:0,fru:0};
+  rows.forEach(r=>{const c=calc(byId[r.id],r.g);for(const k in t)t[k]+=c[k]});
+  const it=(l,v)=>`<div>${l}<b>${v}</b></div>`;
+  $('res').innerHTML=it('kcal',fmt(t.kcal,0))+it('białko',fmt(t.p))+it('tłuszcz',fmt(t.f))+it('węgle',fmt(t.c))+it('glukoza',fmt(t.glu))+it('fruktoza',fmt(t.fru));
+}
+$('rows').addEventListener('input',e=>{const t=e.target;if(t.dataset.i===undefined)return;rows[+t.dataset.i].g=Math.max(0,parseFloat(t.value)||0);save();update()});
+$('rows').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;rows.splice(+b.dataset.del,1);save();render()});
+const ALIAS={wat_wol:'watrob wolow',wat_dr:'watrob drob',mie10:'mielon wolow 10',mie20:'mielon wolow 20',mlek4:'mlek 4',mlek32:'mlek 3.2',mlekS:'mlek surow',maslo:'masl',ghee:'masl klarow ghee',ogkis:'ogork kisz',cukier:'cukier',miod:'miod',jajko:'jajk jajec',zoltko:'zolt',sm30:'smietan 30',sm36:'smietan 36',sokpom:'sok pomaran',kak_n:'kak nieal natur',kak_a:'kak alkal',ziem_g:'ziemni gotow',ziem_s:'ziemni surow',banan:'banan',arbuz:'arbuz',kiwi:'kiwi',dakt:'daktyl'};
+const NUMW={jeden:1,jedno:1,jedna:1,dwa:2,dwie:2,trzy:3,cztery:4,piec:5,szesc:6,siedem:7,osiem:8,dziewiec:9,dziesiec:10,sto:100,dwiescie:200,trzysta:300,czterysta:400,piecset:500,szescset:600};
+const UNIT=/^(kg|kilogram\w*|g|gram\w*|dag|dkg|ml|mililitr\w*|l|litr\w*|szt\w*|sztuk\w*)$/;
+function norm(t){return t.toLowerCase().replace(/ł/g,'l').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/(\d)\s*,\s*(\d)/g,'$1.$2').replace(/procent\w*/g,'%').replace(/[a-z]+/g,w=>NUMW[w]!==undefined?NUMW[w]:w)}
+function parse(text){
+  const added=[],bad=[];
+  norm(text).split(/,|;|\s+(?:i|oraz|plus)\s+/).map(x=>x.trim()).filter(Boolean).forEach(seg=>{
+    const ms=[...seg.matchAll(/(\d+(?:\.\d+)?)\s*(%|[a-z]+)?/g)];
+    const am=ms.find(m=>m[2]&&UNIT.test(m[2]))||ms.find(m=>m[2]!=='%');
+    if(!am){bad.push(seg);return}
+    const others=ms.filter(m=>m!==am).map(m=>m[1]);
+    const words=(seg.slice(0,am.index)+' '+seg.slice(am.index+((am[2]&&UNIT.test(am[2]))?am[0].length:am[1].length))).split(/[^a-z]+/).filter(Boolean);
+    let best=null,bs=0;
+    DANE.forEach(d=>{let sc=0,wh=0;ALIAS[d.id].split(' ').forEach(tok=>{
+      if(/^[\d.]+$/.test(tok)){if(others.includes(tok))sc++}
+      else if(words.some(w=>w.startsWith(tok.slice(0,5)))){sc++;wh++}});
+      if(wh&&sc>bs){bs=sc;best=d}});
+    if(!best){bad.push(seg);return}
+    let v=parseFloat(am[1]),u=(am[2]&&UNIT.test(am[2]))?am[2]:'',g;
+    if(/^kg|^kilo/.test(u))g=v*1000;
+    else if(/^dag|^dkg/.test(u))g=v*10;
+    else if(/^l$|^litr/.test(u))g=v*1000*(best.dens||1);
+    else if(/^ml|^milil/.test(u))g=v*(best.dens||1);
+    else if(/^szt/.test(u)||(best.pcs&&!/^g/.test(u)&&v<=12))g=best.pcs?v*best.pcs.g:v;
+    else g=v;
+    rows.push({id:best.id,g:Math.round(g*100)/100});added.push(best.n);
+  });
+  save();render();
+  $('msg').textContent=(added.length?'dodano: '+added.join(', '):'')+(bad.length?'  | nie rozpoznano: '+bad.join('; '):'');
+}
+$('say').addEventListener('keydown',e=>{if(e.key==='Enter'&&$('say').value.trim()){parse($('say').value);$('say').value=''}});
+(function(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){$('mic').style.display='none';return}
+  const r=new SR();r.lang='pl-PL';r.interimResults=false;r.maxAlternatives=1;
+  r.onresult=e=>{const t=e.results[0][0].transcript;$('say').value='';parse(t)};
+  r.onend=()=>$('mic').classList.remove('on');
+  r.onerror=e=>{$('msg').textContent='mikrofon: '+e.error};
+  $('mic').onclick=()=>{try{r.start();$('mic').classList.add('on');$('msg').textContent='słucham…'}catch(e){}};
+})();
+render();
+</script>
+</body>
+</html>
