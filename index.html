@@ -33,7 +33,8 @@ select,input,button{background:#1a1a1a;color:#e6e6e6;border:1px solid #2a2a2a;bo
 .n{font-size:.85rem;line-height:1.2}.n small{display:block;color:#888;font-size:.68rem;margin-top:1px}
 .c{display:flex;align-items:center;gap:3px;margin-top:7px}
 .c button{width:38px;height:36px;padding:0;font-size:1.25rem;color:#fff;flex:none}
-.c input{flex:1;min-width:0;width:100%;text-align:center;padding:7px 2px}
+.c input{width:100%;min-width:0;text-align:center;padding:7px 24px 7px 4px;-moz-appearance:textfield}.c input::-webkit-outer-spin-button,.c input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.iw{position:relative;flex:1;min-width:0;display:block}.iw em{position:absolute;right:6px;top:50%;transform:translateY(-50%);font-style:normal;font-size:.68rem;color:#888;pointer-events:none}
 #res{position:sticky;top:0;z-index:5;background:rgba(17,17,17,.96);padding-top:calc(8px + env(safe-area-inset-top));padding-left:2px;padding-right:2px}
 .h{color:#999;font-size:.72rem;margin:16px 0 6px;text-transform:uppercase;letter-spacing:.08em}
 .top{display:flex;justify-content:space-between;gap:4px}
@@ -128,8 +129,8 @@ const DANE = [
  {id:'arbuz', n:'Arbuz', kcal:30, p:0.6, f:0.15, c:7.55, glu:1.58, fru:3.36, suc:1.21},
  // USDA: Kiwifruit green raw (SR 09148): 61 kcal, 1,14 B, 0,52 T, 14,66 W, błonnik 3,0; glukoza 4,11; fruktoza 4,35; sacharoza 0,15.
  {id:'kiwi', n:'Kiwi', kcal:61, p:1.1, f:0.5, c:14.7, glu:4.11, fru:4.35, suc:0.15,pcs:{name:'szt.',g:70}},
- // USDA: Dates medjool (SR 09421): 277 kcal, 1,81 B, 0,15 T, 74,97 W, błonnik 6,7; glukoza ~33,7; fruktoza ~31,8; sacharoza ~0,5 (rozbicie przybliżone, zależy od odmiany/suszenia).
- {id:'dakt', n:'Daktyle (Medjool/suszone)', kcal:277, p:1.8, f:0.15, c:75.0, glu:33.7, fru:31.8, suc:0.5,pcs:{name:'szt.',g:24}},
+ // USDA: Dates deglet noor (SR 09087), suszone zwykłe: 282 kcal, 2,45 B, 0,4 T, 75 W, błonnik ~8; glukoza 19,9; fruktoza 19,6; sacharoza 23,8. Sztuka ~7 g.
+ {id:'dakt', n:'Daktyle suszone', kcal:282, p:2.45, f:0.4, c:75.0, glu:19.9, fru:19.6, suc:23.8,pcs:{name:'szt.',g:7}},
  // USDA: Gelatins dry powder unsweetened: 335 kcal, 85,6 B, 0,1 T, 0 W.
  {id:'zel', n:'Żelatyna (sucha)', kcal:335, p:85.6, f:0.1, c:0}
 ];
@@ -151,7 +152,7 @@ function calc(d,g){
     glu:v('glu')+v('suc')/2+v('lac')/2+v('starch')+v('glyc'),
     fru:v('fru')+v('suc')/2};
 }
-const STEP={wat_wol:50,wat_dr:50,mie10:50,mie20:50,mlek4:500,mlek32:100,mlekS:100,maslo:5,ghee:5,ogkis:50,cukier:10,miod:15,jajko:1,zoltko:1,sm30:50,sm36:50,sokpom:500,kak_n:5,kak_a:5,ziem_g:50,ziem_s:50,banan:1,arbuz:100,kiwi:1,dakt:1,zel:5};
+const STEP={wat_wol:50,wat_dr:50,mie10:50,mie20:50,mlek4:500,mlek32:500,mlekS:100,maslo:5,ghee:5,ogkis:50,cukier:10,miod:15,jajko:1,zoltko:1,sm30:50,sm36:50,sokpom:500,kak_n:5,kak_a:5,ziem_g:50,ziem_s:50,banan:1,arbuz:100,kiwi:1,dakt:1,zel:5};
 const fac=d=>d.pcs?d.pcs.g:(d.dens||1);
 const nu=d=>d.pcs?'szt.':d.dens?'ml':'g';
 function bump(id,dir){
@@ -162,15 +163,17 @@ function bump(id,dir){
   save();render();
 }
 $('clr').onclick=()=>{rows=[];save();render()};
-const SHORT={wat_wol:'Wątróbka wołowa',wat_dr:'Wątróbka drobiowa',mie10:'Mielone 10%',mie20:'Mielone 20%',mlek4:'Mleko 4%',mlek32:'Mleko 3,2%',mlekS:'Mleko surowe',maslo:'Masło',ghee:'Masło klarowane',ogkis:'Ogórki kiszone',cukier:'Cukier',miod:'Miód',jajko:'Jajko',zoltko:'Żółtko',sm30:'Śmietanka 30%',sm36:'Śmietanka 36%',sokpom:'Sok pomarańczowy',kak_n:'Kakao',kak_a:'Kakao alkalizowane',ziem_g:'Ziemniaki gotowane',ziem_s:'Ziemniaki surowe',banan:'Banan',arbuz:'Arbuz',kiwi:'Kiwi',dakt:'Daktyle',zel:'Żelatyna',mlek4:'Mleko 4%'};
-const VAR={maslo:{n:'Masło',ids:['maslo','ghee'],labels:['zwykłe','klarowane']},mieso:{n:'Wołowina mielona',ids:['mie10','mie20'],labels:['10%','20%']},watr:{n:'Wątróbka',ids:['wat_dr','wat_wol'],labels:['drobiowa','wołowa']}};
+const SHORT={wat_wol:'Wątróbka wołowa',wat_dr:'Wątróbka drobiowa',mie10:'Mielone 10%',mie20:'Mielone 20%',mlek4:'Mleko 4%',mlek32:'Mleko 3,2%',mlekS:'Mleko surowe',maslo:'Masło',ghee:'Masło klarowane',ogkis:'Ogórki kiszone',cukier:'Cukier',miod:'Miód',jajko:'Jajko',zoltko:'Żółtko',sm30:'Śmietanka 30%',sm36:'Śmietanka 36%',sokpom:'Sok pomarańczowy',kak_n:'Kakao',kak_a:'Kakao alkalizowane',ziem_g:'Ziemniaki gotowane',ziem_s:'Ziemniaki surowe',banan:'Banan',arbuz:'Arbuz',kiwi:'Kiwi',dakt:'Daktyle suszone',zel:'Żelatyna',mlek4:'Mleko 4%'};
+const VAR={mleko:{n:'Mleko',ids:['mlek4','mlek32'],labels:['4%','3,2%']},maslo:{n:'Masło',ids:['maslo','ghee'],labels:['zwykłe','klarowane']},mieso:{n:'Wołowina mielona',ids:['mie10','mie20'],labels:['10%','20%']},watr:{n:'Wątróbka',ids:['wat_dr','wat_wol'],labels:['drobiowa','wołowa']}};
 const selV={};
-const TARGET={'mieso':[300,400],'watr':[200,200],zoltko:[6,8],mlek4:[1000,2000],ziem_s:[500,700],sokpom:[1000,2000],banan:[250,500,null,'g'],kak_n:[10,10],ogkis:[50,50,'opcjonalne']};
+const TG={zoltko:{n:'Żółtka (też z jajek)',ids:['zoltko','jajko']}}; /* cel liczy też inne produkty: 1 jajko = 1 żółtko */
+const TARGET={'mieso':[300,400],'watr':[200,200],zoltko:[6,8],mleko:[1000,2000],ziem_s:[500,700],sokpom:[1000,2000],kak_n:[10,10]};
 const KCAL=3600;
-const GROUPS=[['Baza',['g:mieso','g:watr','zoltko','jajko']],['Węgle',['ziem_s','banan','sokpom','arbuz','kiwi','dakt']],['Dodatki',['mlek4','kak_n','ogkis','sm36']],['Do dobicia kcal',['g:maslo','cukier','miod','zel']]];
+const GROUPS=[['Baza',['g:mieso','g:watr','zoltko','jajko']],['Węgle',['ziem_s','banan','sokpom','arbuz','kiwi','dakt']],['Dodatki',['g:mleko','kak_n','ogkis','sm36']],['Do dobicia kcal',['g:maslo','cukier','miod','zel']]];
 const VISIBLE=new Set(GROUPS.flatMap(g=>g[1]).flatMap(id=>id.startsWith('g:')?VAR[id.slice(2)].ids:[id]));
 rows=rows.filter(r=>VISIBLE.has(r.id));
 let favs=[];try{favs=JSON.parse(localStorage.getItem(KEY+'-fav'))||[]}catch(e){favs=[]}
+if(favs.includes('mlek4')){favs=[...new Set(favs.map(x=>x==='mlek4'?'g:mleko':x))];try{localStorage.setItem(KEY+'-fav',JSON.stringify(favs))}catch(e){}}
 function bar(key){const T=TARGET[key];if(!T)return '';
   const ids=VAR[key]?VAR[key].ids:[key],d0=byId[ids[0]];
   const v=ids.reduce((a,id)=>{const r=rows.find(x=>x.id===id);return a+(r?r.g/fac(byId[id]):0)},0),mn=T[0],mx=T[1];
@@ -179,13 +182,13 @@ function bar(key){const T=TARGET[key];if(!T)return '';
 function kcalBar(k){const cls=k<KCAL*0.97?'lo':(k>KCAL*1.05?'hi':'ok');
   return `<div style="grid-column:1/-1"><div class="p"><i class="${cls}" style="width:${Math.min(100,k/KCAL*100)}%"></i></div><div class="pt">${fmt(k,0)} / ${KCAL} kcal · ${k<KCAL?'brakuje '+fmt(KCAL-k,0):'cel osiągnięty'}</div></div>`}
 function tile(d){const r=rows.find(x=>x.id===d.id),v=r?+(r.g/fac(d)).toFixed(1):0,f=favs.includes(d.id);
-  return `<div class="t${v>0?' on':''}"><div class="top"><div class="n">${SHORT[d.id]||d.n}<small>krok ${STEP[d.id]} ${nu(d)}</small></div><button class="s${f?' f':''}" data-star="${d.id}">${f?'★':'☆'}</button></div><div class="c"><button data-b="-1" data-id="${d.id}">−</button><input data-id="${d.id}" type="number" min="0" step="any" inputmode="decimal" value="${v}"><button data-b="1" data-id="${d.id}">+</button></div></div>`}
+  return `<div class="t${v>0?' on':''}"><div class="top"><div class="n">${SHORT[d.id]||d.n}</div><button class="s${f?' f':''}" data-star="${d.id}">${f?'★':'☆'}</button></div><div class="c"><button data-b="-1" data-id="${d.id}">−</button><label class="iw"><input data-id="${d.id}" type="number" min="0" step="any" inputmode="decimal" value="${v}"><em>${nu(d)}</em></label><button data-b="1" data-id="${d.id}">+</button></div></div>`}
 function vtile(key){const V=VAR[key];
   const am=id=>{const r=rows.find(x=>x.id===id);return r?+(r.g/fac(byId[id])).toFixed(1):0};
   const cur=selV[key]||V.ids.find(id=>am(id)>0)||V.ids[0],d=byId[cur];
   const chips=V.ids.map((id,i)=>`<button class="v${id===cur?' sel':''}" data-var="${key}" data-vid="${id}">${V.labels[i]}${am(id)>0?'<small>'+am(id)+' '+nu(byId[id])+'</small>':''}</button>`).join('');
   const f=favs.includes('g:'+key),on=V.ids.some(id=>am(id)>0);
-  return `<div class="t${on?' on':''}"><div class="top"><div class="n">${V.n}<small>krok ${STEP[cur]} ${nu(d)}</small></div><button class="s${f?' f':''}" data-star="g:${key}">${f?'★':'☆'}</button></div><div class="vs">${chips}</div><div class="c"><button data-b="-1" data-id="${cur}">−</button><input data-id="${cur}" type="number" min="0" step="any" inputmode="decimal" value="${am(cur)}"><button data-b="1" data-id="${cur}">+</button></div></div>`}
+  return `<div class="t${on?' on':''}"><div class="top"><div class="n">${V.n}</div><button class="s${f?' f':''}" data-star="g:${key}">${f?'★':'☆'}</button></div><div class="vs">${chips}</div><div class="c"><button data-b="-1" data-id="${cur}">−</button><label class="iw"><input data-id="${cur}" type="number" min="0" step="any" inputmode="decimal" value="${am(cur)}"><em>${nu(d)}</em></label><button data-b="1" data-id="${cur}">+</button></div></div>`}
 function render(){
   const T=id=>id.startsWith('g:')?vtile(id.slice(2)):tile(byId[id]);
   const sec=(t,ids)=>ids.length?`<div class="h">${t}</div><div class="g">${ids.map(T).join('')}</div>`:'';
@@ -203,8 +206,9 @@ $('rows').addEventListener('input',e=>{const t=e.target;if(!t.dataset.id||t.data
 $('rows').addEventListener('change',e=>{if(e.target.dataset.id&&!e.target.dataset.b)render()});
 $('rows').addEventListener('click',e=>{const vb=e.target.closest('[data-var]');if(vb){selV[vb.dataset.var]=vb.dataset.vid;render();return}const st=e.target.closest('[data-star]');if(st){const id=st.dataset.star;favs=favs.includes(id)?favs.filter(x=>x!==id):favs.concat(id);try{localStorage.setItem(KEY+'-fav',JSON.stringify(favs))}catch(x){}render();return}const b=e.target.closest('[data-b]');if(!b)return;bump(b.dataset.id,+b.dataset.b)});
 const REQ=Object.keys(TARGET);
-const tname=k=>VAR[k]?VAR[k].n:(SHORT[k]||byId[k].n);
-function vOf(rs,k){const ids=VAR[k]?VAR[k].ids:[k],inG=TARGET[k]&&TARGET[k][3]==='g';return rs.reduce((a,r)=>a+(ids.includes(r.id)?(inG?r.g:r.g/fac(byId[r.id])):0),0)}
+const tname=k=>VAR[k]?VAR[k].n:TG[k]?TG[k].n:(SHORT[k]||byId[k].n);
+const cids=k=>VAR[k]?VAR[k].ids:TG[k]?TG[k].ids:[k];
+function vOf(rs,k){const ids=cids(k),inG=TARGET[k]&&TARGET[k][3]==='g';return rs.reduce((a,r)=>a+(ids.includes(r.id)?(inG?r.g:r.g/fac(byId[r.id])):0),0)}
 function stats(rs){rs=rs||[];let kcal=0;rs.forEach(r=>{if(byId[r.id])kcal+=calc(byId[r.id],r.g).kcal});
   const items=REQ.map(k=>({k,v:vOf(rs,k),opt:!!TARGET[k][2],ok:vOf(rs,k)>=TARGET[k][0]}));
   const kOk=kcal>=KCAL*0.97,need=items.filter(i=>!i.opt),done=need.filter(i=>i.ok).length+(kOk?1:0),total=need.length+1;
@@ -220,7 +224,7 @@ function renderGoals(){
   const beefDays=DN.filter((n,i)=>vOf(LOG[addDays(mon,i)]||[],'wat_wol')>0).length;
   const st=stats(LOG[gSel]),s=streak();
   const d=new Date(gSel+'T12:00:00').toLocaleDateString('pl-PL',{weekday:'long',day:'numeric',month:'long'});
-  const li=st.items.map(i=>{const T=TARGET[i.k],u=T[3]||nu(byId[VAR[i.k]?VAR[i.k].ids[0]:i.k]);return `<div class="li${i.ok?' ok':''}${i.opt?' opt':''}"><div><i>${i.ok?'✓':''}</i>${tname(i.k)}${i.opt?' (opc.)':''}</div><span>${fmt(i.v,0)} / ${T[1]>T[0]?T[0]+'–'+T[1]:T[0]} ${u}</span></div>`}).join('');
+  const li=st.items.map(i=>{const T=TARGET[i.k],u=T[3]||nu(byId[cids(i.k)[0]]);return `<div class="li${i.ok?' ok':''}${i.opt?' opt':''}"><div><i>${i.ok?'✓':''}</i>${tname(i.k)}${i.opt?' (opc.)':''}</div><span>${fmt(i.v,0)} / ${T[1]>T[0]?T[0]+'–'+T[1]:T[0]} ${u}</span></div>`}).join('');
   $('vc').innerHTML=`
   <div class="card streak"><div class="fire">🔥</div><div><b>${s}</b> <span>${s===1?'dzień':'dni'} z rzędu</span><small>rekord: ${best()} · dzień zaliczony = kcal + wszystkie składniki</small></div></div>
   <div class="card"><div class="week">${week}</div></div>
