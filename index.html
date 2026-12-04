@@ -57,6 +57,19 @@ html{-webkit-text-size-adjust:100%;touch-action:manipulation}*{touch-action:mani
 .day svg{width:min(40px,10vw);height:min(40px,10vw)}
 .w{padding:calc(12px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left))}
 html,body{overflow-x:hidden;max-width:100%}
+.sv{position:sticky;bottom:0;z-index:5;margin:12px -14px 0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(17,17,17,.96)}.sv button{width:100%;padding:13px;font-size:1.05rem;border-color:#4fd1a5;color:#fff}.sv button:disabled{opacity:.4;border-color:#2a2a2a}
+.meal{padding:9px 0;border-bottom:1px solid #222}.meal:last-child{border:0}.mh{display:flex;align-items:center;gap:10px}.mh span{color:#888;font-size:.85rem;flex:1}.mh button{width:32px;height:30px;padding:0;color:#aaa}.mi{color:#888;font-size:.8rem;margin-top:2px}
+.g{grid-template-columns:1fr;gap:4px}
+.t{padding:4px 8px;border-radius:8px}
+.row{display:flex;align-items:center;gap:8px}
+.row .n{flex:1;font-size:.92rem}
+.c{margin-top:0;flex:none;gap:4px}
+.c button{width:36px;height:32px}
+.c .iw{flex:none;width:80px}
+.c input{padding:5px 22px 5px 4px;font-size:.98rem}
+.s{align-self:center;font-size:1.25rem;width:26px;padding:0;text-align:center}
+.vs{margin-top:4px}.v{padding:4px 2px}
+.h{margin:12px 0 4px}
 </style>
 </head>
 <body>
@@ -65,7 +78,8 @@ html,body{overflow-x:hidden;max-width:100%}
   <div id="vk">
   <div id="res"></div>
   <div id="rows"></div>
-  <button class="clr" id="clr">wyczyść dzisiejszy dzień</button>
+  <button class="clr" id="clr">wyczyść dodawanie</button>
+  <div class="sv"><button id="sv">Zapisz posiłek</button></div>
   </div>
   <div id="vc" hidden></div>
 </div>
@@ -131,6 +145,8 @@ const DANE = [
  {id:'kiwi', n:'Kiwi', kcal:61, p:1.1, f:0.5, c:14.7, glu:4.11, fru:4.35, suc:0.15,pcs:{name:'szt.',g:70}},
  // USDA: Dates deglet noor (SR 09087), suszone zwykłe: 282 kcal, 2,45 B, 0,4 T, 75 W, błonnik ~8; glukoza 19,9; fruktoza 19,6; sacharoza 23,8. Sztuka ~7 g.
  {id:'dakt', n:'Daktyle suszone', kcal:282, p:2.45, f:0.4, c:75.0, glu:19.9, fru:19.6, suc:23.8,pcs:{name:'szt.',g:7}},
+ // Woda: 0 kcal, liczona w płynach (1 ml = 1 g).
+ {id:'woda', n:'Woda', kcal:0, p:0, f:0, c:0, dens:1},
  // USDA: Gelatins dry powder unsweetened: 335 kcal, 85,6 B, 0,1 T, 0 W.
  {id:'zel', n:'Żelatyna (sucha)', kcal:335, p:85.6, f:0.1, c:0}
 ];
@@ -141,10 +157,11 @@ const byId=Object.fromEntries(DANE.map(d=>[d.id,d]));
 const dkey=t=>{const z=new Date(t);return z.getFullYear()+'-'+String(z.getMonth()+1).padStart(2,'0')+'-'+String(z.getDate()).padStart(2,'0')};
 let LOG={};try{LOG=JSON.parse(localStorage.getItem(KEY+'-log'))||{}}catch(e){LOG={}}
 const TODAY=dkey(Date.now());
-let rows=LOG[TODAY]||[];
-try{const old=JSON.parse(localStorage.getItem(KEY));if(old&&old.length&&!LOG[TODAY])rows=old;localStorage.removeItem(KEY)}catch(e){}
+let rows=[];try{rows=JSON.parse(localStorage.getItem(KEY+'-draft'))||[]}catch(e){rows=[]}
+try{localStorage.removeItem(KEY)}catch(e){}
 rows=rows.filter(r=>byId[r.id]);
-const save=()=>{LOG[TODAY]=rows;try{localStorage.setItem(KEY+'-log',JSON.stringify(LOG))}catch(e){}};
+/* rows = bieżące dodawanie (szkic); LOG[dzień] = zapisane posiłki, tylko one liczą się do celów */
+const save=()=>{try{localStorage.setItem(KEY+'-log',JSON.stringify(LOG));localStorage.setItem(KEY+'-draft',JSON.stringify(rows))}catch(e){}};
 const fmt=(v,d=1)=>v.toLocaleString('pl-PL',{minimumFractionDigits:d,maximumFractionDigits:d});
 function calc(d,g){
   const k=g/100,v=x=>(d[x]||0)*k;
@@ -152,7 +169,7 @@ function calc(d,g){
     glu:v('glu')+v('suc')/2+v('lac')/2+v('starch')+v('glyc'),
     fru:v('fru')+v('suc')/2};
 }
-const STEP={wat_wol:50,wat_dr:50,mie10:50,mie20:50,mlek4:500,mlek32:500,mlekS:100,maslo:5,ghee:5,ogkis:50,cukier:10,miod:15,jajko:1,zoltko:1,sm30:50,sm36:50,sokpom:500,kak_n:5,kak_a:5,ziem_g:50,ziem_s:50,banan:1,arbuz:100,kiwi:1,dakt:1,zel:5};
+const STEP={wat_wol:50,wat_dr:50,mie10:50,mie20:50,mlek4:500,mlek32:500,mlekS:100,maslo:5,ghee:5,ogkis:50,cukier:10,miod:15,jajko:1,zoltko:1,sm30:50,sm36:50,sokpom:500,kak_n:5,kak_a:5,ziem_g:50,ziem_s:50,banan:1,arbuz:100,kiwi:1,dakt:1,zel:5,woda:250};
 const fac=d=>d.pcs?d.pcs.g:(d.dens||1);
 const nu=d=>d.pcs?'szt.':d.dens?'ml':'g';
 function bump(id,dir){
@@ -163,17 +180,25 @@ function bump(id,dir){
   save();render();
 }
 $('clr').onclick=()=>{rows=[];save();render()};
-const SHORT={wat_wol:'Wątróbka wołowa',wat_dr:'Wątróbka drobiowa',mie10:'Mielone 10%',mie20:'Mielone 20%',mlek4:'Mleko 4%',mlek32:'Mleko 3,2%',mlekS:'Mleko surowe',maslo:'Masło',ghee:'Masło klarowane',ogkis:'Ogórki kiszone',cukier:'Cukier',miod:'Miód',jajko:'Jajko',zoltko:'Żółtko',sm30:'Śmietanka 30%',sm36:'Śmietanka 36%',sokpom:'Sok pomarańczowy',kak_n:'Kakao',kak_a:'Kakao alkalizowane',ziem_g:'Ziemniaki gotowane',ziem_s:'Ziemniaki surowe',banan:'Banan',arbuz:'Arbuz',kiwi:'Kiwi',dakt:'Daktyle suszone',zel:'Żelatyna',mlek4:'Mleko 4%'};
+function saveMeal(){const rs=rows.filter(r=>r.g>0);if(!rs.length)return;const n=new Date(),m=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0'),t=Date.now();
+  LOG[TODAY]=(LOG[TODAY]||[]).concat(rs.map(r=>({id:r.id,g:r.g,m:m,t:t})));rows=[];save();render()}
+$('sv').onclick=saveMeal;
+const SHORT={wat_wol:'Wątróbka wołowa',wat_dr:'Wątróbka drobiowa',mie10:'Mielone 10%',mie20:'Mielone 20%',mlek4:'Mleko 4%',mlek32:'Mleko 3,2%',mlekS:'Mleko surowe',maslo:'Masło',ghee:'Masło klarowane',ogkis:'Ogórki kiszone',cukier:'Cukier',miod:'Miód',jajko:'Jajko',zoltko:'Żółtko',sm30:'Śmietanka 30%',sm36:'Śmietanka 36%',sokpom:'Sok pomarańczowy',kak_n:'Kakao',kak_a:'Kakao alkalizowane',ziem_g:'Ziemniaki gotowane',ziem_s:'Ziemniaki surowe',banan:'Banan',arbuz:'Arbuz',kiwi:'Kiwi',dakt:'Daktyle suszone',zel:'Żelatyna',woda:'Woda',mlek4:'Mleko 4%'};
 const VAR={mleko:{n:'Mleko',ids:['mlek4','mlek32'],labels:['4%','3,2%']},maslo:{n:'Masło',ids:['maslo','ghee'],labels:['zwykłe','klarowane']},mieso:{n:'Wołowina mielona',ids:['mie10','mie20'],labels:['10%','20%']},watr:{n:'Wątróbka',ids:['wat_dr','wat_wol'],labels:['drobiowa','wołowa']}};
 const selV={};
-const TG={zoltko:{n:'Żółtka (też z jajek)',ids:['zoltko','jajko']}}; /* cel liczy też inne produkty: 1 jajko = 1 żółtko */
-const TARGET={'mieso':[300,400],'watr':[200,200],zoltko:[6,8],mleko:[1000,2000],ziem_s:[500,700],sokpom:[1000,2000],kak_n:[10,10]};
+const TG={zoltko:{n:'Żółtka (też z jajek)',ids:['zoltko','jajko']},plyny:{n:'Płyny (woda, sok)',ids:['woda','sokpom']}}; /* cel liczy też inne produkty: 1 jajko = 1 żółtko */
+const TARGET={'mieso':[300,400],'watr':[200,200],zoltko:[6,8],mleko:[1000,2000],ziem_s:[500,700],sokpom:[1000,2000],kak_n:[10,10],plyny:[4000,4000]};
 const KCAL=3600;
-const GROUPS=[['Baza',['g:mieso','g:watr','zoltko','jajko']],['Węgle',['ziem_s','banan','sokpom','arbuz','kiwi','dakt']],['Dodatki',['g:mleko','kak_n','ogkis','sm36']],['Do dobicia kcal',['g:maslo','cukier','miod','zel']]];
+const GROUPS=[['Baza',['g:mieso','g:watr','zoltko','jajko']],['Węgle',['ziem_s','banan','arbuz','kiwi','dakt']],['Płyny',['woda','sokpom']],['Dodatki',['g:mleko','kak_n','ogkis','sm36']],['Do dobicia kcal',['g:maslo','cukier','miod','zel']]];
 const VISIBLE=new Set(GROUPS.flatMap(g=>g[1]).flatMap(id=>id.startsWith('g:')?VAR[id.slice(2)].ids:[id]));
 rows=rows.filter(r=>VISIBLE.has(r.id));
-let favs=[];try{favs=JSON.parse(localStorage.getItem(KEY+'-fav'))||[]}catch(e){favs=[]}
-if(favs.includes('mlek4')){favs=[...new Set(favs.map(x=>x==='mlek4'?'g:mleko':x))];try{localStorage.setItem(KEY+'-fav',JSON.stringify(favs))}catch(e){}}
+/* Ulubione: osobny klucz + kopie zapasowe, nigdy nie przycinane do znanych id */
+const FKEYS=['kalkulator-ulubione',KEY+'-fav','kalkulator-ulubione-kopia'];
+let favs=[];for(const k of FKEYS){try{const a=JSON.parse(localStorage.getItem(k));if(Array.isArray(a)&&a.length){favs=a;break}}catch(e){}}
+favs=[...new Set(favs.map(x=>x==='mlek4'?'g:mleko':x))];
+const saveFavs=()=>{FKEYS.forEach(k=>{try{localStorage.setItem(k,JSON.stringify(favs))}catch(e){}})};
+saveFavs();
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 function bar(key){const T=TARGET[key];if(!T)return '';
   const ids=VAR[key]?VAR[key].ids:[key],d0=byId[ids[0]];
   const v=ids.reduce((a,id)=>{const r=rows.find(x=>x.id===id);return a+(r?r.g/fac(byId[id]):0)},0),mn=T[0],mx=T[1];
@@ -182,13 +207,13 @@ function bar(key){const T=TARGET[key];if(!T)return '';
 function kcalBar(k){const cls=k<KCAL*0.97?'lo':(k>KCAL*1.05?'hi':'ok');
   return `<div style="grid-column:1/-1"><div class="p"><i class="${cls}" style="width:${Math.min(100,k/KCAL*100)}%"></i></div><div class="pt">${fmt(k,0)} / ${KCAL} kcal · ${k<KCAL?'brakuje '+fmt(KCAL-k,0):'cel osiągnięty'}</div></div>`}
 function tile(d){const r=rows.find(x=>x.id===d.id),v=r?+(r.g/fac(d)).toFixed(1):0,f=favs.includes(d.id);
-  return `<div class="t${v>0?' on':''}"><div class="top"><div class="n">${SHORT[d.id]||d.n}</div><button class="s${f?' f':''}" data-star="${d.id}">${f?'★':'☆'}</button></div><div class="c"><button data-b="-1" data-id="${d.id}">−</button><label class="iw"><input data-id="${d.id}" type="number" min="0" step="any" inputmode="decimal" value="${v}"><em>${nu(d)}</em></label><button data-b="1" data-id="${d.id}">+</button></div></div>`}
+  return `<div class="t${v>0?' on':''}"><div class="row"><button class="s${f?' f':''}" data-star="${d.id}">${f?'★':'☆'}</button><div class="n">${SHORT[d.id]||d.n}</div><div class="c"><button data-b="-1" data-id="${d.id}">−</button><label class="iw"><input data-id="${d.id}" type="number" min="0" step="any" inputmode="decimal" value="${v}"><em>${nu(d)}</em></label><button data-b="1" data-id="${d.id}">+</button></div></div></div>`}
 function vtile(key){const V=VAR[key];
   const am=id=>{const r=rows.find(x=>x.id===id);return r?+(r.g/fac(byId[id])).toFixed(1):0};
   const cur=selV[key]||V.ids.find(id=>am(id)>0)||V.ids[0],d=byId[cur];
   const chips=V.ids.map((id,i)=>`<button class="v${id===cur?' sel':''}" data-var="${key}" data-vid="${id}">${V.labels[i]}${am(id)>0?'<small>'+am(id)+' '+nu(byId[id])+'</small>':''}</button>`).join('');
   const f=favs.includes('g:'+key),on=V.ids.some(id=>am(id)>0);
-  return `<div class="t${on?' on':''}"><div class="top"><div class="n">${V.n}</div><button class="s${f?' f':''}" data-star="g:${key}">${f?'★':'☆'}</button></div><div class="vs">${chips}</div><div class="c"><button data-b="-1" data-id="${cur}">−</button><label class="iw"><input data-id="${cur}" type="number" min="0" step="any" inputmode="decimal" value="${am(cur)}"><em>${nu(d)}</em></label><button data-b="1" data-id="${cur}">+</button></div></div>`}
+  return `<div class="t${on?' on':''}"><div class="row"><button class="s${f?' f':''}" data-star="g:${key}">${f?'★':'☆'}</button><div class="n">${V.n}</div><div class="c"><button data-b="-1" data-id="${cur}">−</button><label class="iw"><input data-id="${cur}" type="number" min="0" step="any" inputmode="decimal" value="${am(cur)}"><em>${nu(d)}</em></label><button data-b="1" data-id="${cur}">+</button></div></div><div class="vs">${chips}</div></div>`}
 function render(){
   const T=id=>id.startsWith('g:')?vtile(id.slice(2)):tile(byId[id]);
   const sec=(t,ids)=>ids.length?`<div class="h">${t}</div><div class="g">${ids.map(T).join('')}</div>`:'';
@@ -198,13 +223,14 @@ function render(){
 function addG(id,g){const r=rows.find(x=>x.id===id);if(r)r.g=Math.round((r.g+g)*100)/100;else rows.push({id:id,g:Math.round(g*100)/100})}
 function update(){
   const t={kcal:0,p:0,f:0,c:0,glu:0,fru:0};
-  rows.forEach(r=>{const c=calc(byId[r.id],r.g);for(const k in t)t[k]+=c[k]});
+  (LOG[TODAY]||[]).concat(rows).forEach(r=>{if(!byId[r.id])return;const c=calc(byId[r.id],r.g);for(const k in t)t[k]+=c[k]});
+  const dk=rows.reduce((a,r)=>a+calc(byId[r.id],r.g).kcal,0),sv=$('sv');sv.disabled=!rows.some(r=>r.g>0);sv.textContent=rows.some(r=>r.g>0)?'Zapisz posiłek ('+fmt(dk,0)+' kcal)':'Zapisz posiłek';
   const it=(l,v)=>`<div>${l}<b>${v}</b></div>`;
   $('res').innerHTML=it('kcal',fmt(t.kcal,0))+it('białko',fmt(t.p,0))+it('tłuszcz',fmt(t.f,0))+it('węgle',fmt(t.c,0))+it('glukoza',fmt(t.glu,0))+it('fruktoza',fmt(t.fru,0));
 }
 $('rows').addEventListener('input',e=>{const t=e.target;if(!t.dataset.id||t.dataset.b)return;let r=rows.find(x=>x.id===t.dataset.id);if(!r){r={id:t.dataset.id,g:0};rows.push(r)}r.g=Math.max(0,parseFloat(t.value)||0)*fac(byId[r.id]);t.closest('.t').classList.toggle('on',r.g>0);save();update()});
 $('rows').addEventListener('change',e=>{if(e.target.dataset.id&&!e.target.dataset.b)render()});
-$('rows').addEventListener('click',e=>{const vb=e.target.closest('[data-var]');if(vb){selV[vb.dataset.var]=vb.dataset.vid;render();return}const st=e.target.closest('[data-star]');if(st){const id=st.dataset.star;favs=favs.includes(id)?favs.filter(x=>x!==id):favs.concat(id);try{localStorage.setItem(KEY+'-fav',JSON.stringify(favs))}catch(x){}render();return}const b=e.target.closest('[data-b]');if(!b)return;bump(b.dataset.id,+b.dataset.b)});
+$('rows').addEventListener('click',e=>{const vb=e.target.closest('[data-var]');if(vb){selV[vb.dataset.var]=vb.dataset.vid;render();return}const st=e.target.closest('[data-star]');if(st){const id=st.dataset.star;favs=favs.includes(id)?favs.filter(x=>x!==id):favs.concat(id);saveFavs();render();return}const b=e.target.closest('[data-b]');if(!b)return;bump(b.dataset.id,+b.dataset.b)});
 const REQ=Object.keys(TARGET);
 const tname=k=>VAR[k]?VAR[k].n:TG[k]?TG[k].n:(SHORT[k]||byId[k].n);
 const cids=k=>VAR[k]?VAR[k].ids:TG[k]?TG[k].ids:[k];
@@ -225,15 +251,19 @@ function renderGoals(){
   const st=stats(LOG[gSel]),s=streak();
   const d=new Date(gSel+'T12:00:00').toLocaleDateString('pl-PL',{weekday:'long',day:'numeric',month:'long'});
   const li=st.items.map(i=>{const T=TARGET[i.k],u=T[3]||nu(byId[cids(i.k)[0]]);return `<div class="li${i.ok?' ok':''}${i.opt?' opt':''}"><div><i>${i.ok?'✓':''}</i>${tname(i.k)}${i.opt?' (opc.)':''}</div><span>${fmt(i.v,0)} / ${T[1]>T[0]?T[0]+'–'+T[1]:T[0]} ${u}</span></div>`}).join('');
+  const grp={};(LOG[gSel]||[]).filter(q=>byId[q.id]).forEach(q=>{(grp[q.t||0]=grp[q.t||0]||[]).push(q)});
+  const mealsHtml=Object.keys(grp).sort((a,b)=>a-b).map(k=>{const es=grp[k],kc=es.reduce((a,q)=>a+calc(byId[q.id],q.g).kcal,0);
+    return `<div class="meal"><div class="mh"><b>${es[0].m||'wcześniej'}</b><span>${fmt(kc,0)} kcal</span><button data-del="${k}">✕</button></div><div class="mi">${es.map(q=>(SHORT[q.id]||byId[q.id].n)+' '+fmt(q.g/fac(byId[q.id]),0)+' '+nu(byId[q.id])).join(' · ')}</div></div>`}).join('')||'<div class="pt">brak zapisanych posiłków</div>';
   $('vc').innerHTML=`
   <div class="card streak"><div class="fire">🔥</div><div><b>${s}</b> <span>${s===1?'dzień':'dni'} z rzędu</span><small>rekord: ${best()} · dzień zaliczony = kcal + wszystkie składniki</small></div></div>
   <div class="card"><div class="week">${week}</div></div>
   <div class="card"><div class="lbl">${d}</div><div class="kc">${fmt(st.kcal,0)} <small>/ ${KCAL} kcal</small></div><div class="big"><i style="width:${Math.min(100,st.kcal/KCAL*100)}%"></i></div><div class="pt" style="margin-top:6px">zaliczone: ${st.done} / ${st.total}</div></div>
   <div class="card"><div class="lbl">Składniki</div><div class="li${st.kOk?' ok':''}"><div><i>${st.kOk?'✓':''}</i>Kalorie</div><span>${fmt(st.kcal,0)} / ${KCAL}</span></div>${li}</div>
+  <div class="card"><div class="lbl">Posiłki</div>${mealsHtml}</div>
   <div class="card"><div class="lbl">Ten tydzień</div><div class="li${beefDays>=2?' ok':''}"><div><i>${beefDays>=2?'✓':''}</i>Wątróbka wołowa</div><span>${beefDays} / 2 dni</span></div></div>`;
 }
 document.querySelector('.nav').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('sel',x===b));$('vk').hidden=b.dataset.v!=='vk';$('vc').hidden=b.dataset.v!=='vc';if(b.dataset.v==='vc'){gSel=TODAY;renderGoals()}});
-$('vc').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(!b)return;gSel=b.dataset.day;renderGoals()});
+$('vc').addEventListener('click',e=>{const x=e.target.closest('[data-del]');if(x){LOG[gSel]=(LOG[gSel]||[]).filter(q=>String(q.t||0)!==x.dataset.del);save();renderGoals();update();return}const b=e.target.closest('[data-day]');if(!b)return;gSel=b.dataset.day;renderGoals()});
 
 render();
 </script>
