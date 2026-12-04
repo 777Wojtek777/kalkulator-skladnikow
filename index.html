@@ -200,7 +200,7 @@ function update(){
   const t={kcal:0,p:0,f:0,c:0,glu:0,fru:0};
   rows.forEach(r=>{const c=calc(byId[r.id],r.g);for(const k in t)t[k]+=c[k]});
   const it=(l,v)=>`<div>${l}<b>${v}</b></div>`;
-  $('res').innerHTML=it('kcal',fmt(t.kcal,0))+it('białko',fmt(t.p))+it('tłuszcz',fmt(t.f))+it('węgle',fmt(t.c))+it('glukoza',fmt(t.glu))+it('fruktoza',fmt(t.fru));
+  $('res').innerHTML=it('kcal',fmt(t.kcal,0))+it('białko',fmt(t.p,0))+it('tłuszcz',fmt(t.f,0))+it('węgle',fmt(t.c,0))+it('glukoza',fmt(t.glu,0))+it('fruktoza',fmt(t.fru,0));
 }
 $('rows').addEventListener('input',e=>{const t=e.target;if(!t.dataset.id||t.dataset.b)return;let r=rows.find(x=>x.id===t.dataset.id);if(!r){r={id:t.dataset.id,g:0};rows.push(r)}r.g=Math.max(0,parseFloat(t.value)||0)*fac(byId[r.id]);t.closest('.t').classList.toggle('on',r.g>0);save();update()});
 $('rows').addEventListener('change',e=>{if(e.target.dataset.id&&!e.target.dataset.b)render()});
