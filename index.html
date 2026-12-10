@@ -154,6 +154,8 @@ const DANE = [
  // USDA: Jams and preserves (SR 19297): 278 kcal, 0,37 B, 0,07 T, 68,9 W, cukry 48,5. Rozbicie cukrów = szacunek (sacharoza częściowo rozłożona przy gotowaniu). Typowy dżem PL ma 40–60 g cukru – sprawdź etykietę.
  {id:'dzem_mal', n:'Dżem malinowy', kcal:278, p:0.4, f:0.1, c:68.9, glu:20, fru:22, suc:6.5},
  {id:'dzem_tr', n:'Dżem truskawkowy', kcal:278, p:0.4, f:0.1, c:68.9, glu:20, fru:22, suc:6.5},
+ // USDA: Apples raw with skin (SR 09003): 52 kcal, 0,26 B, 0,17 T, 13,81 W, błonnik 2,4; glukoza 2,43; fruktoza 5,9; sacharoza 2,07. Sztuka średnia ~180 g.
+ {id:'jablko', n:'Jabłko', kcal:52, p:0.3, f:0.2, c:13.8, glu:2.43, fru:5.9, suc:2.07, pcs:{name:'szt.',g:180}},
  // Woda: 0 kcal, liczona w płynach (1 ml = 1 g).
  {id:'woda', n:'Woda', kcal:0, p:0, f:0, c:0, dens:1},
  // USDA: Gelatins dry powder unsweetened: 335 kcal, 85,6 B, 0,1 T, 0 W.
@@ -201,7 +203,7 @@ function calc(d,g){
     glu:v('glu')+v('suc')/2+v('lac')/2+v('starch')+v('glyc'),
     fru:v('fru')+v('suc')/2};
 }
-const STEP={wat_wol:50,wat_dr:50,mie10:50,mie20:50,mlek4:500,mlek32:500,mlekS:100,maslo:5,ghee:5,ogkis:50,cukier:10,miod:15,jajko:1,zoltko:1,sm30:50,sm36:50,sokpom:500,kak_n:5,kak_a:5,ziem_g:50,ziem_s:50,banan:1,arbuz:100,kiwi:1,dakt:1,zel:5,woda:250,marchew:1,dzem_mal:10,dzem_tr:10};
+const STEP={wat_wol:50,wat_dr:50,mie10:50,mie20:50,mlek4:500,mlek32:500,mlekS:100,maslo:5,ghee:5,ogkis:50,cukier:10,miod:15,jajko:1,zoltko:1,sm30:50,sm36:50,sokpom:500,kak_n:5,kak_a:5,ziem_g:50,ziem_s:50,banan:1,arbuz:100,kiwi:1,dakt:1,zel:5,woda:250,marchew:1,dzem_mal:10,dzem_tr:10,jablko:1};
 const fac=d=>d.pcs?d.pcs.g:(d.dens||1);
 const nu=d=>d.pcs?'szt.':d.dens?'ml':'g';
 function bump(id,dir){
@@ -215,13 +217,13 @@ $('clr').onclick=()=>{rows=[];save();render()};
 function saveMeal(o){const rs=rows.filter(r=>r.g>0);if(!rs.length)return;const n=new Date(),m=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0'),t=Date.now();
   LOG[TODAY]=(LOG[TODAY]||[]).concat(rs.map(r=>o?{id:r.id,g:r.g,m:m,t:t,o:1}:{id:r.id,g:r.g,m:m,t:t}));rows=[];save();render()}
 $('sv').onclick=()=>saveMeal(0);$('svo').onclick=()=>saveMeal(1);
-const SHORT={wat_wol:'Wątróbka wołowa',wat_dr:'Wątróbka drobiowa',mie10:'Mielone 10%',mie20:'Mielone 20%',mlek4:'Mleko 4%',mlek32:'Mleko 3,2%',mlekS:'Mleko surowe',maslo:'Masło',ghee:'Masło klarowane',ogkis:'Ogórki kiszone',cukier:'Cukier',miod:'Miód',jajko:'Jajko',zoltko:'Żółtko',sm30:'Śmietanka 30%',sm36:'Śmietanka 36%',sokpom:'Sok pomarańczowy',kak_n:'Kakao',kak_a:'Kakao alkalizowane',ziem_g:'Ziemniaki gotowane',ziem_s:'Ziemniaki surowe',banan:'Banan',arbuz:'Arbuz',kiwi:'Kiwi',dakt:'Daktyle suszone',zel:'Żelatyna',woda:'Woda',mlek4:'Mleko 4%',marchew:'Marchewka',dzem_mal:'Dżem malinowy',dzem_tr:'Dżem truskawkowy'};
+const SHORT={wat_wol:'Wątróbka wołowa',wat_dr:'Wątróbka drobiowa',mie10:'Mielone 10%',mie20:'Mielone 20%',mlek4:'Mleko 4%',mlek32:'Mleko 3,2%',mlekS:'Mleko surowe',maslo:'Masło',ghee:'Masło klarowane',ogkis:'Ogórki kiszone',cukier:'Cukier',miod:'Miód',jajko:'Jajko',zoltko:'Żółtko',sm30:'Śmietanka 30%',sm36:'Śmietanka 36%',sokpom:'Sok pomarańczowy',kak_n:'Kakao',kak_a:'Kakao alkalizowane',ziem_g:'Ziemniaki gotowane',ziem_s:'Ziemniaki surowe',banan:'Banan',arbuz:'Arbuz',kiwi:'Kiwi',dakt:'Daktyle suszone',zel:'Żelatyna',woda:'Woda',mlek4:'Mleko 4%',marchew:'Marchewka',dzem_mal:'Dżem malinowy',dzem_tr:'Dżem truskawkowy',jablko:'Jabłko'};
 const VAR={mleko:{n:'Mleko',ids:['mlek4','mlek32'],labels:['4%','3,2%']},maslo:{n:'Masło',ids:['maslo','ghee'],labels:['zwykłe','klarowane']},mieso:{n:'Wołowina mielona',ids:['mie10','mie20'],labels:['10%','20%']},watr:{n:'Wątróbka',ids:['wat_dr','wat_wol'],labels:['drobiowa','wołowa']}};
 const selV={};
 const TG={zoltko:{n:'Żółtka (też z jajek)',ids:['zoltko','jajko']},plyny:{n:'Płyny (woda, sok)',ids:['woda','sokpom']}}; /* cel liczy też inne produkty: 1 jajko = 1 żółtko */
 const TARGET={'mieso':[300,400],'watr':[200,200],zoltko:[6,8],mleko:[1000,2000],ziem_s:[500,700],sokpom:[1000,2000],kak_n:[10,10],plyny:[4000,4000]};
 const KCAL=3600;
-const GROUPS=[['Baza',['g:mieso','g:watr','zoltko','jajko']],['Węgle',['ziem_s','banan','arbuz','kiwi','dakt','marchew']],['Płyny',['woda','sokpom']],['Dodatki',['g:mleko','kak_n','ogkis','sm36']],['Do dobicia kcal',['g:maslo','cukier','miod','dzem_mal','dzem_tr','zel']]];
+const GROUPS=[['Baza',['g:mieso','g:watr','zoltko','jajko']],['Węgle',['ziem_s','banan','arbuz','kiwi','dakt','marchew','jablko']],['Płyny',['woda','sokpom']],['Dodatki',['g:mleko','kak_n','ogkis','sm36']],['Do dobicia kcal',['g:maslo','cukier','miod','dzem_mal','dzem_tr','zel']]];
 const VISIBLE=new Set(GROUPS.flatMap(g=>g[1]).flatMap(id=>id.startsWith('g:')?VAR[id.slice(2)].ids:[id]));
 rows=rows.filter(r=>VISIBLE.has(r.id));
 /* Ulubione: osobny klucz + kopie zapasowe, nigdy nie przycinane do znanych id */
