@@ -311,6 +311,8 @@ function renderStock(){
   $('vz').innerHTML=`<div class="card"><div class="lbl">Do dokupienia (zapas &lt; ${DNI_ZAPASU} dni)</div>${buyHtml}</div><div class="card"><div class="lbl">Stan w domu – wpisz ile masz i „ustaw"</div>${rowsHtml}</div>`}
 $('vz').addEventListener('click',e=>{const b=e.target.closest('[data-set]');if(!b)return;const id=b.dataset.set,inp=$('vz').querySelector(`[data-sin="${id}"]`),v=parseFloat(inp.value);if(isNaN(v))return;STOCK[id]={g:Math.round(v*fac(byId[id])*100)/100,t:Date.now()};save();renderStock()});
 $('tok').onclick=()=>{const t=prompt('Wklej token GitHub (fine-grained, repo kalkulator-skladnikow, Contents: Read and write). Puste = usuń.',tok()||'');if(t===null)return;try{t.trim()?localStorage.setItem('gh-token',t.trim()):localStorage.removeItem('gh-token')}catch(e){}push()};
+/* link z #t=TOKEN (np. z kodu QR) zapisuje token w telefonie i czyści adres */
+{const m=location.hash.match(/t=([\w-]+)/);if(m){try{localStorage.setItem('gh-token',m[1])}catch(e){}history.replaceState(null,'',location.pathname);setTimeout(()=>{push();alert('Token zapisany – synchronizacja działa.')},300)}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syncPull()});
 syncPull();
 $('vc').addEventListener('click',e=>{const x=e.target.closest('[data-del]');if(x){(LOG[gSel]||[]).filter(q=>String(q.t||0)===x.dataset.del).forEach(q=>DEL.push(ekey(q)));LOG[gSel]=(LOG[gSel]||[]).filter(q=>String(q.t||0)!==x.dataset.del);save();renderGoals();update();return}const b=e.target.closest('[data-day]');if(!b)return;gSel=b.dataset.day;renderGoals()});
