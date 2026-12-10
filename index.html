@@ -70,18 +70,22 @@ html,body{overflow-x:hidden;max-width:100%}
 .s{align-self:center;font-size:1.25rem;width:26px;padding:0;text-align:center}
 .vs{margin-top:4px}.v{padding:4px 2px}
 .h{margin:12px 0 4px}
+.sv{display:flex;gap:6px}.sv #svo{width:38%;flex:none;border-color:#6ea8fe}
+.st{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #222}.st .n{flex:1}.st input{width:70px;padding:5px;text-align:right}.st button{padding:5px 8px;font-size:.85rem}.st .lo{color:#e08a3a}
 </style>
 </head>
 <body>
 <div class="w">
-  <div class="nav"><button data-v="vk" class="sel">Kalkulator</button><button data-v="vc">Cele</button></div>
+  <div class="nav"><button data-v="vk" class="sel">Kalkulator</button><button data-v="vc">Cele</button><button data-v="vz">Zapasy</button></div>
   <div id="vk">
   <div id="res"></div>
   <div id="rows"></div>
   <button class="clr" id="clr">wyczyść dodawanie</button>
-  <div class="sv"><button id="sv">Zapisz posiłek</button></div>
+  <div class="sv"><button id="sv">Zapisz posiłek</button><button id="svo">Zjedli inni</button></div>
   </div>
   <div id="vc" hidden></div>
+  <div id="vz" hidden></div>
+  <button class="clr" id="tok">token GitHub (synchronizacja)</button> <span class="pt" id="sync"></span>
 </div>
 <script>
 /* ===========================================================
@@ -166,7 +170,30 @@ let rows=[];try{rows=JSON.parse(localStorage.getItem(KEY+'-draft'))||[]}catch(e)
 try{localStorage.removeItem(KEY)}catch(e){}
 rows=rows.filter(r=>byId[r.id]);
 /* rows = bieżące dodawanie (szkic); LOG[dzień] = zapisane posiłki, tylko one liczą się do celów */
-const save=()=>{try{localStorage.setItem(KEY+'-log',JSON.stringify(LOG));localStorage.setItem(KEY+'-draft',JSON.stringify(rows))}catch(e){}};
+/* STOCK[id]={g,t}: stan zapasu w gramach ustawiony w chwili t; zużycie = wpisy LOG (także „inni", o:1) po t.
+   DEL = klucze usuniętych wpisów (t|id|o), żeby synchronizacja ich nie przywracała. */
+let STOCK={},DEL=[];try{STOCK=JSON.parse(localStorage.getItem(KEY+'-stock'))||{};DEL=JSON.parse(localStorage.getItem(KEY+'-del'))||[]}catch(e){}
+const ekey=e=>(e.t||0)+'|'+e.id+'|'+(e.o?1:0);
+const save=(local)=>{try{localStorage.setItem(KEY+'-log',JSON.stringify(LOG));localStorage.setItem(KEY+'-draft',JSON.stringify(rows));localStorage.setItem(KEY+'-stock',JSON.stringify(STOCK));localStorage.setItem(KEY+'-del',JSON.stringify(DEL))}catch(e){}if(!local)schedulePush()};
+/* ===== Synchronizacja z dane.json w repo (wspólne dla telefonu i agenta Zdrowie) ===== */
+const API='https://api.github.com/repos/777Wojtek777/kalkulator-skladnikow/contents/dane.json';
+const tok=()=>{try{return localStorage.getItem('gh-token')}catch(e){return null}};
+const enc=s=>btoa(unescape(encodeURIComponent(s))),dec=s=>decodeURIComponent(escape(atob(s.replace(/\n/g,''))));
+let SHA=null,pushT=null;
+const syncMsg=t=>{const s=document.getElementById('sync');if(s)s.textContent=t};
+async function pull(){const h=tok()?{Authorization:'Bearer '+tok()}:{};const r=await fetch(API+'?ts='+Date.now(),{headers:h,cache:'no-store'});if(!r.ok)throw new Error('GET '+r.status);const j=await r.json();SHA=j.sha;return JSON.parse(dec(j.content))}
+function merge(R){R=R||{};DEL=[...new Set(DEL.concat(R.del||[]))];const dset=new Set(DEL);
+  const days=new Set(Object.keys(LOG).concat(Object.keys(R.log||{})));const out={};
+  days.forEach(d=>{const m=new Map();(R.log&&R.log[d]||[]).concat(LOG[d]||[]).forEach(e=>{const k=ekey(e);if(!dset.has(k))m.set(k,e)});const a=[...m.values()].sort((x,y)=>(x.t||0)-(y.t||0));if(a.length)out[d]=a});
+  LOG=out;const S=R.stock||{};for(const id in S)if(!STOCK[id]||S[id].t>STOCK[id].t)STOCK[id]=S[id]}
+const snap=()=>JSON.stringify({log:LOG,stock:STOCK,del:DEL},null,1);
+async function syncPull(){try{const R=await pull();merge(R);save(true);render();if(!$('vc').hidden)renderGoals();if(!$('vz').hidden)renderStock();syncMsg('zsynchronizowano')}catch(e){syncMsg('brak synchronizacji ('+e.message+')')}}
+function schedulePush(){clearTimeout(pushT);pushT=setTimeout(push,1500)}
+async function push(n){if(!tok()){syncMsg('zapis tylko w telefonie – dodaj token');return}
+  try{const R=await pull();merge(R);save(true);
+    const r=await fetch(API,{method:'PUT',headers:{Authorization:'Bearer '+tok(),'Content-Type':'application/json'},body:JSON.stringify({message:'dane z telefonu',content:enc(snap()),sha:SHA})});
+    if(r.status===409&&!n)return push(1);if(!r.ok)throw new Error('PUT '+r.status);SHA=(await r.json()).content.sha;syncMsg('zapisano '+new Date().toLocaleTimeString('pl-PL'))}
+  catch(e){syncMsg('błąd zapisu ('+e.message+')')}}
 const fmt=(v,d=1)=>v.toLocaleString('pl-PL',{minimumFractionDigits:d,maximumFractionDigits:d});
 function calc(d,g){
   const k=g/100,v=x=>(d[x]||0)*k;
@@ -185,9 +212,9 @@ function bump(id,dir){
   save();render();
 }
 $('clr').onclick=()=>{rows=[];save();render()};
-function saveMeal(){const rs=rows.filter(r=>r.g>0);if(!rs.length)return;const n=new Date(),m=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0'),t=Date.now();
-  LOG[TODAY]=(LOG[TODAY]||[]).concat(rs.map(r=>({id:r.id,g:r.g,m:m,t:t})));rows=[];save();render()}
-$('sv').onclick=saveMeal;
+function saveMeal(o){const rs=rows.filter(r=>r.g>0);if(!rs.length)return;const n=new Date(),m=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0'),t=Date.now();
+  LOG[TODAY]=(LOG[TODAY]||[]).concat(rs.map(r=>o?{id:r.id,g:r.g,m:m,t:t,o:1}:{id:r.id,g:r.g,m:m,t:t}));rows=[];save();render()}
+$('sv').onclick=()=>saveMeal(0);$('svo').onclick=()=>saveMeal(1);
 const SHORT={wat_wol:'Wątróbka wołowa',wat_dr:'Wątróbka drobiowa',mie10:'Mielone 10%',mie20:'Mielone 20%',mlek4:'Mleko 4%',mlek32:'Mleko 3,2%',mlekS:'Mleko surowe',maslo:'Masło',ghee:'Masło klarowane',ogkis:'Ogórki kiszone',cukier:'Cukier',miod:'Miód',jajko:'Jajko',zoltko:'Żółtko',sm30:'Śmietanka 30%',sm36:'Śmietanka 36%',sokpom:'Sok pomarańczowy',kak_n:'Kakao',kak_a:'Kakao alkalizowane',ziem_g:'Ziemniaki gotowane',ziem_s:'Ziemniaki surowe',banan:'Banan',arbuz:'Arbuz',kiwi:'Kiwi',dakt:'Daktyle suszone',zel:'Żelatyna',woda:'Woda',mlek4:'Mleko 4%',marchew:'Marchewka',dzem_mal:'Dżem malinowy',dzem_tr:'Dżem truskawkowy'};
 const VAR={mleko:{n:'Mleko',ids:['mlek4','mlek32'],labels:['4%','3,2%']},maslo:{n:'Masło',ids:['maslo','ghee'],labels:['zwykłe','klarowane']},mieso:{n:'Wołowina mielona',ids:['mie10','mie20'],labels:['10%','20%']},watr:{n:'Wątróbka',ids:['wat_dr','wat_wol'],labels:['drobiowa','wołowa']}};
 const selV={};
@@ -228,8 +255,8 @@ function render(){
 function addG(id,g){const r=rows.find(x=>x.id===id);if(r)r.g=Math.round((r.g+g)*100)/100;else rows.push({id:id,g:Math.round(g*100)/100})}
 function update(){
   const t={kcal:0,p:0,f:0,c:0,glu:0,fru:0};
-  (LOG[TODAY]||[]).concat(rows).forEach(r=>{if(!byId[r.id])return;const c=calc(byId[r.id],r.g);for(const k in t)t[k]+=c[k]});
-  const dk=rows.reduce((a,r)=>a+calc(byId[r.id],r.g).kcal,0),sv=$('sv');sv.disabled=!rows.some(r=>r.g>0);sv.textContent=rows.some(r=>r.g>0)?'Zapisz posiłek ('+fmt(dk,0)+' kcal)':'Zapisz posiłek';
+  (LOG[TODAY]||[]).filter(r=>!r.o).concat(rows).forEach(r=>{if(!byId[r.id])return;const c=calc(byId[r.id],r.g);for(const k in t)t[k]+=c[k]});
+  const dk=rows.reduce((a,r)=>a+calc(byId[r.id],r.g).kcal,0),sv=$('sv');sv.disabled=$('svo').disabled=!rows.some(r=>r.g>0);sv.textContent=rows.some(r=>r.g>0)?'Zapisz posiłek ('+fmt(dk,0)+' kcal)':'Zapisz posiłek';
   const it=(l,v)=>`<div>${l}<b>${v}</b></div>`;
   $('res').innerHTML=it('kcal',fmt(t.kcal,0))+it('białko',fmt(t.p,0))+it('tłuszcz',fmt(t.f,0))+it('węgle',fmt(t.c,0))+it('glukoza',fmt(t.glu,0))+it('fruktoza',fmt(t.fru,0));
 }
@@ -239,8 +266,8 @@ $('rows').addEventListener('click',e=>{const vb=e.target.closest('[data-var]');i
 const REQ=Object.keys(TARGET);
 const tname=k=>VAR[k]?VAR[k].n:TG[k]?TG[k].n:(SHORT[k]||byId[k].n);
 const cids=k=>VAR[k]?VAR[k].ids:TG[k]?TG[k].ids:[k];
-function vOf(rs,k){const ids=cids(k),inG=TARGET[k]&&TARGET[k][3]==='g';return rs.reduce((a,r)=>a+(ids.includes(r.id)?(inG?r.g:r.g/fac(byId[r.id])):0),0)}
-function stats(rs){rs=rs||[];let kcal=0;rs.forEach(r=>{if(byId[r.id])kcal+=calc(byId[r.id],r.g).kcal});
+function vOf(rs,k){rs=(rs||[]).filter(r=>!r.o);const ids=cids(k),inG=TARGET[k]&&TARGET[k][3]==='g';return rs.reduce((a,r)=>a+(ids.includes(r.id)?(inG?r.g:r.g/fac(byId[r.id])):0),0)}
+function stats(rs){rs=(rs||[]).filter(r=>!r.o);let kcal=0;rs.forEach(r=>{if(byId[r.id])kcal+=calc(byId[r.id],r.g).kcal});
   const items=REQ.map(k=>({k,v:vOf(rs,k),opt:!!TARGET[k][2],ok:vOf(rs,k)>=TARGET[k][0]}));
   const kOk=kcal>=KCAL*0.97,need=items.filter(i=>!i.opt),done=need.filter(i=>i.ok).length+(kOk?1:0),total=need.length+1;
   return {kcal,items,kOk,done,total,full:done===total&&rs.length>0}}
@@ -258,7 +285,7 @@ function renderGoals(){
   const li=st.items.map(i=>{const T=TARGET[i.k],u=T[3]||nu(byId[cids(i.k)[0]]);return `<div class="li${i.ok?' ok':''}${i.opt?' opt':''}"><div><i>${i.ok?'✓':''}</i>${tname(i.k)}${i.opt?' (opc.)':''}</div><span>${fmt(i.v,0)} / ${T[1]>T[0]?T[0]+'–'+T[1]:T[0]} ${u}</span></div>`}).join('');
   const grp={};(LOG[gSel]||[]).filter(q=>byId[q.id]).forEach(q=>{(grp[q.t||0]=grp[q.t||0]||[]).push(q)});
   const mealsHtml=Object.keys(grp).sort((a,b)=>a-b).map(k=>{const es=grp[k],kc=es.reduce((a,q)=>a+calc(byId[q.id],q.g).kcal,0);
-    return `<div class="meal"><div class="mh"><b>${es[0].m||'wcześniej'}</b><span>${fmt(kc,0)} kcal</span><button data-del="${k}">✕</button></div><div class="mi">${es.map(q=>(SHORT[q.id]||byId[q.id].n)+' '+fmt(q.g/fac(byId[q.id]),0)+' '+nu(byId[q.id])).join(' · ')}</div></div>`}).join('')||'<div class="pt">brak zapisanych posiłków</div>';
+    return `<div class="meal"><div class="mh"><b>${es[0].m||'wcześniej'}${es[0].o?' · zjedli inni':''}</b><span>${fmt(kc,0)} kcal</span><button data-del="${k}">✕</button></div><div class="mi">${es.map(q=>(SHORT[q.id]||byId[q.id].n)+' '+fmt(q.g/fac(byId[q.id]),0)+' '+nu(byId[q.id])).join(' · ')}</div></div>`}).join('')||'<div class="pt">brak zapisanych posiłków</div>';
   $('vc').innerHTML=`
   <div class="card streak"><div class="fire">🔥</div><div><b>${s}</b> <span>${s===1?'dzień':'dni'} z rzędu</span><small>rekord: ${best()} · dzień zaliczony = kcal + wszystkie składniki</small></div></div>
   <div class="card"><div class="week">${week}</div></div>
@@ -267,8 +294,26 @@ function renderGoals(){
   <div class="card"><div class="lbl">Posiłki</div>${mealsHtml}</div>
   <div class="card"><div class="lbl">Ten tydzień</div><div class="li${beefDays>=2?' ok':''}"><div><i>${beefDays>=2?'✓':''}</i>Wątróbka wołowa</div><span>${beefDays} / 2 dni</span></div></div>`;
 }
-document.querySelector('.nav').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('sel',x===b));$('vk').hidden=b.dataset.v!=='vk';$('vc').hidden=b.dataset.v!=='vc';if(b.dataset.v==='vc'){gSel=TODAY;renderGoals()}});
-$('vc').addEventListener('click',e=>{const x=e.target.closest('[data-del]');if(x){LOG[gSel]=(LOG[gSel]||[]).filter(q=>String(q.t||0)!==x.dataset.del);save();renderGoals();update();return}const b=e.target.closest('[data-day]');if(!b)return;gSel=b.dataset.day;renderGoals()});
+document.querySelector('.nav').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('sel',x===b));['vk','vc','vz'].forEach(v=>$(v).hidden=b.dataset.v!==v);if(b.dataset.v==='vc'){gSel=TODAY;renderGoals()}if(b.dataset.v==='vz')renderStock()});
+/* ===== Zapasy: stan ustawiany ręcznie, zużycie z LOG (ja + inni) ===== */
+/* domyślne zużycie dzienne w g/ml z jadłospisu, gdy brak historii z ostatnich 7 dni */
+const USE={mie10:300,wat_dr:200,wat_wol:40,jajko:350,mlek32:1500,zel:15,sokpom:2000,ziem_s:550,cukier:50,miod:50,kak_n:10,woda:750};
+const DNI_ZAPASU=3;
+function usedSince(id,t){let s=0;for(const d in LOG)if(d>=dkey(t))LOG[d].forEach(e=>{if(e.id===id&&(e.t||0)>=t)s+=e.g});return s}
+function perDay(id){let s=0;for(let i=1;i<=7;i++)(LOG[addDays(TODAY,-i)]||[]).forEach(e=>{if(e.id===id)s+=e.g});return s>0?s/7:(USE[id]||0)}
+function renderStock(){
+  const ids=[...VISIBLE];
+  const info=ids.map(id=>{const d=byId[id],S=STOCK[id],left=S?Math.max(0,S.g-usedSince(id,S.t)):null,pd=perDay(id),days=left!=null&&pd>0?left/pd:null;return {id,d,left,days}});
+  const u=(d,g)=>fmt(g/fac(d),0)+' '+nu(d);
+  const buy=info.filter(i=>i.left!=null&&(i.left<=0||(i.days!=null&&i.days<DNI_ZAPASU)));
+  const buyHtml=buy.map(i=>`<div class="li"><div>${SHORT[i.id]||i.d.n}</div><span>zostało ${u(i.d,i.left)}${i.days!=null?' · ~'+fmt(i.days,1)+' dni':''}</span></div>`).join('')||'<div class="pt">nic – zapasy na ≥ '+DNI_ZAPASU+' dni (tylko produkty z ustawionym stanem)</div>';
+  const rowsHtml=info.map(i=>`<div class="st"><div class="n">${SHORT[i.id]||i.d.n}<small>${i.left==null?'stan nieustawiony':'zostało '+u(i.d,i.left)+(i.days!=null?' · ~'+fmt(i.days,1)+' dni':'')}</small></div><input type="number" min="0" step="any" inputmode="decimal" data-sin="${i.id}" placeholder="${nu(i.d)}"><button data-set="${i.id}">ustaw</button></div>`).join('');
+  $('vz').innerHTML=`<div class="card"><div class="lbl">Do dokupienia (zapas &lt; ${DNI_ZAPASU} dni)</div>${buyHtml}</div><div class="card"><div class="lbl">Stan w domu – wpisz ile masz i „ustaw"</div>${rowsHtml}</div>`}
+$('vz').addEventListener('click',e=>{const b=e.target.closest('[data-set]');if(!b)return;const id=b.dataset.set,inp=$('vz').querySelector(`[data-sin="${id}"]`),v=parseFloat(inp.value);if(isNaN(v))return;STOCK[id]={g:Math.round(v*fac(byId[id])*100)/100,t:Date.now()};save();renderStock()});
+$('tok').onclick=()=>{const t=prompt('Wklej token GitHub (fine-grained, repo kalkulator-skladnikow, Contents: Read and write). Puste = usuń.',tok()||'');if(t===null)return;try{t.trim()?localStorage.setItem('gh-token',t.trim()):localStorage.removeItem('gh-token')}catch(e){}push()};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syncPull()});
+syncPull();
+$('vc').addEventListener('click',e=>{const x=e.target.closest('[data-del]');if(x){(LOG[gSel]||[]).filter(q=>String(q.t||0)===x.dataset.del).forEach(q=>DEL.push(ekey(q)));LOG[gSel]=(LOG[gSel]||[]).filter(q=>String(q.t||0)!==x.dataset.del);save();renderGoals();update();return}const b=e.target.closest('[data-day]');if(!b)return;gSel=b.dataset.day;renderGoals()});
 
 render();
 </script>
