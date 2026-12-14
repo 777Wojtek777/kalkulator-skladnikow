@@ -101,7 +101,7 @@ html,body{overflow-x:hidden;max-width:100%}
 #vp [hidden]{display:none}
 .recipe-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
 #recipe-variant-field{margin:12px 0}
-#recipe-variant-field label{display:block;color:#aaa;font-size:.8rem;margin-bottom:5px}
+#recipe-variant-field label,#ice-size-field label{display:block;color:#aaa;font-size:.8rem;margin-bottom:5px}
 #recipe-summary{margin:12px 0}
 #recipe-summary .li span{color:#fff;font-size:1rem;font-variant-numeric:tabular-nums}
 #recipe-note{line-height:1.45;font-size:.86rem;color:#ccc;margin:10px 0;white-space:pre-line}
@@ -495,7 +495,7 @@ $('vc').addEventListener('submit',e=>{
 
 const recipeUnit=id=>id==='jablko'?'g':goalUnit(id);
 const recipeFactor=id=>recipeUnit(id)==='g'?1:fac(byId[id]);
-const iceMethod='Żółtka pasteryzowane zmiksuj z cukrem i solą. Na wolnych obrotach dolej zimną śmietankę. Nie ubijaj.\nBosch MUZ5EB2 / MUZS2EB: wkład mroź min. 18 h. Włącz bieg 1, wlej zimną masę i kręć 20–30 min. Jedz od razu.';
+const iceMethod='Żółtka zmiksuj z cukrem i solą. Dolej zimną śmietankę, krótko wymieszaj.\nWlej przy włączonym mieszadle. Bieg 1 · 20–30 min. Jedz od razu.';
 function iceVariant(label,sugar,extra=[],finish='',start=''){
   const note=[start,iceMethod,finish].filter(Boolean).join('\n');
   return {label,note,items:[
@@ -503,7 +503,7 @@ function iceVariant(label,sugar,extra=[],finish='',start=''){
     {id:'cukier',g:sugar},{id:'sol',g:0.6},...extra
   ]};
 }
-const iceCream={name:'Lody · 1 miska',kind:'ice',variants:[
+const iceCream={name:'Lody',kind:'ice',variants:[
   iceVariant('Śmietankowe',90),
   iceVariant('Z dżemem malinowym',70,[{id:'dzem_mal',g:45}],'Dżem wmieszaj łyżką po kręceniu.'),
   iceVariant('Kakaowe',95,[{id:'kak_n',g:15}],'','Kakao wymieszaj z cukrem.'),
@@ -563,7 +563,7 @@ function samePortion(items,expected){
   return items?.length===expected.length&&expected.every(({id,g})=>items.some(item=>item.id===id&&Math.abs(item.g-g)<0.002));
 }
 function refreshDefaults(recipe){
-  if(recipe.version===2)return recipe;
+  if(recipe.version>=2)return recipe;
   if(recipe.name==='Lody śmietankowe (1 porcja)'&&samePortion(recipe.items,[
     {id:'sm36',g:500*fac(byId.sm36)/6},{id:'zoltko',g:fac(byId.zoltko)},{id:'cukier',g:125/6},{id:'sol',g:1/6}
   ]))return iceCream;
@@ -588,8 +588,32 @@ function refreshDefaults(recipe){
   });
   return {...recipe,variants};
 }
-recipes=recipes.map(recipe=>({...refreshDefaults(recipe),version:2}));
-if(!recipes.some(recipe=>recipe.kind==='ice'))recipes.push({...iceCream,version:2});
+function refreshDesserts(recipe){
+  if(recipe.version>=3)return recipe;
+  if(recipe.kind==='ice'){
+    const variants=recipe.variants.map(variant=>{
+      const base=iceCream.variants.find(v=>v.label===variant.label);
+      return {...variant,note:base?.note||iceMethod};
+    });
+    return {...recipe,name:recipe.name==='Lody · 1 miska'?'Lody':recipe.name,variants,version:3};
+  }
+  if(recipe.name!=='Pianka'||!recipe.variants)return recipe;
+  const variants=recipe.variants.map(variant=>{
+    const fruit=variant.items.find(item=>['jablko','dzem_mal','dzem_tr','pow_sl'].includes(item.id));
+    if(!fruit)return variant;
+    const apple=fruit.id==='jablko';
+    const old=[{id:'zel',g:10},{id:fruit.id,g:apple?100:55},{id:'cukier',g:apple?20:15}];
+    if(!apple)old.push({id:'mlek32',g:50*fac(byId.mlek32)});
+    if(!samePortion(variant.items,old))return variant;
+    const items=apple
+      ?[{id:'jablko',g:200},{id:'miod',g:30},{id:'zel',g:10}]
+      :[{id:fruit.id,g:85},{id:'mlek32',g:50*fac(byId.mlek32)},{id:'cukier',g:25},{id:'zel',g:10}];
+    return {...variant,items,note:'Pęcznienie 10 min · chłodzenie 2 godz.'};
+  });
+  return {...recipe,variants,version:3};
+}
+recipes=recipes.map(refreshDefaults).map(refreshDesserts);
+if(!recipes.some(recipe=>recipe.kind==='ice'))recipes.push({...iceCream,version:3});
 const recipeOptions=DANE.map(d=>'<option value="'+d.id+'">'+d.n+'</option>').join('');
 function addRecipeRow({id,g}={id:'',g:0}){
   const row=document.createElement('div');
@@ -606,10 +630,20 @@ function addRecipeRow({id,g}={id:'',g:0}){
   row.querySelector('button').onclick=()=>row.remove();
   $('recipe-items').append(row);
 }
+let iceSize='100g';
+function icePortion(items){
+  const total=items.reduce((sum,item)=>sum+item.g,0);
+  const cream=items.find(item=>item.id==='sm36');
+  if(iceSize==='cream'&&!cream)iceSize='100g';
+  if(iceSize==='batch')return items;
+  const scale=iceSize==='cream'?100*fac(byId.sm36)/cream.g:100/total;
+  return items.map(({id,g})=>({id,g:g*scale}));
+}
 function renderRecipes(editing=recipeIndex<0){
   const view=$('vp');
   view.innerHTML='<div class="card"><div class="recipe-top"><label for="recipe-select">Posiłek</label><button id="recipe-edit" type="button"></button></div><select id="recipe-select" class="recipe-select"></select>'+
     '<div id="recipe-variant-field" hidden><label for="recipe-variant">Wariant</label><select id="recipe-variant" class="recipe-select"></select></div>'+
+    '<div id="ice-size-field" hidden><label for="ice-size">Porcja</label><select class="recipe-select" id="ice-size"><option value="100g">100 g lodów</option><option value="cream">Na 100 ml śmietanki</option><option value="batch">Cały przepis</option></select></div>'+
     '<div id="recipe-summary"></div><div id="recipe-note"></div>'+
     '<form class="recipe-form"><div id="recipe-fields"><label>Nazwa <input class="recipe-name" maxlength="80" required></label>'+
     '<div id="recipe-items"></div><button id="recipe-add-row" type="button">Dodaj składnik</button></div>'+
@@ -630,6 +664,15 @@ function renderRecipes(editing=recipeIndex<0){
     variantPicker.onchange=()=>{variantIndex=Number(variantPicker.value);renderRecipes();};
   }
   const portion=variant||recipe;
+  const ice=recipe?.kind==='ice';
+  const ingredients=ice&&!editing?icePortion(portion.items):portion?.items;
+  if(ice&&!editing){
+    $('ice-size-field').hidden=false;
+    $('ice-size').options[1].disabled=!portion.items.some(item=>item.id==='sm36');
+    $('ice-size').value=iceSize;
+    $('ice-size').onchange=()=>{iceSize=$('ice-size').value;renderRecipes();};
+    form.querySelector('[value="log"]').textContent=iceSize==='100g'?'Dodaj 100 g':'Dodaj porcję';
+  }
   $('recipe-edit').className='edit-icon';
   $('recipe-edit').title=editing?'Anuluj':'Edytuj przepis';
   $('recipe-edit').setAttribute('aria-label',$('recipe-edit').title);
@@ -643,27 +686,33 @@ function renderRecipes(editing=recipeIndex<0){
   form.querySelector('[value="log"]').hidden=editing;
   form.querySelector('[value="save"]').hidden=!editing;
   if(!editing){
-    for(const {id,g} of portion.items){
+    for(const {id,g} of ingredients){
       const row=document.createElement('div'),label=document.createElement('div'),amount=document.createElement('span');
       row.className='li';
       label.textContent=SHORT[id]||byId[id].n;
-      if(recipe.kind==='ice'&&id==='zoltko')label.textContent='Żółtka pasteryzowane';
+      if(ice&&id==='zoltko')label.textContent='Żółtka';
+      if(ice&&id==='cukier')label.textContent='Cukier puder';
+      if(recipe.name==='Pianka'&&id==='jablko')label.textContent='Jabłka przed prażeniem';
       if(recipe.name==='Pianka'&&id==='zel')label.textContent='Żelatyna wieprzowa';
-      amount.textContent=Number((g/recipeFactor(id)).toFixed(2)).toLocaleString('pl-PL')+' '+recipeUnit(id);
+      if(ice&&iceSize==='100g'){
+        amount.textContent=Number(g.toFixed(id==='sol'?2:1)).toLocaleString('pl-PL')+' g';
+      }else{
+        amount.textContent=Number((g/recipeFactor(id)).toFixed(2)).toLocaleString('pl-PL')+' '+recipeUnit(id);
+      }
       row.append(label,amount);
       $('recipe-summary').append(row);
     }
   }
   name.value=recipe?.name||'';
-  $('recipe-note').textContent=portion?.note||'';
-  $('recipe-note').hidden=!portion?.note;
+  $('recipe-note').textContent=editing&&ice?'Edytujesz cały przepis.':portion?.note||'';
+  $('recipe-note').hidden=!$('recipe-note').textContent;
   if(editing)(portion?.items||[undefined]).forEach(addRecipeRow);
   $('recipe-add-row').onclick=()=>{addRecipeRow();$('recipe-items').lastElementChild.querySelector('select').focus();};
   form.onsubmit=e=>{
     e.preventDefault();
     const status=form.querySelector('output'),amounts=new Map();
     if(!editing){
-      logMeal(portion.items,0,true);save();update();
+      logMeal(ingredients,0,true);save();update();
       status.textContent='Dodano do dzisiejszych celów.';
       return;
     }
@@ -836,14 +885,14 @@ function renderGoals(){
   const beefDays=DN.filter((n,i)=>vOf(LOG[addDays(mon,i)]||[],'wat_wol')>0).length;
   const st=stats(LOG[gSel]),s=streak();
   const d=new Date(gSel+'T12:00:00').toLocaleDateString('pl-PL',{weekday:'long',day:'numeric',month:'long'});
-  const goalRow=i=>{const T=TARGET[i.k],u=goalUnit(i.k);return `<div class="li${i.ok?' ok':''}${i.opt?' opt':''}"><div><i>${i.ok?'✓':''}</i>${tname(i.k)}${i.opt?' (opc.)':''}</div><span>${fmt(i.v,0)} / ${T[1]>T[0]?T[0]+'–'+T[1]:T[0]} ${u}</span></div>`};
+  const goalRow=i=>{const T=TARGET[i.k],u=goalUnit(i.k);return `<div class="li${i.ok?' ok':''}${i.opt?' opt':''}"><div><i>${i.ok?'✓':''}</i>${tname(i.k)}${i.opt?' (opc.)':''}</div><span>${i.v.toLocaleString('pl-PL',{maximumFractionDigits:2})} / ${T[1]>T[0]?T[0]+'–'+T[1]:T[0]} ${u}</span></div>`};
   const liverText=LIVER_CHOICES.flatMap(k=>st.liver.filter(i=>i.k===k)).map(i=>
     (i.k==='wat_dr'?'drobiowa':'wołowa')+' '+fmt(i.v,0)+' / '+TARGET[i.k][0]+' g').join(' albo ');
   const liverRow=liverText?'<div class="li'+(st.liverOk?' ok':'')+'"><div><i>'+(st.liverOk?'✓':'')+'</i>Wątróbka</div><span>'+liverText+'</span></div>':'';
   const li=st.items.filter(i=>!['woda','sol','plyny'].includes(i.k)).map(goalRow).join('')+liverRow;
   const grp={};(LOG[gSel]||[]).filter(q=>byId[q.id]&&!q.counter).forEach(q=>{(grp[q.t||0]=grp[q.t||0]||[]).push(q)});
   const mealsHtml=Object.keys(grp).sort((a,b)=>a-b).map(k=>{const es=grp[k],kc=es.reduce((a,q)=>a+calc(byId[q.id],q.g).kcal,0);
-    return `<div class="meal"><div class="mh"><b>${es[0].m||'wcześniej'}${es[0].o?' · zjedli inni':''}</b><span>${fmt(kc,0)} kcal</span><button data-del="${k}">✕</button></div><div class="mi">${es.map(q=>(SHORT[q.id]||byId[q.id].n)+' '+fmt(q.g/recipeFactor(q.id),q.id==='sol'?2:0)+' '+recipeUnit(q.id)).join(' · ')}</div></div>`}).join('')||'<div class="pt">brak zapisanych posiłków</div>';
+    return `<div class="meal"><div class="mh"><b>${es[0].m||'wcześniej'}${es[0].o?' · zjedli inni':''}</b><span>${fmt(kc,0)} kcal</span><button data-del="${k}">✕</button></div><div class="mi">${es.map(q=>(SHORT[q.id]||byId[q.id].n)+' '+(q.g/recipeFactor(q.id)).toLocaleString('pl-PL',{maximumFractionDigits:2})+' '+recipeUnit(q.id)).join(' · ')}</div></div>`}).join('')||'<div class="pt">brak zapisanych posiłków</div>';
   $('vc').innerHTML=`
   <section class="card daily">
     <div class="daily-head"><b>${s} ${s===1?'dzień':'dni'} z rzędu</b><small>Rekord ${best()}</small></div>
