@@ -112,7 +112,7 @@ html,body{overflow-x:hidden;max-width:100%}
 .daily-head time{font-weight:680;font-size:clamp(1.55rem,7.5vw,2rem);letter-spacing:-.04em}
 .daily-head span{display:block;color:#b1c9ee;font-size:1rem;margin-bottom:3px}
 .daily-head span:first-letter{text-transform:uppercase}
-.streak{display:flex;align-items:center;gap:12px;margin:12px 0;color:#c5c5ce;font-size:.86rem}
+.streak{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:12px 0;color:#c5c5ce;font-size:.86rem}
 .streak b{color:#ffcb90;font-size:1rem}
 .streak b:before{content:'◆';margin-right:6px;font-size:.8rem}
 .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:0 0 16px}
@@ -932,6 +932,9 @@ function renderGoals(){
   }).join('');
   const beefDays=DN.filter((n,i)=>vOf(LOG[addDays(mon,i)]||[],'wat_wol')>0).length;
   const st=stats(LOG[gSel]),s=streak();
+  const today=gSel===TODAY?st:stats(LOG[TODAY]);
+  const recent=s?0:DN.filter((_,i)=>stats(LOG[addDays(TODAY,-i)]).full).length;
+  const highlight=s?s+(s===1?' dzień':' dni')+' z rzędu':recent?recent+' z 7 dni':today.total?'Dziś '+today.done+'/'+today.total:'0 z 7 dni';
   const selected=new Date(gSel+'T12:00:00');
   const weekday=selected.toLocaleDateString('pl-PL',{weekday:'long'});
   const d=selected.toLocaleDateString('pl-PL',{day:'numeric',month:'long'});
@@ -946,7 +949,7 @@ function renderGoals(){
   $('vc').innerHTML=`
   <section class="card daily">
     <div class="daily-head"><span>${weekday}</span><time datetime="${gSel}">${d}</time></div>
-    <div class="streak"><b>${s} ${s===1?'dzień':'dni'} z rzędu</b><span>Rekord ${best()}</span></div>
+    <div class="streak"><b>${highlight}</b>${s?'':'<span>Seria 0</span>'}<span>Rekord ${best()}</span></div>
     ${goalEditor()}
     <div class="week">${week}</div>
     ${dailyTotals(LOG[gSel]||[],st)}
