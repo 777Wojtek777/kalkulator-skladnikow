@@ -43,8 +43,6 @@ select,input,button{background:#1a1a1a;color:#e6e6e6;border:1px solid #2a2a2a;bo
 .p{height:5px;background:#262626;border-radius:3px;margin-top:7px;overflow:hidden}.p i{display:block;height:100%}.p .lo{background:#8a7a3a}.p .ok{background:#4fd1a5}.p .hi{background:#e08a3a}.pt{font-size:.66rem;color:#888;margin-top:2px}
 .nav{display:flex;gap:6px;margin-bottom:12px}.nav button{flex:1;padding:10px;border-radius:10px;color:#999;background:rgba(24,24,24,.9)}.nav button.sel{color:#fff;border-color:#4fd1a5}
 .card{background:rgba(22,22,22,.92);border:1px solid #2a2a2a;border-radius:16px;padding:16px;margin-bottom:12px}
-.streak{display:flex;align-items:center;gap:14px}.streak .fire{font-size:2.6rem;line-height:1}.streak b{font-size:2.4rem;font-weight:700;background:linear-gradient(90deg,#ffb347,#ff6a3d);-webkit-background-clip:text;background-clip:text;color:transparent}.streak span{color:#bbb}.streak small{display:block;color:#777;font-size:.75rem}
-.week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.day{background:none;border:0;padding:2px 0;display:flex;flex-direction:column;align-items:center;gap:3px;color:#888;font-size:.72rem}.day.sel span{color:#fff;font-weight:600}.day.fut{opacity:.35}.day svg{width:40px;height:40px}.day.today span{color:#4fd1a5}
 .kc{font-size:1.9rem;font-weight:600}.kc small{font-size:.9rem;color:#888;font-weight:400}
 .li{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #222;font-size:.95rem}.li:last-child{border-bottom:0}.li span{color:#888;font-size:.85rem}.li i{font-style:normal;display:inline-block;width:22px;height:22px;border-radius:50%;border:2px solid #444;text-align:center;line-height:18px;font-size:.75rem;margin-right:9px}.li.ok i{background:#4fd1a5;border-color:#4fd1a5;color:#0b2a20}.li.opt{opacity:.55}
 .lbl{color:#888;font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}
@@ -54,7 +52,6 @@ html{-webkit-text-size-adjust:100%;touch-action:manipulation}*{touch-action:mani
 .v{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.74rem;line-height:1.15;min-width:0}.v small{display:block;font-size:.68rem;color:#4fd1a5}
 #res b{font-size:clamp(1.05rem,5.6vw,1.35rem)}
 .li{gap:10px}.li>div{min-width:0}.li span{white-space:nowrap;flex:none}
-.day svg{width:min(40px,10vw);height:min(40px,10vw)}
 .w{padding:calc(12px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left))}
 html,body{overflow-x:hidden;max-width:100%}
 .sv{position:sticky;bottom:0;z-index:5;margin:12px -14px 0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(17,17,17,.96)}.sv button{width:100%;padding:13px;font-size:1.05rem;border-color:#4fd1a5;color:#fff}.sv button:disabled{opacity:.4;border-color:#2a2a2a}
@@ -74,8 +71,8 @@ html,body{overflow-x:hidden;max-width:100%}
 .st{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #222}.st .n{flex:1}.st input{width:70px;padding:5px;text-align:right}.st button{padding:5px 8px;font-size:.85rem}.st .lo{color:#e08a3a}
 .goal-edit{margin-top:12px}.goal-edit summary{cursor:pointer;color:#4fd1a5}
 .goal-edit form{margin-top:10px}.goal-edit label{display:block;font-size:.86rem}
-.goal-edit .goal-row{display:grid;grid-template-columns:1fr 68px 68px;gap:6px;align-items:center;margin:6px 0}
-.goal-edit input{width:100%;padding:5px}.goal-edit .goal-actions{display:flex;gap:6px;margin-top:12px}
+.goal-edit .goal-row{display:grid;grid-template-columns:minmax(0,1fr) repeat(2,clamp(58px,18vw,68px));overflow-wrap:anywhere;gap:6px;align-items:center;margin:6px 0}
+.goal-edit input{width:100%;padding:5px 2px;appearance:textfield}.goal-edit .goal-actions{display:flex;gap:6px;margin-top:12px}
 .recipe-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(64px,85px) auto auto;gap:6px;align-items:center;margin:8px 0}
 .recipe-row input,.recipe-row select,.recipe-select,.recipe-name{width:100%;min-width:0}
 .recipe-form label{display:block;margin:10px 0}
@@ -109,14 +106,27 @@ html,body{overflow-x:hidden;max-width:100%}
 .recipe-actions button[type=submit],.sv button,.sv #svo{border-color:#404044}
 .recipe-actions button[value=log]{background:#e2e2e6;color:#171719;font-weight:600}
 .nav button.sel,.v.sel{background:#333337;border-color:#57575e}
-.pral summary,.goal-edit summary,.day.today span{color:#c4c4cb}
-.daily{position:relative;padding:14px}
-.daily .week{margin:12px 0 14px}
-.day.sel{background:#303035;border-radius:10px}
-.day svg{max-width:100%}
-.daily-head{display:flex;align-items:center;gap:12px;min-height:36px;padding-right:40px}
-.daily-head b{font-size:1.04rem}
-.daily small,.track-note{font-size:.77rem;color:#ababaf}
+.pral summary,.goal-edit summary{color:#c4c4cb}
+.daily{position:relative;padding:clamp(10px,3.8vw,16px);background:linear-gradient(155deg,#20232bfa,#151518fa 55%);font-variant-numeric:tabular-nums}
+.daily-head{padding-right:40px;line-height:1.2}
+.daily-head time{font-weight:680;font-size:clamp(1.55rem,7.5vw,2rem);letter-spacing:-.04em}
+.daily-head span{display:block;color:#b1c9ee;font-size:1rem;margin-bottom:3px}
+.daily-head span:first-letter{text-transform:uppercase}
+.streak{display:flex;align-items:center;gap:12px;margin:12px 0;color:#c5c5ce;font-size:.86rem}
+.streak b{color:#ffcb90;font-size:1rem}
+.streak b:before{content:'◆';margin-right:6px;font-size:.8rem}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:0 0 16px}
+.day{border:1px solid transparent;display:grid;justify-items:center;gap:4px;padding:5px 0;background:none;color:#b4b5c0;font-size:.74rem;border-radius:12px}
+.day.sel{background:#324259;border-color:#95b9eb;color:#fff}
+.day.today{color:#b4d7ff;font-weight:650}
+.day.fut{opacity:.68}
+.day b{display:grid;grid-template-columns:100%;place-items:center;aspect-ratio:1;width:min(34px,100%);min-width:0;background:conic-gradient(#9dc4fa var(--progress),#393c44 0);border-radius:50%;font-size:.87rem}
+.day span{display:grid;place-items:center;background:#1a1b20;border-radius:50%;width:86%;height:86%}
+.day.full span{color:#15241e;background:#a2dec6}
+.day.full b{background:#a2dec6}
+.daily small,.track-note,.drink-summary{font-size:.76rem;color:#b2b3be}
+#vc .li span{white-space:normal;max-width:52%;text-align:right;color:#bbbcc6}
+#vc .li>div{overflow-wrap:anywhere}
 .edit-icon,.goal-edit>summary.edit-icon{display:grid;place-items:center;width:36px;height:36px;padding:0;border:1px solid #38383c;border-radius:50%;background:#242427;color:#c7c7ce;cursor:pointer;list-style:none}
 .edit-icon::-webkit-details-marker{display:none}
 .edit-icon svg{width:16px;height:16px}
@@ -125,21 +135,29 @@ html,body{overflow-x:hidden;max-width:100%}
 .daily>.goal-edit[open]>summary{background:#444449;color:white}
 .daily .settings-share{padding:10px 0 16px}
 .daily .lbl{margin-bottom:4px}
-.metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
-.metric{font-size:.82rem;color:#b8b8c0}
-.metric strong{display:block;color:#f5f5f7;font-size:1.46rem;font-weight:600;font-variant-numeric:tabular-nums}
-.metric small{font-weight:400}
-.tracker{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #323235;padding:10px 0;gap:4px}
-.tracker:last-child{padding-bottom:0}
-.tracker label{font-size:.9rem}
-.tracker small{display:block}
-.stepper{display:flex;align-items:center;gap:4px}
-.stepper button{width:36px;height:38px;border-radius:11px;padding:0;background:#303034;border:0;font-size:1.2rem}
+.metrics,.counter-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.metric{--accent:#ffc58c;color:#c8c9d2;font-size:.88rem;border-radius:14px;background:#ffffff08;padding:10px}
+.metric:last-child{--accent:#96c9ff}
+.metric strong{display:block;color:var(--accent);font-size:clamp(1.45rem,7.6vw,2.1rem);letter-spacing:-.04em;line-height:1.3}
+.metric strong small{font-weight:500;letter-spacing:0;font-size:.88rem;color:inherit}
+.meter{height:5px;border-radius:8px;background:#ffffff16;overflow:hidden;margin:6px 0}
+.meter i{display:block;height:100%;border-radius:inherit;background:var(--accent,#9cbff4)}
+.day-progress{display:flex;align-items:center;gap:12px;font-size:.84rem;margin:14px 2px 0}
+.day-progress .meter{flex:1;height:7px}
+.day-progress.complete{color:#a2dec6;--accent:#a2dec6}
+.day-macros{margin:4px 0 10px;border-bottom:1px solid #ffffff14;font-size:.84rem;color:#c1c3ce}
+.day-macros summary{cursor:pointer;padding:12px 2px}
+.macro-values{display:flex;justify-content:space-between;text-align:center;padding:0 2px 12px}
+.macro-values b{display:block;color:white}
+.tracker label{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;font-size:.83rem;margin-bottom:5px}
+.stepper{display:grid;grid-template-columns:36px minmax(0,1fr) 36px;align-items:center;border-radius:11px;background:#242429}
+.stepper button{height:38px;border-radius:11px;padding:0;background:#33343b;border:0;font-size:1.2rem;touch-action:manipulation}
 .stepper button:disabled{opacity:.35}
-.stepper input{width:70px;text-align:center;padding:7px 2px;background:transparent;border-color:transparent;appearance:textfield;font-variant-numeric:tabular-nums}
+.stepper input{width:100%;min-width:0;text-align:center;padding:6px 0;font-size:16px;background:transparent;border-color:transparent;appearance:textfield;font-variant-numeric:tabular-nums}
 .stepper input:focus{border-color:#777}
-.stepper input::-webkit-inner-spin-button{appearance:none}
-.stepper span{font-size:.8rem;color:#aaa;min-width:20px}
+.goal-edit input::-webkit-inner-spin-button,.stepper input::-webkit-inner-spin-button{appearance:none}
+.drink-summary{text-align:center;margin-top:10px}
+@media(max-width:355px){.metrics,.counter-pair{gap:6px}.metric{padding:8px}.stepper{grid-template-columns:32px minmax(0,1fr) 32px}.tracker label small{font-size:.68rem}.tracker label{font-size:.78rem}.stepper input{letter-spacing:-.04em}}
 .balance-title{font-size:.97rem;font-weight:600}
 .balance-row,.balance-total{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:.84rem;margin-top:12px;color:#b9b9c1}
 .pral b{font-weight:550;font-variant-numeric:tabular-nums;text-align:right}
@@ -457,7 +475,6 @@ function stats(rs){rs=(rs||[]).filter(r=>!r.o);let kcal=0;rs.forEach(r=>{if(byId
 const addDays=(k,n)=>{const z=new Date(k+'T12:00:00');z.setDate(z.getDate()+n);return dkey(z)};
 function streak(){let d=TODAY,s=0;if(!stats(LOG[d]).full)d=addDays(d,-1);while(stats(LOG[d]).full){s++;d=addDays(d,-1)}return s}
 function best(){const ks=Object.keys(LOG).filter(k=>stats(LOG[k]).full).sort();let b=0,c=0,prev=null;ks.forEach(k=>{c=(prev&&addDays(prev,1)===k)?c+1:1;b=Math.max(b,c);prev=k});return b}
-function ring(pct,full){const C=100.5;return `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="${full?'#4fd1a5':'none'}" stroke="#2a2a2a" stroke-width="4"/><circle cx="20" cy="20" r="16" fill="none" stroke="${full?'#4fd1a5':'#6ea8fe'}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${pct*C} ${C}" transform="rotate(-90 20 20)"/>${full?'<text x="20" y="25" text-anchor="middle" font-size="14" fill="#0b2a20" font-weight="700">✓</text>':''}</svg>`}
 const goalUnit=k=>GRAM_GOALS.includes(k)?'g':nu(byId[cids(k)[0]]);
 function goalEditor(){
   const fields=GOAL_KEYS.map(k=>{
@@ -515,7 +532,7 @@ const ORIGINAL_RECIPES=[
   {name:'Pianka śliwkowa',note:'Namocz żelatynę w zimnej części wody. Rozpuść ją w ciepłej reszcie, wymieszaj z powidłami i ubij nad miską z lodem. Przełóż do foremki i schłodź.',items:[{id:'zel',g:10},{id:'pow_sl',g:40},{id:'woda',g:70}]},
   {name:'Pianka z prażonych jabłek',note:'Upraż jabłko pod przykryciem i zmiksuj. Namocz żelatynę w zimnej wodzie i rozpuść w ciepłym musie. Ubij po przestudzeniu, przełóż do foremki i schłodź.',items:[{id:'zel',g:10},{id:'jablko',g:80},{id:'woda',g:50}]},
   iceCream,
-  {name:'Wołowina z ziemniakami',note:'Ziemniaki pokrój na kawałki po 3–4 cm. Podgotuj 8–10 minut, odcedź, odparuj i potrząśnij garnkiem. Rozłóż luźno na blasze, opcjonalnie z 8–10 g masła klarowanego. Piecz około 35–45 minut w 200°C z termoobiegiem lub w 220°C góra–dół. Obróć po 20 minutach. W kalkulatorze porcja ziemniaków jest ważona po przygotowaniu. Jeśli ważysz przed pieczeniem, wybierz ziemniaki surowe.',items:[{id:'mie10',g:150},{id:'ziem_g',g:400}]},
+  {name:'Wołowina z ziemniakami',items:[{id:'mie10',g:150},{id:'ziem_g',g:400}]},
   {name:'Wątróbka drobiowa z jabłkami',note:'Duś jabłka pod pokrywką z 2 łyżkami wody. Odłóż je, obsmaż wątróbkę na maśle, dołóż jabłka i duś krótko pod przykryciem, aż środek wątróbki osiągnie 74°C.',items:[{id:'wat_dr',g:200},{id:'jablko',g:300},{id:'ghee',g:8}]},
   {name:'Wątróbka wołowa z jabłkami',note:'Duś jabłka pod pokrywką z 2 łyżkami wody. Odłóż je, obsmaż wątróbkę na maśle, dołóż jabłka i duś krótko pod przykryciem, aż środek wątróbki osiągnie 72°C.',items:[{id:'wat_wol',g:100},{id:'jablko',g:300},{id:'ghee',g:8}]}
 ];
@@ -546,7 +563,7 @@ function groupRecipes(saved){
       groupedIndexes.add(index);
       indexes.push(index);
       const entry=saved[index];
-      return {label:entry.name===legacyName?label:entry.name,items:entry.items,note:entry.note};
+      return {...entry,label:entry.name===legacyName?label:entry.name};
     });
     groupAt.set(indexes.length?Math.min(...indexes):saved.length+groupAt.size,{name:group.name,variants});
   }
@@ -567,8 +584,7 @@ function refreshDefaults(recipe){
   if(recipe.name==='Lody śmietankowe (1 porcja)'&&samePortion(recipe.items,[
     {id:'sm36',g:500*fac(byId.sm36)/6},{id:'zoltko',g:fac(byId.zoltko)},{id:'cukier',g:125/6},{id:'sol',g:1/6}
   ]))return iceCream;
-  if(recipe.name==='Wołowina z ziemniakami')return {...recipe,note:'Ziemniaki pokrój na 3–4 cm. Podgotuj 8–10 min, odcedź, odparuj i potrząśnij garnkiem. Piecz luźno 35–45 min w 200°C z termoobiegiem lub 220°C góra–dół. Obróć po 20 min.'};
-  if(!recipe.variants||recipe.kind==='ice')return {...recipe,note:''};
+  if(!recipe.variants||recipe.kind==='ice')return recipe;
   const variants=recipe.variants.map(variant=>{
     const original=[...ORIGINAL_RECIPES,raspberryRecipe].find(r=>r.note&&r.note===variant.note&&samePortion(variant.items,r.items));
     const unchanged=!!original;
@@ -612,7 +628,14 @@ function refreshDesserts(recipe){
   });
   return {...recipe,variants,version:3};
 }
-recipes=recipes.map(refreshDefaults).map(refreshDesserts);
+// Only remove the two former built-in instructions, even after a rename.
+const oldPotatoNotes=new Set(["Ziemniaki pokrój na kawałki po 3–4 cm. Podgotuj 8–10 minut, odcedź, odparuj i potrząśnij garnkiem. Rozłóż luźno na blasze, opcjonalnie z 8–10 g masła klarowanego. Piecz około 35–45 minut w 200°C z termoobiegiem lub w 220°C góra–dół. Obróć po 20 minutach. W kalkulatorze porcja ziemniaków jest ważona po przygotowaniu. Jeśli ważysz przed pieczeniem, wybierz ziemniaki surowe.","Ziemniaki pokrój na 3–4 cm. Podgotuj 8–10 min, odcedź, odparuj i potrząśnij garnkiem. Piecz luźno 35–45 min w 200°C z termoobiegiem lub 220°C góra–dół. Obróć po 20 min."]);
+function upgradeRecipe(recipe){
+  if(oldPotatoNotes.has(recipe.note))recipe={...recipe,note:''};
+  if(recipe.edited||recipe.variants?.some(v=>v.edited))return recipe;
+  return refreshDesserts(refreshDefaults(recipe));
+}
+recipes=recipes.map(upgradeRecipe);
 if(!recipes.some(recipe=>recipe.kind==='ice'))recipes.push({...iceCream,version:3});
 const recipeOptions=DANE.map(d=>'<option value="'+d.id+'">'+d.n+'</option>').join('');
 function addRecipeRow({id,g}={id:'',g:0}){
@@ -727,10 +750,10 @@ function renderRecipes(editing=recipeIndex<0){
       const recipeName=name.value.trim();
       if(variant){
         const variants=recipe.variants.slice();
-        variants[variantIndex]={...variant,items};
-        next[index]={...recipe,name:recipeName,variants};
+        variants[variantIndex]={...variant,items,edited:true};
+        next[index]={...recipe,edited:true,name:recipeName,variants};
       }else{
-        next[index]={name:recipeName,items,note:portion?.note,version:2};
+        next[index]={...recipe,name:recipeName,items,edited:true};
       }
       try{localStorage.setItem(KEY+'-recipes',JSON.stringify(next));}
       catch(e){status.textContent='Przeglądarka nie zapisała szablonu.';return;}
@@ -825,22 +848,41 @@ function dailyTotals(log,st){
     const step=STEP[id].toLocaleString('pl-PL')+' '+unit;
     const pending=gSel===TODAY&&pendingCounters.find(r=>r.id===id);
     return `<div class="tracker">
-      <label for="track-${id}">${label}<small>± ${step}${TARGET[id]?' · cel'+target(id).slice(2)+' '+unit:''}</small></label>
+      <label for="track-${id}">${label} · ${unit}<small>± ${STEP[id].toLocaleString('pl-PL')}</small></label>
       <div class="stepper">
         <button data-counter="${id}" data-dir="-1" aria-label="${label} − ${step}" ${manual>0?disabled:'disabled'}>−</button>
         <input id="track-${id}" aria-label="${label} (${unit})" data-total="${id}" type="number" step="any" min="${locked}" inputmode="decimal" value="${total}" ${disabled}>
-        <span>${unit}</span><button data-counter="${id}" data-dir="1" aria-label="${label} + ${step}" ${disabled}>+</button>
+        <button data-counter="${id}" data-dir="1" aria-label="${label} + ${step}" ${disabled}>+</button>
       </div></div>
+      ${TARGET[id]?`<div class="track-note">Cel ${target(id).slice(2)} ${unit}</div>`:''}
       ${locked?'<div class="track-note">W tym z posiłków '+locked.toLocaleString('pl-PL')+' '+unit+'</div>':''}
       ${pending?'<button data-pending="'+id+'">Dodaj ze szkicu '+pending.g+' '+unit+'</button>':''}`;
   }
+  const fluid=vOf(log,'plyny');
+  const macros={p:0,f:0,c:0};
+  for(const entry of log){
+    if(entry.o||!byId[entry.id])continue;
+    const values=calc(byId[entry.id],entry.g);
+    for(const key of Object.keys(macros))macros[key]+=values[key];
+  }
+  function metric(label,value,unit,limit,decimals){
+    const percent=limit?Math.min(100,100*value/limit):0;
+    const bar=limit?'<div class="meter"><i style="width:'+percent+'%"></i></div>':'';
+    return `<div class="metric">${label}<strong>${fmt(value,decimals)} <small>${unit}</small></strong>
+      ${bar}${limit?'<small>Cel '+limit.toLocaleString('pl-PL')+' '+unit+'</small>':''}</div>`;
+  }
   return `<div class="metrics">
-    <div class="metric">Kalorie<strong>${fmt(st.kcal,0)} <small>${KCAL?'/ '+KCAL+' ':''}kcal</small></strong></div>
-    <div class="metric">Płyny<strong>${fmt(vOf(log,'plyny')/1000,2)} <small>${target('plyny',1000)} l</small></strong></div>
+    ${metric('Kalorie',st.kcal,'kcal',KCAL,0)}
+    ${metric('Płyny',fluid/1000,'l',(TARGET.plyny?.[0]||0)/1000,2)}
     </div>
-    <div class="track-note">Mleko ${fmt(milk,0)} ml · Sok ${fmt(juice,0)} ml</div>
-    ${tracker('woda','Woda','ml')}${tracker('sol','Sól dodana','g')}
-    ${st.total?'<div class="track-note">Zaliczone cele '+st.done+' / '+st.total+'</div>':''}`;
+    ${st.total?`<div class="day-progress${st.full?' complete':''}" role="status">
+      <b>${st.full?'✓ Dzień zaliczony':'Cele dnia'}</b><div class="meter"><i style="width:${100*st.done/st.total}%"></i></div>
+      <b>${st.done} / ${st.total}</b></div>`:''}
+    <details class="day-macros" data-date="${gSel}" ${$('vc').querySelector('.day-macros[open]')?.dataset.date===gSel?'open':''}><summary>Makroskładniki</summary>
+      <div class="macro-values"><span>Białko <b>${fmt(macros.p,1)} g</b></span><span>Tłuszcz <b>${fmt(macros.f,1)} g</b></span><span>Węgle <b>${fmt(macros.c,1)} g</b></span></div>
+    </details>
+    <div class="counter-pair"><div>${tracker('woda','Woda','ml')}</div><div>${tracker('sol','Sól','g')}</div></div>
+    <div class="drink-summary">Mleko ${fmt(milk,0)} ml · Sok ${fmt(juice,0)} ml</div>`;
 }
 function changeCounter(id,value){
   if(gSel>TODAY||!Number.isFinite(value))return;
@@ -881,10 +923,18 @@ $('vc').addEventListener('change',event=>{
 });
 function renderGoals(){
   const idx=(new Date(TODAY+'T12:00:00').getDay()+6)%7,mon=addDays(TODAY,-idx),DN=['Pn','Wt','Śr','Cz','Pt','Sb','Nd'];
-  const week=DN.map((n,i)=>{const k=addDays(mon,i),st=stats(LOG[k]);return `<button class="day${k===gSel?' sel':''}${k===TODAY?' today':''}${k>TODAY?' fut':''}" data-day="${k}">${ring(st.total?st.done/st.total:0,st.full)}<span>${n} ${Number(k.slice(-2))}</span></button>`}).join('');
+  const week=DN.map((n,i)=>{
+    const k=addDays(mon,i),st=stats(LOG[k]);
+    const progress=st.total?100*st.done/st.total:0;
+    return `<button class="day${k===gSel?' sel':''}${k===TODAY?' today':''}${k>TODAY?' fut':''}${st.full?' full':''}"
+      data-day="${k}" aria-pressed="${k===gSel}" ${k===TODAY?'aria-current="date"':''}>
+      ${k===TODAY?'Dziś':n}<b style="--progress:${progress}%"><span>${Number(k.slice(-2))}</span></b></button>`;
+  }).join('');
   const beefDays=DN.filter((n,i)=>vOf(LOG[addDays(mon,i)]||[],'wat_wol')>0).length;
   const st=stats(LOG[gSel]),s=streak();
-  const d=new Date(gSel+'T12:00:00').toLocaleDateString('pl-PL',{weekday:'long',day:'numeric',month:'long'});
+  const selected=new Date(gSel+'T12:00:00');
+  const weekday=selected.toLocaleDateString('pl-PL',{weekday:'long'});
+  const d=selected.toLocaleDateString('pl-PL',{day:'numeric',month:'long'});
   const goalRow=i=>{const T=TARGET[i.k],u=goalUnit(i.k);return `<div class="li${i.ok?' ok':''}${i.opt?' opt':''}"><div><i>${i.ok?'✓':''}</i>${tname(i.k)}${i.opt?' (opc.)':''}</div><span>${i.v.toLocaleString('pl-PL',{maximumFractionDigits:2})} / ${T[1]>T[0]?T[0]+'–'+T[1]:T[0]} ${u}</span></div>`};
   const liverText=LIVER_CHOICES.flatMap(k=>st.liver.filter(i=>i.k===k)).map(i=>
     (i.k==='wat_dr'?'drobiowa':'wołowa')+' '+fmt(i.v,0)+' / '+TARGET[i.k][0]+' g').join(' albo ');
@@ -895,10 +945,10 @@ function renderGoals(){
     return `<div class="meal"><div class="mh"><b>${es[0].m||'wcześniej'}${es[0].o?' · zjedli inni':''}</b><span>${fmt(kc,0)} kcal</span><button data-del="${k}">✕</button></div><div class="mi">${es.map(q=>(SHORT[q.id]||byId[q.id].n)+' '+(q.g/recipeFactor(q.id)).toLocaleString('pl-PL',{maximumFractionDigits:2})+' '+recipeUnit(q.id)).join(' · ')}</div></div>`}).join('')||'<div class="pt">brak zapisanych posiłków</div>';
   $('vc').innerHTML=`
   <section class="card daily">
-    <div class="daily-head"><b>${s} ${s===1?'dzień':'dni'} z rzędu</b><small>Rekord ${best()}</small></div>
+    <div class="daily-head"><span>${weekday}</span><time datetime="${gSel}">${d}</time></div>
+    <div class="streak"><b>${s} ${s===1?'dzień':'dni'} z rzędu</b><span>Rekord ${best()}</span></div>
     ${goalEditor()}
     <div class="week">${week}</div>
-    <div class="lbl">${d}</div>
     ${dailyTotals(LOG[gSel]||[],st)}
   </section>
   ${pralCard(gSel)}
@@ -942,7 +992,7 @@ document.querySelector('.nav').addEventListener('click',e=>{
   const view=button.dataset.v;
   document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('sel',x===button));
   for(const id of ['vk','vp','vc','ve','vz'])$(id).hidden=id!==view;
-  if(view==='vc'){gSel=TODAY;renderGoals();}
+  if(view==='vc'){gSel=TODAY;$('vc').querySelector('.day-macros')?.removeAttribute('open');renderGoals();}
   if(view==='vp')renderRecipes();
   if(view==='vz')renderStock();
   if(view==='ve'){renderDose();$('dose-pral').innerHTML=pralCard(pralDate());}
