@@ -228,16 +228,37 @@ function saveMeal(o){const rs=rows.filter(r=>r.g>0);if(!rs.length)return;const n
   LOG[TODAY]=(LOG[TODAY]||[]).concat(rs.map(r=>o?{id:r.id,g:r.g,m:m,t:t,o:1}:{id:r.id,g:r.g,m:m,t:t}));rows=[];save();render()}
 $('sv').onclick=()=>saveMeal(0);$('svo').onclick=()=>saveMeal(1);
 const SHORT={wat_wol:'Wątróbka wołowa',wat_dr:'Wątróbka drobiowa',mie10:'Mielone 10%',mie20:'Mielone 20%',mlek4:'Mleko 4%',mlek32:'Mleko 3,2%',mlekS:'Mleko surowe',maslo:'Masło',ghee:'Masło klarowane',ogkis:'Ogórki kiszone',cukier:'Cukier',miod:'Miód',jajko:'Jajko',zoltko:'Żółtko',sm30:'Śmietanka 30%',sm36:'Śmietanka 36%',sokpom:'Sok pomarańczowy',kak_n:'Kakao',kak_a:'Kakao alkalizowane',ziem_g:'Ziemniaki gotowane',ziem_s:'Ziemniaki surowe',banan:'Banan',arbuz:'Arbuz',kiwi:'Kiwi',dakt:'Daktyle suszone',zel:'Żelatyna',woda:'Woda',mlek4:'Mleko 4%',marchew:'Marchewka',dzem_mal:'Dżem malinowy',dzem_tr:'Dżem truskawkowy',jablko:'Jabłko'};
-const VAR={mleko:{n:'Mleko',ids:['mlek4','mlek32'],labels:['4%','3,2%']},maslo:{n:'Masło',ids:['maslo','ghee'],labels:['zwykłe','klarowane']},mieso:{n:'Wołowina mielona',ids:['mie10','mie20'],labels:['10%','20%']},watr:{n:'Wątróbka',ids:['wat_dr','wat_wol'],labels:['drobiowa','wołowa']}};
+const VAR={mleko:{n:'Mleko',ids:MAMA?['mlek4','mlek32']:['mlek4','mlek32','mlekS'],labels:MAMA?['4%','3,2%']:['4%','3,2%','pełne surowe']},maslo:{n:'Masło',ids:['maslo','ghee'],labels:['zwykłe','klarowane']},mieso:{n:'Wołowina mielona',ids:['mie10','mie20'],labels:['10%','20%']},watr:{n:'Wątróbka',ids:['wat_dr','wat_wol'],labels:['drobiowa','wołowa']}};
 const selV={};
 const TG={zoltko:{n:'Żółtka (też z jajek)',ids:['zoltko','jajko']},plyny:{n:'Płyny (woda, sok)',ids:['woda','sokpom']}}; /* cel liczy też inne produkty: 1 jajko = 1 żółtko */
-const DEFAULT_TARGETS=MAMA?{}:{mieso:[300,400],watr:[200,200],zoltko:[6,8],mleko:[1000,2000],ziem_s:[500,700],sokpom:[1000,2000],kak_n:[10,10],plyny:[4000,4000]};
+const OLD_TARGETS={mieso:[300,400],watr:[200,200],zoltko:[6,8],mleko:[1000,2000],ziem_s:[500,700],sokpom:[1000,2000],kak_n:[10,10],plyny:[4000,4000]};
+const DEFAULT_TARGETS=MAMA?{}:{mie10:[150,150],zoltko:[8,8],marchew:[100,200],jablko:[300,500],mleko:[1000,1000],sokpom:[1000,1000],wat_dr:[200,200],wat_wol:[100,100]};
+const GRAM_GOALS=MAMA?[]:['marchew','jablko'];
+const OPTIONAL_PORTIONS=MAMA?[]:['wat_dr','wat_wol'];
+function migrateGoals(saved){
+  if(MAMA||saved.baseVersion===1)return saved;
+  const targets={...saved.targets};
+  for(const key of GRAM_GOALS){
+    if(targets[key])targets[key]=targets[key].slice(0,2).map(amount=>amount*fac(byId[key]));
+  }
+  for(const [key,old] of Object.entries(OLD_TARGETS)){
+    if(JSON.stringify(targets[key])!==JSON.stringify(old))continue;
+    delete targets[key];
+    if(DEFAULT_TARGETS[key])targets[key]=DEFAULT_TARGETS[key];
+    if(key==='mieso')targets.mie10??=DEFAULT_TARGETS.mie10;
+    if(key==='watr'){
+      for(const id of OPTIONAL_PORTIONS)targets[id]??=DEFAULT_TARGETS[id];
+    }
+  }
+  for(const key of GRAM_GOALS)targets[key]??=DEFAULT_TARGETS[key];
+  return {...saved,targets,baseVersion:1};
+}
 const GOAL_KEYS=[...new Set([...Object.keys(DEFAULT_TARGETS),...Object.keys(VAR),...Object.keys(TG),...DANE.map(d=>d.id)])];
 const DEFAULT_GOALS={kcal:MAMA?0:3600,weekly:MAMA?0:2,targets:DEFAULT_TARGETS};
 let goals=DEFAULT_GOALS;
 try{
   const saved=JSON.parse(localStorage.getItem(KEY+'-goals'));
-  if(saved&&saved.targets)goals=saved;
+  if(saved&&saved.targets)goals=migrateGoals(saved);
 }catch(e){}
 let {kcal:KCAL,weekly:WEEKLY,targets:TARGET}=goals;
 const GROUPS=[['Baza',['g:mieso','g:watr','zoltko','jajko']],['Węgle',['ziem_s','banan','arbuz','kiwi','dakt','marchew','jablko']],['Płyny',['woda','sokpom']],['Dodatki',['g:mleko','kak_n','ogkis','sm36']],['Do dobicia kcal',['g:maslo','cukier','miod','dzem_mal','dzem_tr','zel']]];
@@ -301,16 +322,16 @@ $('rows').addEventListener('change',e=>{
 $('rows').addEventListener('click',e=>{const vb=e.target.closest('[data-var]');if(vb){selV[vb.dataset.var]=vb.dataset.vid;render();return}const st=e.target.closest('[data-star]');if(st){const id=st.dataset.star;favs=favs.includes(id)?favs.filter(x=>x!==id):favs.concat(id);saveFavs();render();return}const b=e.target.closest('[data-b]');if(!b)return;bump(b.dataset.id,+b.dataset.b)});
 const tname=k=>VAR[k]?VAR[k].n:TG[k]?TG[k].n:(SHORT[k]||byId[k].n);
 const cids=k=>VAR[k]?VAR[k].ids:TG[k]?TG[k].ids:[k];
-function vOf(rs,k){rs=(rs||[]).filter(r=>!r.o);const ids=cids(k),inG=TARGET[k]&&TARGET[k][3]==='g';return rs.reduce((a,r)=>a+(ids.includes(r.id)?(inG?r.g:r.g/fac(byId[r.id])):0),0)}
+function vOf(rs,k){rs=(rs||[]).filter(r=>!r.o);const ids=cids(k),inG=GRAM_GOALS.includes(k)||TARGET[k]?.[3]==='g';return rs.reduce((a,r)=>a+(ids.includes(r.id)?(inG?r.g:r.g/fac(byId[r.id])):0),0)}
 function stats(rs){rs=(rs||[]).filter(r=>!r.o);let kcal=0;rs.forEach(r=>{if(byId[r.id])kcal+=calc(byId[r.id],r.g).kcal});
-  const items=Object.keys(TARGET).map(k=>({k,v:vOf(rs,k),opt:!!TARGET[k][2],ok:vOf(rs,k)>=TARGET[k][0]}));
+  const items=Object.keys(TARGET).map(k=>({k,v:vOf(rs,k),opt:OPTIONAL_PORTIONS.includes(k)||!!TARGET[k][2],ok:vOf(rs,k)>=TARGET[k][0]}));
   const kOk=KCAL>0&&kcal>=KCAL*0.97,need=items.filter(i=>!i.opt),done=need.filter(i=>i.ok).length+Number(kOk),total=need.length+Number(KCAL>0);
   return {kcal,items,kOk,done,total,full:total>0&&done===total&&rs.length>0}}
 const addDays=(k,n)=>{const z=new Date(k+'T12:00:00');z.setDate(z.getDate()+n);return dkey(z)};
 function streak(){let d=TODAY,s=0;if(!stats(LOG[d]).full)d=addDays(d,-1);while(stats(LOG[d]).full){s++;d=addDays(d,-1)}return s}
 function best(){const ks=Object.keys(LOG).filter(k=>stats(LOG[k]).full).sort();let b=0,c=0,prev=null;ks.forEach(k=>{c=(prev&&addDays(prev,1)===k)?c+1:1;b=Math.max(b,c);prev=k});return b}
 function ring(pct,full){const C=100.5;return `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="${full?'#4fd1a5':'none'}" stroke="#2a2a2a" stroke-width="4"/><circle cx="20" cy="20" r="16" fill="none" stroke="${full?'#4fd1a5':'#6ea8fe'}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${pct*C} ${C}" transform="rotate(-90 20 20)"/>${full?'<text x="20" y="25" text-anchor="middle" font-size="14" fill="#0b2a20" font-weight="700">✓</text>':''}</svg>`}
-const goalUnit=k=>nu(byId[cids(k)[0]]);
+const goalUnit=k=>GRAM_GOALS.includes(k)?'g':nu(byId[cids(k)[0]]);
 function goalEditor(){
   const fields=GOAL_KEYS.map(k=>{
     const goal=TARGET[k];
@@ -337,7 +358,7 @@ $('vc').addEventListener('submit',e=>{
     }
     if(min||max)targets[k]=[min||max,max||min];
   }
-  const next={kcal:Number(data.get('kcal')),weekly:Number(data.get('weekly')),targets};
+  const next={kcal:Number(data.get('kcal')),weekly:Number(data.get('weekly')),targets,...(MAMA?{}:{baseVersion:1})};
   try{localStorage.setItem(KEY+'-goals',JSON.stringify(next))}
   catch(e){document.querySelector('#goal-form output').textContent='Przeglądarka nie zapisała ustawień.';return}
   ({kcal:KCAL,weekly:WEEKLY,targets:TARGET}=next);
@@ -350,7 +371,9 @@ function renderGoals(){
   const beefDays=DN.filter((n,i)=>vOf(LOG[addDays(mon,i)]||[],'wat_wol')>0).length;
   const st=stats(LOG[gSel]),s=streak();
   const d=new Date(gSel+'T12:00:00').toLocaleDateString('pl-PL',{weekday:'long',day:'numeric',month:'long'});
-  const li=st.items.map(i=>{const T=TARGET[i.k],u=goalUnit(i.k);return `<div class="li${i.ok?' ok':''}${i.opt?' opt':''}"><div><i>${i.ok?'✓':''}</i>${tname(i.k)}${i.opt?' (opc.)':''}</div><span>${fmt(i.v,0)} / ${T[1]>T[0]?T[0]+'–'+T[1]:T[0]} ${u}</span></div>`}).join('');
+  const goalRow=i=>{const T=TARGET[i.k],u=goalUnit(i.k);return `<div class="li${i.ok?' ok':''}${i.opt?' opt':''}"><div><i>${i.ok?'✓':''}</i>${tname(i.k)}${i.opt?' (opc.)':''}</div><span>${fmt(i.v,0)} / ${T[1]>T[0]?T[0]+'–'+T[1]:T[0]} ${u}</span></div>`};
+  const li=st.items.filter(i=>!OPTIONAL_PORTIONS.includes(i.k)).map(goalRow).join('');
+  const liver=st.items.filter(i=>OPTIONAL_PORTIONS.includes(i.k)).map(goalRow).join('');
   const grp={};(LOG[gSel]||[]).filter(q=>byId[q.id]).forEach(q=>{(grp[q.t||0]=grp[q.t||0]||[]).push(q)});
   const mealsHtml=Object.keys(grp).sort((a,b)=>a-b).map(k=>{const es=grp[k],kc=es.reduce((a,q)=>a+calc(byId[q.id],q.g).kcal,0);
     return `<div class="meal"><div class="mh"><b>${es[0].m||'wcześniej'}${es[0].o?' · zjedli inni':''}</b><span>${fmt(kc,0)} kcal</span><button data-del="${k}">✕</button></div><div class="mi">${es.map(q=>(SHORT[q.id]||byId[q.id].n)+' '+fmt(q.g/fac(byId[q.id]),0)+' '+nu(byId[q.id])).join(' · ')}</div></div>`}).join('')||'<div class="pt">brak zapisanych posiłków</div>';
@@ -360,6 +383,7 @@ function renderGoals(){
   <div class="card"><div class="lbl">${d}</div><div class="kc">${fmt(st.kcal,0)} <small>${KCAL?'/ '+KCAL+' ':''}kcal</small></div>${kcalBar(st.kcal)}
   ${st.total?`<div class="pt">zaliczone: ${st.done} / ${st.total}</div>`:''}${goalEditor()}</div>
   ${li?`<div class="card"><div class="lbl">Składniki</div>${li}</div>`:''}
+  ${liver?`<div class="card"><div class="lbl">Wątróbka do wyboru</div>${liver}</div>`:''}
   <div class="card"><div class="lbl">Posiłki</div>${mealsHtml}</div>
   ${WEEKLY?`<div class="card"><div class="lbl">Ten tydzień</div><div class="li${beefDays>=WEEKLY?' ok':''}"><div><i>${beefDays>=WEEKLY?'✓':''}</i>Wątróbka wołowa</div><span>${beefDays} / ${WEEKLY} dni</span></div></div>`:''}`;
 }
