@@ -76,6 +76,10 @@ html,body{overflow-x:hidden;max-width:100%}
 .goal-edit form{margin-top:10px}.goal-edit label{display:block;font-size:.86rem}
 .goal-edit .goal-row{display:grid;grid-template-columns:1fr 68px 68px;gap:6px;align-items:center;margin:6px 0}
 .goal-edit input{width:100%;padding:5px}.goal-edit .goal-actions{display:flex;gap:6px;margin-top:12px}
+.fluids{margin-bottom:10px}
+.fluid-summary{display:flex;flex-wrap:wrap;gap:4px 12px;margin:6px 0 10px}
+.fluid-form{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.fluid-form input{width:95px;max-width:100%}
 .recipe-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(64px,85px) auto auto;gap:6px;align-items:center;margin:8px 0}
 .recipe-row input,.recipe-row select,.recipe-select,.recipe-name{width:100%;min-width:0}
 .recipe-form label{display:block;margin:10px 0}
@@ -89,8 +93,16 @@ html,body{overflow-x:hidden;max-width:100%}
 </head>
 <body>
 <div class="w">
-  <div class="nav"><button data-v="vk" class="sel">Kalkulator</button><button id="recipe-tab" data-v="vp" hidden>Posiłki</button><button data-v="vc">Cele</button></div>
+  <div class="nav"><button data-v="vk" class="sel">Kalkulator</button><button data-v="vp">Posiłki</button><button data-v="vc">Cele</button></div>
   <div id="vk">
+  <section class="card fluids" aria-label="Płyny dziś">
+    <div class="lbl">Płyny dziś <strong id="fluid-total"></strong></div>
+    <div id="fluid-summary" class="fluid-summary" aria-live="polite"></div>
+    <form id="water-form" class="fluid-form">
+      <label for="water-ml">Woda (ml)</label><input id="water-ml" type="number" min="1" step="1" inputmode="numeric" required>
+      <button type="submit">Dodaj wodę</button>
+    </form>
+  </section>
   <div id="res"></div>
   <div id="rows"></div>
   <button class="clr" id="clr">wyczyść dodawanie</button>
@@ -170,16 +182,16 @@ const DANE = [
  {id:'dzem_mal', n:'Dżem malinowy', kcal:278, p:0.4, f:0.1, c:68.9, glu:20, fru:22, suc:6.5},
  {id:'dzem_tr', n:'Dżem truskawkowy', kcal:278, p:0.4, f:0.1, c:68.9, glu:20, fru:22, suc:6.5},
  // Etykieta Łowicz Powidła węgierkowe 290 g: https://deligro.pl/przetwory/powidla-wegierkowe-290-g-lowicz-2553
- {id:'pow_sl', n:'Powidła śliwkowe Łowicz', kcal:209, p:1.1, f:0.5, c:49, ownerOnly:true},
+ {id:'pow_sl', n:'Powidła śliwkowe Łowicz', kcal:209, p:1.1, f:0.5, c:49},
  // Sól kuchenna: chlorek sodu, bez kcal, białka, tłuszczu i węglowodanów.
- {id:'sol', n:'Sól dodana', kcal:0, p:0, f:0, c:0, ownerOnly:true},
+ {id:'sol', n:'Sól dodana', kcal:0, p:0, f:0, c:0},
  // USDA: Apples raw with skin (SR 09003): 52 kcal, 0,26 B, 0,17 T, 13,81 W, błonnik 2,4; glukoza 2,43; fruktoza 5,9; sacharoza 2,07. Sztuka średnia ~180 g.
  {id:'jablko', n:'Jabłko', kcal:52, p:0.3, f:0.2, c:13.8, glu:2.43, fru:5.9, suc:2.07, pcs:{name:'szt.',g:180}},
  // Woda: 0 kcal, liczona w płynach (1 ml = 1 g).
  {id:'woda', n:'Woda', kcal:0, p:0, f:0, c:0, dens:1},
  // USDA: Gelatins dry powder unsweetened: 335 kcal, 85,6 B, 0,1 T, 0 W.
  {id:'zel', n:'Żelatyna (sucha)', kcal:335, p:85.6, f:0.1, c:0}
-].filter(d=>!MAMA||!d.ownerOnly);
+];
 const KEY='kalkulator-skladnikow-v2'+(MAMA?'-mama':'');
 if(MAMA){
   document.title='Kalkulator mamy';
@@ -236,10 +248,10 @@ function bump(id,dir){
   save();render();
 }
 $('clr').onclick=()=>{rows=[];save();render()};
-function logMeal(rs,o=0){
+function logMeal(rs,o=0,fromRecipe=false){
   const n=new Date(),m=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');
   const log=LOG[TODAY]||[],t=Math.max(n.getTime(),(log.at(-1)?.t||0)+1);
-  LOG[TODAY]=log.concat(rs.map(({id,g})=>o?{id,g,m,t,o:1}:{id,g,m,t}));
+  LOG[TODAY]=log.concat(rs.map(({id,g})=>({id,g,m,t,...(o?{o:1}:{}),...(fromRecipe&&id==='woda'?{recipeWater:true}:{})})));
 }
 function saveMeal(o){
   const rs=rows.filter(r=>r.g>0);
@@ -250,7 +262,8 @@ $('sv').onclick=()=>saveMeal(0);$('svo').onclick=()=>saveMeal(1);
 const SHORT={wat_wol:'Wątróbka wołowa',wat_dr:'Wątróbka drobiowa',mie10:'Mielone 10%',mie20:'Mielone 20%',mlek4:'Mleko 4%',mlek32:'Mleko 3,2%',mlekS:'Mleko surowe',maslo:'Masło',ghee:'Masło klarowane',ogkis:'Ogórki kiszone',cukier:'Cukier',miod:'Miód',jajko:'Jajko',zoltko:'Żółtko',sm30:'Śmietanka 30%',sm36:'Śmietanka 36%',sokpom:'Sok pomarańczowy',kak_n:'Kakao',kak_a:'Kakao alkalizowane',ziem_g:'Ziemniaki gotowane',ziem_s:'Ziemniaki surowe',banan:'Banan',arbuz:'Arbuz',kiwi:'Kiwi',dakt:'Daktyle suszone',zel:'Żelatyna',woda:'Woda',mlek4:'Mleko 4%',marchew:'Marchewka',dzem_mal:'Dżem malinowy',dzem_tr:'Dżem truskawkowy',pow_sl:'Powidła śliwkowe',sol:'Sól dodana',jablko:'Jabłko'};
 const VAR={mleko:{n:'Mleko',ids:MAMA?['mlek4','mlek32']:['mlek4','mlek32','mlekS'],labels:MAMA?['4%','3,2%']:['4%','3,2%','pełne surowe']},maslo:{n:'Masło',ids:['maslo','ghee'],labels:['zwykłe','klarowane']},mieso:{n:'Wołowina mielona',ids:['mie10','mie20'],labels:['10%','20%']},watr:{n:'Wątróbka',ids:['wat_dr','wat_wol'],labels:['drobiowa','wołowa']}};
 const selV={};
-const TG={zoltko:{n:'Żółtka (też z jajek)',ids:['zoltko','jajko']},plyny:{n:'Płyny (woda, sok)',ids:['woda','sokpom']}}; /* cel liczy też inne produkty: 1 jajko = 1 żółtko */
+const MILK_IDS=['mlek4','mlek32','mlekS'];
+const TG={zoltko:{n:'Żółtka (też z jajek)',ids:['zoltko','jajko']},plyny:{n:'Płyny (woda, mleko, sok)',ids:['woda',...MILK_IDS,'sokpom']}}; /* cel liczy też inne produkty: 1 jajko = 1 żółtko */
 const OLD_TARGETS={mieso:[300,400],watr:[200,200],zoltko:[6,8],mleko:[1000,2000],ziem_s:[500,700],sokpom:[1000,2000],kak_n:[10,10],plyny:[4000,4000]};
 const DEFAULT_TARGETS=MAMA?{}:{mie10:[150,150],zoltko:[8,8],marchew:[100,200],jablko:[300,500],mleko:[1000,1000],sokpom:[1000,1000],zel:[10,20],wat_dr:[200,200],wat_wol:[100,100]};
 const GRAM_GOALS=MAMA?[]:['marchew','jablko'];
@@ -285,12 +298,14 @@ try{
   if(saved&&saved.targets)goals=migrateGoals(saved);
 }catch(e){}
 let {kcal:KCAL,weekly:WEEKLY,targets:TARGET}=goals;
-const GROUPS=[['Baza',['g:mieso','g:watr','zoltko','jajko']],['Węgle',['ziem_s','banan','arbuz','kiwi','dakt','marchew','jablko']],['Płyny',['woda','sokpom']],['Dodatki',['g:mleko','kak_n','ogkis','sm36']],['Do dobicia kcal',['g:maslo','cukier','miod','dzem_mal','dzem_tr',...(!MAMA?['pow_sl','sol']:[]),'zel']]];
+const GROUPS=[['Baza',['g:mieso','g:watr','zoltko','jajko']],['Węgle',['ziem_s','banan','arbuz','kiwi','dakt','marchew','jablko']],['Napoje',['sokpom']],['Dodatki',['g:mleko','kak_n','ogkis','sm36']],['Do dobicia kcal',['g:maslo','cukier','miod','dzem_mal','dzem_tr','pow_sl',...(!MAMA?['sol']:[]),'zel']]];
 if(MAMA){
   const shown=GROUPS.flatMap(g=>g[1]).flatMap(id=>id.startsWith('g:')?VAR[id.slice(2)].ids:[id]);
-  GROUPS.push(['Pozostałe produkty',DANE.filter(d=>!shown.includes(d.id)).map(d=>d.id)]);
+  GROUPS.push(['Pozostałe produkty',DANE.filter(d=>!shown.includes(d.id)&&!['woda','sol'].includes(d.id)).map(d=>d.id)]);
 }
 const VISIBLE=new Set(GROUPS.flatMap(g=>g[1]).flatMap(id=>id.startsWith('g:')?VAR[id.slice(2)].ids:[id]));
+const waterInput=$('water-ml');
+waterInput.value=rows.find(r=>r.id==='woda')?.g||'';
 rows=rows.filter(r=>VISIBLE.has(r.id));
 /* Ulubione: osobny klucz + kopie zapasowe, nigdy nie przycinane do znanych id */
 const FKEYS=MAMA?[KEY+'-fav']:['kalkulator-ulubione',KEY+'-fav','kalkulator-ulubione-kopia'];
@@ -317,11 +332,12 @@ function vtile(key){const V=VAR[key];
 function render(){
   const T=id=>id.startsWith('g:')?vtile(id.slice(2)):tile(byId[id]);
   const sec=(t,ids)=>ids.length?`<div class="h">${t}</div><div class="g">${ids.map(T).join('')}</div>`:'';
-  $('rows').innerHTML=sec('★ Ulubione',favs.filter(id=>byId[id]||VAR[id.slice(2)]))+GROUPS.map(g=>sec(g[0],g[1].filter(id=>!favs.includes(id)))).join('');
+  $('rows').innerHTML=sec('★ Ulubione',favs.filter(id=>VISIBLE.has(id)||VAR[id.slice(2)]))+GROUPS.map(g=>sec(g[0],g[1].filter(id=>!favs.includes(id)))).join('');
   update();
 }
 function addG(id,g){const r=rows.find(x=>x.id===id);if(r)r.g=Math.round((r.g+g)*100)/100;else rows.push({id:id,g:Math.round(g*100)/100})}
 function update(){
+  renderFluids();
   const t={kcal:0,p:0,f:0,c:0,glu:0,fru:0};
   (LOG[TODAY]||[]).filter(r=>!r.o).concat(rows).forEach(r=>{if(!byId[r.id])return;const c=calc(byId[r.id],r.g);for(const k in t)t[k]+=c[k]});
   const dk=rows.reduce((a,r)=>a+calc(byId[r.id],r.g).kcal,0),sv=$('sv');sv.disabled=$('svo').disabled=!rows.some(r=>r.g>0);sv.textContent=rows.some(r=>r.g>0)?'Zapisz posiłek ('+fmt(dk,0)+' kcal)':'Zapisz posiłek';
@@ -346,7 +362,18 @@ $('rows').addEventListener('change',e=>{
 $('rows').addEventListener('click',e=>{const vb=e.target.closest('[data-var]');if(vb){selV[vb.dataset.var]=vb.dataset.vid;render();return}const st=e.target.closest('[data-star]');if(st){const id=st.dataset.star;favs=favs.includes(id)?favs.filter(x=>x!==id):favs.concat(id);saveFavs();render();return}const b=e.target.closest('[data-b]');if(!b)return;bump(b.dataset.id,+b.dataset.b)});
 const tname=k=>VAR[k]?VAR[k].n:TG[k]?TG[k].n:(SHORT[k]||byId[k].n);
 const cids=k=>VAR[k]?VAR[k].ids:TG[k]?TG[k].ids:[k];
-function vOf(rs,k){rs=(rs||[]).filter(r=>!r.o);const ids=cids(k),inG=GRAM_GOALS.includes(k)||TARGET[k]?.[3]==='g';return rs.reduce((a,r)=>a+(ids.includes(r.id)?(inG?r.g:r.g/fac(byId[r.id])):0),0)}
+function vOf(rs,k){rs=(rs||[]).filter(r=>!r.o&&(!r.recipeWater||!['woda','plyny'].includes(k)));const ids=cids(k),inG=GRAM_GOALS.includes(k)||TARGET[k]?.[3]==='g';return rs.reduce((a,r)=>a+(ids.includes(r.id)?(inG?r.g:r.g/fac(byId[r.id])):0),0)}
+function renderFluids(){
+  const log=LOG[TODAY],water=vOf(log,'woda'),milk=MILK_IDS.reduce((sum,id)=>sum+vOf(log,id),0),juice=vOf(log,'sokpom');
+  $('fluid-total').textContent=fmt((water+milk+juice)/1000,2)+' l';
+  $('fluid-summary').innerHTML='<span>Woda '+fmt(water,0)+' ml</span><span>Mleko '+fmt(milk,0)+' ml</span><span>Sok '+fmt(juice,0)+' ml</span>';
+}
+$('water-form').onsubmit=e=>{
+  e.preventDefault();
+  const g=waterInput.valueAsNumber;
+  if(!Number.isFinite(g)||g<1)return;
+  logMeal([{id:'woda',g}]);waterInput.value='';save();renderFluids();
+};
 function stats(rs){rs=(rs||[]).filter(r=>!r.o);let kcal=0;rs.forEach(r=>{if(byId[r.id])kcal+=calc(byId[r.id],r.g).kcal});
   const targets=Object.keys(TARGET).map(k=>{
     const v=vOf(rs,k);
@@ -402,19 +429,16 @@ const DEFAULT_RECIPES=[
   {name:'Pianka truskawkowa',note:'Namocz żelatynę w zimnej części wody. Rozpuść ją w ciepłej reszcie, wymieszaj z dżemem i ubij nad miską z lodem. Przełóż do foremki i schłodź.',items:[{id:'zel',g:10},{id:'dzem_tr',g:40},{id:'woda',g:70}]},
   {name:'Pianka śliwkowa',note:'Namocz żelatynę w zimnej części wody. Rozpuść ją w ciepłej reszcie, wymieszaj z powidłami i ubij nad miską z lodem. Przełóż do foremki i schłodź.',items:[{id:'zel',g:10},{id:'pow_sl',g:40},{id:'woda',g:70}]},
   {name:'Pianka z prażonych jabłek',note:'Upraż jabłko pod przykryciem i zmiksuj. Namocz żelatynę w zimnej wodzie i rozpuść w ciepłym musie. Ubij po przestudzeniu, przełóż do foremki i schłodź.',items:[{id:'zel',g:10},{id:'jablko',g:80},{id:'woda',g:50}]},
-  {name:'Lody śmietankowe (1 porcja)',note:'Na 6 porcji podgrzej 500 ml śmietanki 36%. Utrzyj 6 żółtek ze 125 g cukru i 1 g soli, wlej stopniowo ciepłą śmietankę, mieszając. Podgrzej masę do 82°C, szybko schłodź, wstaw do lodówki na co najmniej 4 godziny, potem przelej do maszyny.',items:[{id:'sm36',g:500*fac(byId.sm36)/6},{id:'zoltko',g:fac(byId.zoltko)},{id:'cukier',g:125/6},{id:'sol',g:1/6}]},
-  {name:'Wołowina z ziemniakami',note:'150 g mielonej wołowiny 10% i 400 g ziemniaków ważonych po ugotowaniu lub upieczeniu. Jeśli ważysz przed pieczeniem, w edycji zamień ziemniaki na surowe i wpisz ich surową wagę.',items:[{id:'mie10',g:150},{id:'ziem_g',g:400}]},
+  {name:'Lody śmietankowe (1 porcja)',note:'Na 6 porcji podgrzej 500 ml śmietanki 36%. Utrzyj 6 żółtek ze 125 g cukru i 1 g soli, wlej stopniowo ciepłą śmietankę, mieszając. Podgrzej masę do 82°C, szybko schłodź, wstaw do lodówki na co najmniej 4 godziny, potem przelej do maszyny. Na całą partię wybierz jeden dodatek: 15–20 g kakao, 1–2 g cynamonu albo skórka z pomarańczy.',items:[{id:'sm36',g:500*fac(byId.sm36)/6},{id:'zoltko',g:fac(byId.zoltko)},{id:'cukier',g:125/6},{id:'sol',g:1/6}]},
+  {name:'Wołowina z ziemniakami',note:'Ziemniaki pokrój na kawałki po 3–4 cm. Podgotuj 8–10 minut, odcedź, odparuj i potrząśnij garnkiem. Rozłóż luźno na blasze, opcjonalnie z 8–10 g masła klarowanego. Piecz około 35–45 minut w 200°C z termoobiegiem lub w 220°C góra–dół. Obróć po 20 minutach. W kalkulatorze porcja ziemniaków jest ważona po przygotowaniu. Jeśli ważysz przed pieczeniem, wybierz ziemniaki surowe.',items:[{id:'mie10',g:150},{id:'ziem_g',g:400}]},
   {name:'Wątróbka drobiowa z jabłkami',note:'Duś jabłka pod pokrywką z 2 łyżkami wody. Odłóż je, obsmaż wątróbkę na maśle, dołóż jabłka i duś krótko pod przykryciem, aż środek wątróbki osiągnie 74°C.',items:[{id:'wat_dr',g:200},{id:'jablko',g:300},{id:'ghee',g:8}]},
   {name:'Wątróbka wołowa z jabłkami',note:'Duś jabłka pod pokrywką z 2 łyżkami wody. Odłóż je, obsmaż wątróbkę na maśle, dołóż jabłka i duś krótko pod przykryciem, aż środek wątróbki osiągnie 72°C.',items:[{id:'wat_wol',g:100},{id:'jablko',g:300},{id:'ghee',g:8}]}
 ];
 let recipes=DEFAULT_RECIPES,recipeIndex=0;
-if(!MAMA){
-  $('recipe-tab').hidden=false;
-  try{
-    const saved=JSON.parse(localStorage.getItem(KEY+'-recipes'));
-    if(Array.isArray(saved))recipes=saved;
-  }catch(e){}
-}
+try{
+  const saved=JSON.parse(localStorage.getItem(KEY+'-recipes'));
+  if(Array.isArray(saved))recipes=saved;
+}catch(e){}
 const recipeOptions=DANE.map(d=>'<option value="'+d.id+'">'+d.n+'</option>').join('');
 function addRecipeRow({id,g}={id:'',g:0}){
   const row=document.createElement('div');
@@ -467,7 +491,7 @@ function renderRecipes(){
       view.querySelector('output').textContent='Zapisano szablon.';
       return;
     }
-    logMeal(items);save();
+    logMeal(items,0,true);save();renderFluids();
     status.textContent='Dodano do dzisiejszych celów.';
   };
 }
