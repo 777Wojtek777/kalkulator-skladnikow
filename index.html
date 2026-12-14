@@ -76,10 +76,6 @@ html,body{overflow-x:hidden;max-width:100%}
 .goal-edit form{margin-top:10px}.goal-edit label{display:block;font-size:.86rem}
 .goal-edit .goal-row{display:grid;grid-template-columns:1fr 68px 68px;gap:6px;align-items:center;margin:6px 0}
 .goal-edit input{width:100%;padding:5px}.goal-edit .goal-actions{display:flex;gap:6px;margin-top:12px}
-.fluids{margin-bottom:10px}
-.fluid-summary{display:flex;flex-wrap:wrap;gap:4px 12px;margin:6px 0 10px}
-.fluid-form{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.fluid-form input{width:95px;max-width:100%}
 .recipe-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(64px,85px) auto auto;gap:6px;align-items:center;margin:8px 0}
 .recipe-row input,.recipe-row select,.recipe-select,.recipe-name{width:100%;min-width:0}
 .recipe-form label{display:block;margin:10px 0}
@@ -104,28 +100,62 @@ html,body{overflow-x:hidden;max-width:100%}
 #dose-curve .li span{color:#ddd}
 #vp [hidden]{display:none}
 .recipe-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
-.recipe-top button{padding:7px 14px;color:#4fd1a5}
 #recipe-variant-field{margin:12px 0}
 #recipe-variant-field label{display:block;color:#aaa;font-size:.8rem;margin-bottom:5px}
 #recipe-summary{margin:12px 0}
 #recipe-summary .li span{color:#fff;font-size:1rem;font-variant-numeric:tabular-nums}
 #recipe-note{line-height:1.45;font-size:.86rem;color:#ccc;margin:10px 0;white-space:pre-line}
 .recipe-actions button{flex:1}
-.recipe-actions button[value=log]{background:#4fd1a5;color:#09221a;font-weight:700}
+.recipe-actions button[type=submit],.sv button,.sv #svo{border-color:#404044}
+.recipe-actions button[value=log]{background:#e2e2e6;color:#171719;font-weight:600}
+.nav button.sel,.v.sel{background:#333337;border-color:#57575e}
+.pral summary,.goal-edit summary,.day.today span{color:#c4c4cb}
+.daily{position:relative;padding:14px}
+.daily .week{margin:12px 0 14px}
+.day.sel{background:#303035;border-radius:10px}
+.day svg{max-width:100%}
+.daily-head{display:flex;align-items:center;gap:12px;min-height:36px;padding-right:40px}
+.daily-head b{font-size:1.04rem}
+.daily small,.track-note{font-size:.77rem;color:#ababaf}
+.edit-icon,.goal-edit>summary.edit-icon{display:grid;place-items:center;width:36px;height:36px;padding:0;border:1px solid #38383c;border-radius:50%;background:#242427;color:#c7c7ce;cursor:pointer;list-style:none}
+.edit-icon::-webkit-details-marker{display:none}
+.edit-icon svg{width:16px;height:16px}
+.daily>.goal-edit{margin:0}
+.daily>.goal-edit>summary{position:absolute;right:13px;top:14px}
+.daily>.goal-edit[open]>summary{background:#444449;color:white}
+.daily .settings-share{padding:10px 0 16px}
+.daily .lbl{margin-bottom:4px}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.metric{font-size:.82rem;color:#b8b8c0}
+.metric strong{display:block;color:#f5f5f7;font-size:1.46rem;font-weight:600;font-variant-numeric:tabular-nums}
+.metric small{font-weight:400}
+.tracker{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #323235;padding:10px 0;gap:4px}
+.tracker:last-child{padding-bottom:0}
+.tracker label{font-size:.9rem}
+.tracker small{display:block}
+.stepper{display:flex;align-items:center;gap:4px}
+.stepper button{width:36px;height:38px;border-radius:11px;padding:0;background:#303034;border:0;font-size:1.2rem}
+.stepper button:disabled{opacity:.35}
+.stepper input{width:70px;text-align:center;padding:7px 2px;background:transparent;border-color:transparent;appearance:textfield;font-variant-numeric:tabular-nums}
+.stepper input:focus{border-color:#777}
+.stepper input::-webkit-inner-spin-button{appearance:none}
+.stepper span{font-size:.8rem;color:#aaa;min-width:20px}
+.balance-title{font-size:.97rem;font-weight:600}
+.balance-row,.balance-total{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:.84rem;margin-top:12px;color:#b9b9c1}
+.pral b{font-weight:550;font-variant-numeric:tabular-nums;text-align:right}
+.balance-row .base{color:#93c7ff}.balance-row .acid{color:#f5bc8b}
+.balance-bar{position:relative;height:7px;background:#35353a;border-radius:6px;margin:6px 0}
+.balance-bar:after{content:'';position:absolute;left:50%;top:-3px;height:13px;width:1px;background:#ddd}
+.balance-bar i{position:absolute;height:100%;border-radius:6px}
+.balance-bar .base{right:50%;background:#83bafa}.balance-bar .acid{left:50%;background:#ebb07d}
+.balance-total{border-top:1px solid #35353a;padding-top:10px;color:#eee}
+#dose-mode{width:100%;margin-top:10px}
 </style>
 </head>
 <body>
 <div class="w">
   <div class="nav"><button data-v="vk" class="sel">Kalkulator</button><button data-v="vp">Posiłki</button><button data-v="vc">Cele</button><button data-v="ve">Elvanse</button></div>
   <div id="vk">
-  <section class="card fluids" aria-label="Płyny dziś">
-    <div class="lbl">Płyny dziś <strong id="fluid-total"></strong></div>
-    <div id="fluid-summary" class="fluid-summary" aria-live="polite"></div>
-    <form id="water-form" class="fluid-form">
-      <label for="water-ml">Woda (ml)</label><input id="water-ml" type="number" min="1" step="1" inputmode="numeric" required>
-      <button type="submit">Dodaj wodę</button>
-    </form>
-  </section>
   <div id="pral-live"></div>
   <div id="res"></div>
   <div id="rows"></div>
@@ -136,16 +166,19 @@ html,body{overflow-x:hidden;max-width:100%}
   <div id="vc" hidden></div>
   <div id="ve" hidden>
     <section class="card">
-      <div class="lbl">Deksamfetamina · pojedyncza dawka</div>
+      <div class="lbl">Deksamfetamina · model dla dorosłych</div>
       <div class="dose-fields">
         <label>Elvanse<select id="dose-size"><option value="">Wybierz</option><option value="30">30 mg</option><option value="50">50 mg</option></select></label>
         <label>Godzina przyjęcia<input id="dose-time" type="time"></label>
       </div>
-      <p>Model dla dorosłych. Pomija wcześniejsze dawki. Indywidualne stężenie może się znacznie różnić.</p>
+      <select id="dose-mode" aria-label="Schemat przyjmowania"><option value="regular">Codziennie · 5. dzień i później</option><option value="single">Pojedyncza dawka</option></select>
+      <p id="dose-window"></p>
       <output id="dose-info" aria-live="polite"></output>
       <div id="dose-curve"></div>
       <details><summary>Skąd te liczby?</summary>
-        <p>Po 50 mg przyjęto średni szczyt 44,6 ng/ml i medianę czasu do szczytu 4 godziny. Dla 30 mg szczyt oszacowano proporcjonalnie. Kolejne wiersze pokazują uproszczony spadek przy dwóch okresach półtrwania, 10 i 11,3 godziny. To dwa przykłady, rzeczywiste wartości mogą wypaść poza nimi.</p>
+        <p>Po pięciu kolejnych dawkach 50 mg średnie szczyty w dwóch grupach wyniosły 56,86 i 66,12 ng/ml po około 3,5–4 godzinach. Zawierają już wpływ poprzednich dawek. Model przyjmuje szczyt po 4 godzinach i okresy półtrwania 10,27 i 10,28 godziny.</p>
+        <p>Dla pojedynczej dawki 50 mg przyjęto szczyt 44,6 ng/ml i okresy półtrwania 10 i 11,3 godziny. Dla 30 mg wartości przeliczono proporcjonalnie. To przykłady grupowe. Indywidualne wyniki mogą wyjść poza te liczby.</p>
+        <p><a href="https://onlinelibrary.wiley.com/doi/full/10.1002/npr2.12082">Kolejne dawki · tabela 3</a></p>
         <p>PRAL opisuje dietę. Nie pozwala przeliczyć posiłków na stężenie leku. Nie ustalono progu 23 ng/ml dla snu. Nie dobieraj dawki ani diety na podstawie modelu.</p>
         <p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3575217/">Badanie 50 mg</a> · <a href="https://www.accessdata.fda.gov/drugsatfda_docs/label/2025/219847s000lbl.pdf#page=20">Dane FDA</a></p>
       </details>
@@ -254,7 +287,7 @@ rows=rows.filter(r=>byId[r.id]);
    DEL = klucze usuniętych wpisów (t|id|o), żeby synchronizacja ich nie przywracała. */
 let STOCK={},DEL=[];try{STOCK=JSON.parse(localStorage.getItem(KEY+'-stock'))||{};DEL=JSON.parse(localStorage.getItem(KEY+'-del'))||[]}catch(e){}
 const ekey=e=>(e.t||0)+'|'+e.id+'|'+(e.o?1:0);
-const save=(local)=>{try{localStorage.setItem(KEY+'-log',JSON.stringify(LOG));localStorage.setItem(KEY+'-draft',JSON.stringify(rows));localStorage.setItem(KEY+'-stock',JSON.stringify(STOCK));localStorage.setItem(KEY+'-del',JSON.stringify(DEL))}catch(e){}if(!local&&!MAMA)schedulePush()};
+const save=(local)=>{try{localStorage.setItem(KEY+'-log',JSON.stringify(LOG));localStorage.setItem(KEY+'-draft',JSON.stringify(rows.concat(pendingCounters)));localStorage.setItem(KEY+'-stock',JSON.stringify(STOCK));localStorage.setItem(KEY+'-del',JSON.stringify(DEL))}catch(e){}if(!local&&!MAMA)schedulePush()};
 /* ===== Synchronizacja z dane.json w repo (wspólne dla telefonu i agenta Zdrowie) ===== */
 const API='https://api.github.com/repos/777Wojtek777/kalkulator-skladnikow/contents/dane.json';
 const tok=()=>{try{return localStorage.getItem('gh-token')}catch(e){return null}};
@@ -343,14 +376,13 @@ try{
   if(saved&&saved.targets)goals=migrateGoals(saved);
 }catch(e){}
 let {kcal:KCAL,weekly:WEEKLY,targets:TARGET}=goals;
-const GROUPS=[['Baza',['g:mieso','g:watr','zoltko','jajko']],['Węgle',['ziem_s','banan','arbuz','kiwi','dakt','marchew','jablko']],['Napoje',['sokpom']],['Dodatki',['g:mleko','kak_n','ogkis','sm36']],['Do dobicia kcal',['g:maslo','cukier','miod','dzem_mal','dzem_tr','pow_sl','cynamon',...(!MAMA?['sol']:[]),'zel']]];
+const GROUPS=[['Baza',['g:mieso','g:watr','zoltko','jajko']],['Węgle',['ziem_s','banan','arbuz','kiwi','dakt','marchew','jablko']],['Napoje',['sokpom']],['Dodatki',['g:mleko','kak_n','ogkis','sm36']],['Do dobicia kcal',['g:maslo','cukier','miod','dzem_mal','dzem_tr','pow_sl','cynamon','zel']]];
 if(MAMA){
   const shown=GROUPS.flatMap(g=>g[1]).flatMap(id=>id.startsWith('g:')?VAR[id.slice(2)].ids:[id]);
   GROUPS.push(['Pozostałe produkty',DANE.filter(d=>!shown.includes(d.id)&&!['woda','sol'].includes(d.id)).map(d=>d.id)]);
 }
 const VISIBLE=new Set(GROUPS.flatMap(g=>g[1]).flatMap(id=>id.startsWith('g:')?VAR[id.slice(2)].ids:[id]));
-const waterInput=$('water-ml');
-waterInput.value=rows.find(r=>r.id==='woda')?.g||'';
+const pendingCounters=rows.filter(r=>['woda','sol'].includes(r.id)&&r.g>0);
 rows=rows.filter(r=>VISIBLE.has(r.id));
 /* Ulubione: osobny klucz + kopie zapasowe, nigdy nie przycinane do znanych id */
 const FKEYS=MAMA?[KEY+'-fav']:['kalkulator-ulubione',KEY+'-fav','kalkulator-ulubione-kopia'];
@@ -383,7 +415,6 @@ function render(){
 function addG(id,g){const r=rows.find(x=>x.id===id);if(r)r.g=Math.round((r.g+g)*100)/100;else rows.push({id:id,g:Math.round(g*100)/100})}
 function update(){
   TODAY=dkey(Date.now());
-  renderFluids();
   renderPral();
   const t={kcal:0,p:0,f:0,c:0,glu:0,fru:0};
   (LOG[TODAY]||[]).filter(r=>!r.o).concat(rows).forEach(r=>{if(!byId[r.id])return;const c=calc(byId[r.id],r.g);for(const k in t)t[k]+=c[k]});
@@ -410,17 +441,7 @@ $('rows').addEventListener('click',e=>{const vb=e.target.closest('[data-var]');i
 const tname=k=>VAR[k]?VAR[k].n:TG[k]?TG[k].n:(SHORT[k]||byId[k].n);
 const cids=k=>VAR[k]?VAR[k].ids:TG[k]?TG[k].ids:[k];
 function vOf(rs,k){rs=(rs||[]).filter(r=>!r.o&&(!r.recipeWater||!['woda','plyny'].includes(k)));const ids=cids(k),inG=GRAM_GOALS.includes(k)||TARGET[k]?.[3]==='g';return rs.reduce((a,r)=>a+(ids.includes(r.id)?(inG?r.g:r.g/fac(byId[r.id])):0),0)}
-function renderFluids(){
-  const log=LOG[TODAY],water=vOf(log,'woda'),milk=MILK_IDS.reduce((sum,id)=>sum+vOf(log,id),0),juice=vOf(log,'sokpom');
-  $('fluid-total').textContent=fmt((water+milk+juice)/1000,2)+' l';
-  $('fluid-summary').innerHTML='<span>Woda '+fmt(water,0)+' ml</span><span>Mleko '+fmt(milk,0)+' ml</span><span>Sok '+fmt(juice,0)+' ml</span>';
-}
-$('water-form').onsubmit=e=>{
-  e.preventDefault();
-  const g=waterInput.valueAsNumber;
-  if(!Number.isFinite(g)||g<1)return;
-  logMeal([{id:'woda',g}]);waterInput.value='';save();update();
-};
+const editPencil='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16 16.8 3.2a2.8 2.8 0 0 1 4 4L8 20l-5 1zM14 6l4 4"/></svg>';
 function stats(rs){rs=(rs||[]).filter(r=>!r.o);let kcal=0;rs.forEach(r=>{if(byId[r.id])kcal+=calc(byId[r.id],r.g).kcal});
   const targets=Object.keys(TARGET).map(k=>{
     const v=vOf(rs,k);
@@ -445,12 +466,13 @@ function goalEditor(){
       <input aria-label="${tname(k)} minimum" name="min-${k}" type="number" min="0" step="any" inputmode="decimal" value="${goal?.[0]??''}">
       <input aria-label="${tname(k)} maksimum" name="max-${k}" type="number" min="0" step="any" inputmode="decimal" value="${goal&&goal[1]!==goal[0]?goal[1]:''}"></div>`;
   }).join('');
-  return `<details class="goal-edit"><summary>Edytuj cele</summary><form id="goal-form">
+  return `<details class="goal-edit"><summary class="edit-icon" aria-label="Edytuj cele" title="Edytuj cele">${editPencil}</summary><form id="goal-form">
     <label>Kalorie dziennie <input name="kcal" type="number" min="0" step="1" inputmode="numeric" value="${KCAL||''}"></label>
     <label>Wątróbka wołowa · dni w tygodniu <input name="weekly" type="number" min="0" max="7" step="1" inputmode="numeric" value="${WEEKLY||''}"></label>
     <p class="pt">Puste pole wyłącza cel. Jeśli podasz tylko minimum, zobaczysz jedną wartość docelową.</p>
     <div class="goal-row"><span>Składnik</span><small>Minimum</small><small>Maksimum</small></div>${fields}
-    <output role="status"></output><div class="goal-actions"><button type="submit">Zapisz cele</button></div></form></details>`;
+    <output role="status"></output><div class="goal-actions"><button type="submit">Zapisz cele</button></div></form>
+    <details class="settings-share"><summary>Udostępnij ustawienia</summary><button type="button" data-copy-settings>Kopiuj cele i ulubione</button><textarea aria-label="Cele i ulubione" rows="5" readonly hidden></textarea><output role="status"></output></details></details>`;
 }
 $('vc').addEventListener('submit',e=>{
   if(e.target.id!=='goal-form')return;
@@ -608,7 +630,10 @@ function renderRecipes(editing=recipeIndex<0){
     variantPicker.onchange=()=>{variantIndex=Number(variantPicker.value);renderRecipes();};
   }
   const portion=variant||recipe;
-  $('recipe-edit').textContent=editing?'Anuluj':'Edytuj';
+  $('recipe-edit').className='edit-icon';
+  $('recipe-edit').title=editing?'Anuluj':'Edytuj przepis';
+  $('recipe-edit').setAttribute('aria-label',$('recipe-edit').title);
+  $('recipe-edit').innerHTML=editing?'×':editPencil;
   $('recipe-edit').onclick=()=>{
     if(recipeIndex<0){recipeIndex=0;variantIndex=0;}
     renderRecipes(!editing);
@@ -685,45 +710,129 @@ const pralText=value=>(value>=0.005?'+':'')+fmt(Math.abs(value)<0.005?0:value,2)
 function pralCard(date,draft=[]){
   const amounts={morning:0,evening:0,late:0,unknown:0};
   let missingTime=false,late=false;
+  let morningCount=0,eveningCount=0;
   function count(entry,nextDay=false){
-    if(entry.o||!Object.hasOwn(PRAL,entry.id))return;
+    if(entry.o||!entry.g||!Object.hasOwn(PRAL,entry.id)||!PRAL[entry.id])return;
     const hour=/^(?:[01]?\d|2[0-3]):[0-5]\d$/.test(entry.m)?Number(entry.m.split(':')[0]):null;
     if(nextDay!==(!MAMA&&hour===0))return;
     const value=entry.g*PRAL[entry.id]/100;
     if(hour===null){missingTime=true;amounts.unknown+=value;}
     else if(MAMA&&hour>=22){late=true;amounts.late+=value;}
-    else if(hour<12&&!nextDay)amounts.morning+=value;
-    else amounts.evening+=value;
+    else if(hour<12&&!nextDay){amounts.morning+=value;morningCount++;}
+    else{amounts.evening+=value;eveningCount++;}
   }
   for(const entry of LOG[date]||[])count(entry);
   if(!MAMA)for(const entry of LOG[addDays(date,1)]||[])count(entry,true);
   const now=new Date();
   for(const entry of draft)count({...entry,m:now.getHours()+':00'},date!==TODAY);
-  const line=(label,value)=>'<div class="li"><div>'+label+'</div><span>'+pralText(value)+'</span></div>';
   const total=amounts.morning+amounts.evening;
-  return '<section class="card pral"><div class="lbl">PRAL · '+date.slice(8)+'.'+date.slice(5,7)+' · mEq</div>'+
-    line(MAMA?'00:00–12:00':'01:00–12:00',amounts.morning)+line(MAMA?'12:00–22:00':'12:00–01:00',amounts.evening)+
-    line('Suma obu części',total)+(late?line('Poza bilansem od 22:00',amounts.late):'')+
-    (missingTime?line('Bez godziny',amounts.unknown):'')+
-    (draft.some(r=>r.g>0)?'<div class="pt">Podgląd z wpisaną porcją</div>':'')+
-    '<details><summary>PRAL składników na 100 g</summary>'+
-    '<p>Szacowany ładunek kwasowy diety. Wynik ujemny oznacza przewagę zasad, dodatni przewagę kwasów. Nie określa pH moczu ani stężenia leku.</p>'+
-    pralList+'<p>Wzór Remera i Manza, USDA SR Legacy. Mleka według pełnego mleka, dżemy i powidła według przetworów owocowych. Woda i sól przyjęte jako 0.</p></details></section>';
+  const scale=Math.max(10,Math.abs(amounts.morning),Math.abs(amounts.evening));
+  const describe=value=>Math.abs(value)<0.005?'Równowaga':pralText(value)+(value<0?' · zasadowo':' · kwasowo');
+  function meter(label,value,hasFood){
+    const width=Math.abs(value)*50/scale;
+    const side=value<0?'base':'acid';
+    return `<div class="balance-row"><span>${label}</span><b class="${value?side:''}">${hasFood?describe(value):'Brak wpisów'}</b></div>
+      <div class="balance-bar"><i class="${side}" style="width:${width}%"></i></div>`;
+  }
+  const hasFood=morningCount+eveningCount>0;
+  let summary=hasFood?describe(total):'Brak wpisów';
+  if(amounts.morning*amounts.evening<0){
+    const offset=Math.min(Math.abs(amounts.morning),Math.abs(amounts.evening));
+    summary+=' · wyrównano '+fmt(offset,2);
+  }
+  return `<section class="card pral">
+    <div class="balance-title">Bilans posiłków${date!==TODAY?' · '+date.slice(8)+'.'+date.slice(5,7):''}</div>
+    ${meter('Przed 12:00',amounts.morning,morningCount)}
+    ${meter(MAMA?'12:00–22:00':'12:00–01:00',amounts.evening,eveningCount)}
+    <div class="balance-total">Łącznie <b>${summary}</b></div>
+    ${late?'<div class="track-note">Po 22:00 osobno · '+describe(amounts.late)+'</div>':''}
+    ${missingTime?'<div class="track-note">Bez godziny · '+describe(amounts.unknown)+'</div>':''}
+    ${draft.some(r=>r.g>0)?'<div class="track-note">Z wpisaną porcją</div>':''}
+  </section>`;
 }
-const pralList=[['Ujemny',v=>v<0],['Dodatni',v=>v>0],['Zerowy',v=>v===0]].map(([heading,test])=>
-  '<b>'+heading+'</b>'+DANE.filter(d=>test(PRAL[d.id])).sort((a,b)=>PRAL[a.id]-PRAL[b.id])
-    .map(d=>'<div class="li"><div>'+SHORT[d.id]+'</div><span>'+pralText(PRAL[d.id])+'</span></div>').join('')
-).join('');
 function renderPral(){
   if(!$('ve').hidden)$('dose-pral').innerHTML=pralCard(pralDate());
-  const box=$('pral-live'),expanded=box.querySelector('details')?.open;
-  box.innerHTML=pralCard(pralDate(),rows);
-  if(expanded)box.querySelector('details').open=true;
+  $('pral-live').innerHTML=pralCard(pralDate(),rows);
 }
 let gSel=TODAY;
+function manualEntries(log,id){
+  return log.filter(entry=>entry.id===id&&!entry.o&&!entry.recipeWater&&
+    (entry.counter||!log.some(other=>other!==entry&&other.t===entry.t)));
+}
+function dailyTotals(log,st){
+  const milk=MILK_IDS.reduce((sum,id)=>sum+vOf(log,id),0);
+  const juice=vOf(log,'sokpom');
+  const target=(id,scale=1)=>{
+    const goal=TARGET[id];
+    if(!goal)return '';
+    const values=[...new Set(goal.slice(0,2))].map(v=>(v/scale).toLocaleString('pl-PL'));
+    return ' / '+values.join('–');
+  };
+  function tracker(id,label,unit){
+    const total=Number(vOf(log,id).toFixed(3));
+    const manual=manualEntries(log,id).reduce((sum,entry)=>sum+entry.g,0);
+    const locked=Number((total-manual).toFixed(3));
+    const disabled=gSel>TODAY?'disabled':'';
+    const step=STEP[id].toLocaleString('pl-PL')+' '+unit;
+    const pending=gSel===TODAY&&pendingCounters.find(r=>r.id===id);
+    return `<div class="tracker">
+      <label for="track-${id}">${label}<small>± ${step}${TARGET[id]?' · cel'+target(id).slice(2)+' '+unit:''}</small></label>
+      <div class="stepper">
+        <button data-counter="${id}" data-dir="-1" aria-label="${label} − ${step}" ${manual>0?disabled:'disabled'}>−</button>
+        <input id="track-${id}" aria-label="${label} (${unit})" data-total="${id}" type="number" step="any" min="${locked}" inputmode="decimal" value="${total}" ${disabled}>
+        <span>${unit}</span><button data-counter="${id}" data-dir="1" aria-label="${label} + ${step}" ${disabled}>+</button>
+      </div></div>
+      ${locked?'<div class="track-note">W tym z posiłków '+locked.toLocaleString('pl-PL')+' '+unit+'</div>':''}
+      ${pending?'<button data-pending="'+id+'">Dodaj ze szkicu '+pending.g+' '+unit+'</button>':''}`;
+  }
+  return `<div class="metrics">
+    <div class="metric">Kalorie<strong>${fmt(st.kcal,0)} <small>${KCAL?'/ '+KCAL+' ':''}kcal</small></strong></div>
+    <div class="metric">Płyny<strong>${fmt(vOf(log,'plyny')/1000,2)} <small>${target('plyny',1000)} l</small></strong></div>
+    </div>
+    <div class="track-note">Mleko ${fmt(milk,0)} ml · Sok ${fmt(juice,0)} ml</div>
+    ${tracker('woda','Woda','ml')}${tracker('sol','Sól dodana','g')}
+    ${st.total?'<div class="track-note">Zaliczone cele '+st.done+' / '+st.total+'</div>':''}`;
+}
+function changeCounter(id,value){
+  if(gSel>TODAY||!Number.isFinite(value))return;
+  const log=LOG[gSel]||[];
+  const manual=manualEntries(log,id);
+  const delta=Number((value-vOf(log,id)).toFixed(3));
+  let amount=Math.max(0,delta);
+  const removed=new Set();
+  let remaining=-delta;
+  for(const entry of manual.reverse()){
+    if(remaining<=0)break;
+    removed.add(entry);
+    remaining=Number((remaining-entry.g).toFixed(3));
+    if(remaining<0)amount=-remaining;
+  }
+  const next=log.filter(entry=>!removed.has(entry));
+  if(amount>0){
+    const now=new Date();
+    const t=Math.max(Date.now(),...log.map(entry=>(entry.t||0)+1));
+    next.push({id,g:amount,counter:true,t,m:gSel===TODAY?now.toTimeString().slice(0,5):''});
+  }
+  for(const entry of removed)DEL.push(ekey(entry));
+  LOG[gSel]=next;
+  save();update();renderGoals();
+}
+$('vc').addEventListener('click',event=>{
+  const button=event.target.closest('[data-counter],[data-pending]');
+  if(!button)return;
+  const id=button.dataset.counter||button.dataset.pending;
+  const delta=button.dataset.pending?pendingCounters.splice(pendingCounters.findIndex(r=>r.id===id),1)[0].g:STEP[id]*Number(button.dataset.dir);
+  changeCounter(id,vOf(LOG[gSel],id)+delta);
+});
+$('vc').addEventListener('change',event=>{
+  const input=event.target;
+  if(!input.dataset.total)return;
+  if(input.value===''){input.value=vOf(LOG[gSel],input.dataset.total);return;}
+  changeCounter(input.dataset.total,input.valueAsNumber);
+});
 function renderGoals(){
   const idx=(new Date(TODAY+'T12:00:00').getDay()+6)%7,mon=addDays(TODAY,-idx),DN=['Pn','Wt','Śr','Cz','Pt','Sb','Nd'];
-  const week=DN.map((n,i)=>{const k=addDays(mon,i),st=stats(LOG[k]);return `<button class="day${k===gSel?' sel':''}${k===TODAY?' today':''}${k>TODAY?' fut':''}" data-day="${k}">${ring(st.total?st.done/st.total:0,st.full)}<span>${n}</span></button>`}).join('');
+  const week=DN.map((n,i)=>{const k=addDays(mon,i),st=stats(LOG[k]);return `<button class="day${k===gSel?' sel':''}${k===TODAY?' today':''}${k>TODAY?' fut':''}" data-day="${k}">${ring(st.total?st.done/st.total:0,st.full)}<span>${n} ${Number(k.slice(-2))}</span></button>`}).join('');
   const beefDays=DN.filter((n,i)=>vOf(LOG[addDays(mon,i)]||[],'wat_wol')>0).length;
   const st=stats(LOG[gSel]),s=streak();
   const d=new Date(gSel+'T12:00:00').toLocaleDateString('pl-PL',{weekday:'long',day:'numeric',month:'long'});
@@ -731,22 +840,28 @@ function renderGoals(){
   const liverText=LIVER_CHOICES.flatMap(k=>st.liver.filter(i=>i.k===k)).map(i=>
     (i.k==='wat_dr'?'drobiowa':'wołowa')+' '+fmt(i.v,0)+' / '+TARGET[i.k][0]+' g').join(' albo ');
   const liverRow=liverText?'<div class="li'+(st.liverOk?' ok':'')+'"><div><i>'+(st.liverOk?'✓':'')+'</i>Wątróbka</div><span>'+liverText+'</span></div>':'';
-  const saltRow=MAMA||TARGET.sol?'':'<div class="li"><div><i></i>Sól dodana</div><span>'+fmt(vOf(LOG[gSel],'sol'),2)+' g</span></div>';
-  const li=st.items.map(goalRow).join('')+liverRow+saltRow;
-  const grp={};(LOG[gSel]||[]).filter(q=>byId[q.id]).forEach(q=>{(grp[q.t||0]=grp[q.t||0]||[]).push(q)});
+  const li=st.items.filter(i=>!['woda','sol','plyny'].includes(i.k)).map(goalRow).join('')+liverRow;
+  const grp={};(LOG[gSel]||[]).filter(q=>byId[q.id]&&!q.counter).forEach(q=>{(grp[q.t||0]=grp[q.t||0]||[]).push(q)});
   const mealsHtml=Object.keys(grp).sort((a,b)=>a-b).map(k=>{const es=grp[k],kc=es.reduce((a,q)=>a+calc(byId[q.id],q.g).kcal,0);
     return `<div class="meal"><div class="mh"><b>${es[0].m||'wcześniej'}${es[0].o?' · zjedli inni':''}</b><span>${fmt(kc,0)} kcal</span><button data-del="${k}">✕</button></div><div class="mi">${es.map(q=>(SHORT[q.id]||byId[q.id].n)+' '+fmt(q.g/recipeFactor(q.id),q.id==='sol'?2:0)+' '+recipeUnit(q.id)).join(' · ')}</div></div>`}).join('')||'<div class="pt">brak zapisanych posiłków</div>';
   $('vc').innerHTML=`
-  ${st.total?`<div class="card streak"><div class="fire">🔥</div><div><b>${s}</b> <span>${s===1?'dzień':'dni'} z rzędu</span><small>rekord: ${best()} · dzień zaliczony = kcal + wszystkie składniki</small></div></div>`:''}
-  <div class="card"><div class="week">${week}</div></div>
-  <div class="card"><div class="lbl">${d}</div><div class="kc">${fmt(st.kcal,0)} <small>${KCAL?'/ '+KCAL+' ':''}kcal</small></div>${kcalBar(st.kcal)}
-  ${st.total?`<div class="pt">zaliczone: ${st.done} / ${st.total}</div>`:''}${goalEditor()}<details class="goal-edit settings-share"><summary>Udostępnij ustawienia</summary><button type="button" data-copy-settings>Kopiuj cele i ulubione</button><textarea aria-label="Cele i ulubione" rows="5" readonly hidden></textarea><output role="status"></output></details></div>
+  <section class="card daily">
+    <div class="daily-head"><b>${s} ${s===1?'dzień':'dni'} z rzędu</b><small>Rekord ${best()}</small></div>
+    ${goalEditor()}
+    <div class="week">${week}</div>
+    <div class="lbl">${d}</div>
+    ${dailyTotals(LOG[gSel]||[],st)}
+  </section>
   ${pralCard(gSel)}
   ${gSel===TODAY&&pralDate()!==TODAY?pralCard(pralDate()):''}
   ${li?`<div class="card"><div class="lbl">Składniki</div>${li}</div>`:''}
   <div class="card"><div class="lbl">Posiłki</div>${mealsHtml}</div>
   ${WEEKLY?`<div class="card"><div class="lbl">Ten tydzień</div><div class="li${beefDays>=WEEKLY?' ok':''}"><div><i>${beefDays>=WEEKLY?'✓':''}</i>Wątróbka wołowa</div><span>${beefDays} / ${WEEKLY} dni</span></div></div>`:''}`;
 }
+$('dose-size').value=MAMA?'30':'50';
+$('dose-time').value=MAMA?'07:00':'08:00';
+$('dose-window').textContent=(MAMA?'Zwykle 06:00–08:00. ':'Zwykle 07:00–09:00. ')+'Wpisz dzisiejszą godzinę. Liczby pokazują dwa przykłady z badań, nie pomiar we krwi.';
+$('dose-mode').onchange=renderDose;
 function renderDose(){
   const dose=Number($('dose-size').value),time=$('dose-time').value;
   const output=$('dose-info'),curve=$('dose-curve');
@@ -756,13 +871,14 @@ function renderDose(){
     return;
   }
   const [hour,minute]=time.split(':').map(Number);
-  const peak=44.6*dose/50;
-  output.textContent='Model po '+dose+' mg · ng/ml'+(dose===30?' · szczyt przeliczony z 50 mg':'');
+  const regular=$('dose-mode').value==='regular';
+  const models=regular?[[56.86,10.27],[66.12,10.28]]:[[44.6,10],[44.6,11.3]];
+  output.textContent='Model po '+dose+' mg · ng/ml'+(dose===30?' · przeliczone z 50 mg':'');
   for(const hours of [4,6,8,10,12,14,16,18,20,22,24]){
     const clock=String((hour+hours)%24).padStart(2,'0')+':'+String(minute).padStart(2,'0');
     const label=clock+(hour+hours>=24?' jutro':'')+' · +'+hours+' h';
-    const level=halfLife=>fmt(peak*2**(-(hours-4)/halfLife),1);
-    const value=hours===4?'szczyt ≈ '+level(10):level(10)+' – '+level(11.3);
+    const levels=models.map(([peak,halfLife])=>fmt(peak*dose/50*2**(-(hours-4)/halfLife),1));
+    const value=(hours===4?'szczyt ≈ ':'')+[...new Set(levels)].join(' – ');
     const row=document.createElement('div');
     row.className='li';
     row.innerHTML='<div>'+label+'</div><span>'+value+'</span>';
