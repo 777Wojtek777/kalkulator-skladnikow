@@ -89,6 +89,11 @@ html,body{overflow-x:hidden;max-width:100%}
 .settings-share textarea{display:block;width:100%;margin-top:8px;font-size:1rem}
 .settings-share button{margin-top:8px}
 .goal-edit output{display:block;color:#ffb347;font-size:.85rem}
+.pral .li{padding:5px 0;font-size:.86rem}
+.pral .li span{color:#eee;font-variant-numeric:tabular-nums}
+.pral summary{margin-top:10px;cursor:pointer;color:#4fd1a5;font-size:.85rem}
+.pral details p{font-size:.8rem;color:#bbb;line-height:1.45}
+.pral details b{display:block;margin:12px 0 4px}
 </style>
 </head>
 <body>
@@ -103,6 +108,7 @@ html,body{overflow-x:hidden;max-width:100%}
       <button type="submit">Dodaj wodę</button>
     </form>
   </section>
+  <div id="pral-live"></div>
   <div id="res"></div>
   <div id="rows"></div>
   <button class="clr" id="clr">wyczyść dodawanie</button>
@@ -201,7 +207,7 @@ const $=id=>document.getElementById(id);
 const byId=Object.fromEntries(DANE.map(d=>[d.id,d]));
 const dkey=t=>{const z=new Date(t);return z.getFullYear()+'-'+String(z.getMonth()+1).padStart(2,'0')+'-'+String(z.getDate()).padStart(2,'0')};
 let LOG={};try{LOG=JSON.parse(localStorage.getItem(KEY+'-log'))||{}}catch(e){LOG={}}
-const TODAY=dkey(Date.now());
+let TODAY=dkey(Date.now());
 let rows=[];try{rows=JSON.parse(localStorage.getItem(KEY+'-draft'))||[]}catch(e){rows=[]}
 try{localStorage.removeItem(KEY)}catch(e){}
 rows=rows.filter(r=>byId[r.id]);
@@ -249,6 +255,7 @@ function bump(id,dir){
 }
 $('clr').onclick=()=>{rows=[];save();render()};
 function logMeal(rs,o=0,fromRecipe=false){
+  TODAY=dkey(Date.now());
   const n=new Date(),m=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');
   const log=LOG[TODAY]||[],t=Math.max(n.getTime(),(log.at(-1)?.t||0)+1);
   LOG[TODAY]=log.concat(rs.map(({id,g})=>({id,g,m,t,...(o?{o:1}:{}),...(fromRecipe&&id==='woda'?{recipeWater:true}:{})})));
@@ -337,7 +344,9 @@ function render(){
 }
 function addG(id,g){const r=rows.find(x=>x.id===id);if(r)r.g=Math.round((r.g+g)*100)/100;else rows.push({id:id,g:Math.round(g*100)/100})}
 function update(){
+  TODAY=dkey(Date.now());
   renderFluids();
+  renderPral();
   const t={kcal:0,p:0,f:0,c:0,glu:0,fru:0};
   (LOG[TODAY]||[]).filter(r=>!r.o).concat(rows).forEach(r=>{if(!byId[r.id])return;const c=calc(byId[r.id],r.g);for(const k in t)t[k]+=c[k]});
   const dk=rows.reduce((a,r)=>a+calc(byId[r.id],r.g).kcal,0),sv=$('sv');sv.disabled=$('svo').disabled=!rows.some(r=>r.g>0);sv.textContent=rows.some(r=>r.g>0)?'Zapisz posiłek ('+fmt(dk,0)+' kcal)':'Zapisz posiłek';
@@ -372,7 +381,7 @@ $('water-form').onsubmit=e=>{
   e.preventDefault();
   const g=waterInput.valueAsNumber;
   if(!Number.isFinite(g)||g<1)return;
-  logMeal([{id:'woda',g}]);waterInput.value='';save();renderFluids();
+  logMeal([{id:'woda',g}]);waterInput.value='';save();update();
 };
 function stats(rs){rs=(rs||[]).filter(r=>!r.o);let kcal=0;rs.forEach(r=>{if(byId[r.id])kcal+=calc(byId[r.id],r.g).kcal});
   const targets=Object.keys(TARGET).map(k=>{
@@ -544,11 +553,62 @@ function renderRecipes(){
       view.querySelector('output').textContent='Zapisano szablon.';
       return;
     }
-    logMeal(items,0,true);save();renderFluids();
+    logMeal(items,0,true);save();update();
     status.textContent='Dodano do dzisiejszych celów.';
   };
 }
 
+// USDA SR Legacy, April 2018. Remer-Manz: 0.49 protein (g) + 0.037 P
+// - 0.021 K - 0.026 Mg - 0.013 Ca (minerals in mg), per 100 g.
+// FDC IDs: 169451,171060,174030,174036,171265 (all milks),173410,173412,
+// 168558,169655,169640,171287,172184,170858,170859,169098,169593,169594,
+// 170438,170026,173944,167765,168153,171726,170393,169641 (preserves),171688,169599.
+const PRAL={
+  wat_wol:17.19,wat_dr:13.85,mie10:9.19,mie20:7.91,mlek4:0.15,mlek32:0.15,mlekS:0.15,
+  maslo:0.44,ghee:0.09,ogkis:-2.54,cukier:-0.06,miod:-0.93,jajko:9.54,zoltko:18.11,
+  sm30:0.20,sm36:0.50,sokpom:-3.66,kak_n:-9.88,kak_a:-30.70,ziem_g:-6.05,ziem_s:-6.57,
+  banan:-6.94,arbuz:-2,kiwi:-5.62,dakt:-11.91,marchew:-5.71,dzem_mal:-1.1,dzem_tr:-1.1,
+  pow_sl:-1.1,jablko:-1.92,zel:41.76,woda:0,sol:0
+};
+const pralDate=()=>!MAMA&&new Date().getHours()<1?addDays(TODAY,-1):TODAY;
+const pralText=value=>(value>=0.005?'+':'')+fmt(Math.abs(value)<0.005?0:value,2);
+function pralCard(date,draft=[]){
+  const amounts={morning:0,evening:0,late:0,unknown:0};
+  let missingTime=false,late=false;
+  function count(entry,nextDay=false){
+    if(entry.o||!Object.hasOwn(PRAL,entry.id))return;
+    const hour=/^(?:[01]?\d|2[0-3]):[0-5]\d$/.test(entry.m)?Number(entry.m.split(':')[0]):null;
+    if(nextDay!==(!MAMA&&hour===0))return;
+    const value=entry.g*PRAL[entry.id]/100;
+    if(hour===null){missingTime=true;amounts.unknown+=value;}
+    else if(MAMA&&hour>=22){late=true;amounts.late+=value;}
+    else if(hour<12&&!nextDay)amounts.morning+=value;
+    else amounts.evening+=value;
+  }
+  for(const entry of LOG[date]||[])count(entry);
+  if(!MAMA)for(const entry of LOG[addDays(date,1)]||[])count(entry,true);
+  const now=new Date();
+  for(const entry of draft)count({...entry,m:now.getHours()+':00'},date!==TODAY);
+  const line=(label,value)=>'<div class="li"><div>'+label+'</div><span>'+pralText(value)+'</span></div>';
+  const total=amounts.morning+amounts.evening;
+  return '<section class="card pral"><div class="lbl">PRAL · '+date.slice(8)+'.'+date.slice(5,7)+' · mEq</div>'+
+    line(MAMA?'00:00–12:00':'01:00–12:00',amounts.morning)+line(MAMA?'12:00–22:00':'12:00–01:00',amounts.evening)+
+    line('Suma obu części',total)+(late?line('Poza bilansem od 22:00',amounts.late):'')+
+    (missingTime?line('Bez godziny',amounts.unknown):'')+
+    (draft.some(r=>r.g>0)?'<div class="pt">Podgląd z wpisaną porcją</div>':'')+
+    '<details><summary>PRAL składników na 100 g</summary>'+
+    '<p>Szacowany ładunek kwasowy diety. Wynik ujemny oznacza przewagę zasad, dodatni przewagę kwasów. Nie określa pH moczu ani stężenia leku.</p>'+
+    pralList+'<p>Wzór Remera i Manza, USDA SR Legacy. Mleka według pełnego mleka, dżemy i powidła według przetworów owocowych. Woda i sól przyjęte jako 0.</p></details></section>';
+}
+const pralList=[['Ujemny',v=>v<0],['Dodatni',v=>v>0],['Zerowy',v=>v===0]].map(([heading,test])=>
+  '<b>'+heading+'</b>'+DANE.filter(d=>test(PRAL[d.id])).sort((a,b)=>PRAL[a.id]-PRAL[b.id])
+    .map(d=>'<div class="li"><div>'+SHORT[d.id]+'</div><span>'+pralText(PRAL[d.id])+'</span></div>').join('')
+).join('');
+function renderPral(){
+  const box=$('pral-live'),expanded=box.querySelector('details')?.open;
+  box.innerHTML=pralCard(pralDate(),rows);
+  if(expanded)box.querySelector('details').open=true;
+}
 let gSel=TODAY;
 function renderGoals(){
   const idx=(new Date(TODAY+'T12:00:00').getDay()+6)%7,mon=addDays(TODAY,-idx),DN=['Pn','Wt','Śr','Cz','Pt','Sb','Nd'];
@@ -564,12 +624,14 @@ function renderGoals(){
   const li=st.items.map(goalRow).join('')+liverRow+saltRow;
   const grp={};(LOG[gSel]||[]).filter(q=>byId[q.id]).forEach(q=>{(grp[q.t||0]=grp[q.t||0]||[]).push(q)});
   const mealsHtml=Object.keys(grp).sort((a,b)=>a-b).map(k=>{const es=grp[k],kc=es.reduce((a,q)=>a+calc(byId[q.id],q.g).kcal,0);
-    return `<div class="meal"><div class="mh"><b>${es[0].m||'wcześniej'}${es[0].o?' · zjedli inni':''}</b><span>${fmt(kc,0)} kcal</span><button data-del="${k}">✕</button></div><div class="mi">${es.map(q=>(SHORT[q.id]||byId[q.id].n)+' '+fmt(q.g/recipeFactor(q.id),q.id==='sol'?2:0)+' '+goalUnit(q.id)).join(' · ')}</div></div>`}).join('')||'<div class="pt">brak zapisanych posiłków</div>';
+    return `<div class="meal"><div class="mh"><b>${es[0].m||'wcześniej'}${es[0].o?' · zjedli inni':''}</b><span>${fmt(kc,0)} kcal</span><button data-del="${k}">✕</button></div><div class="mi">${es.map(q=>(SHORT[q.id]||byId[q.id].n)+' '+fmt(q.g/recipeFactor(q.id),q.id==='sol'?2:0)+' '+recipeUnit(q.id)).join(' · ')}</div></div>`}).join('')||'<div class="pt">brak zapisanych posiłków</div>';
   $('vc').innerHTML=`
   ${st.total?`<div class="card streak"><div class="fire">🔥</div><div><b>${s}</b> <span>${s===1?'dzień':'dni'} z rzędu</span><small>rekord: ${best()} · dzień zaliczony = kcal + wszystkie składniki</small></div></div>`:''}
   <div class="card"><div class="week">${week}</div></div>
   <div class="card"><div class="lbl">${d}</div><div class="kc">${fmt(st.kcal,0)} <small>${KCAL?'/ '+KCAL+' ':''}kcal</small></div>${kcalBar(st.kcal)}
   ${st.total?`<div class="pt">zaliczone: ${st.done} / ${st.total}</div>`:''}${goalEditor()}<details class="goal-edit settings-share"><summary>Udostępnij ustawienia</summary><button type="button" data-copy-settings>Kopiuj cele i ulubione</button><textarea aria-label="Cele i ulubione" rows="5" readonly hidden></textarea><output role="status"></output></details></div>
+  ${pralCard(gSel)}
+  ${gSel===TODAY&&pralDate()!==TODAY?pralCard(pralDate()):''}
   ${li?`<div class="card"><div class="lbl">Składniki</div>${li}</div>`:''}
   <div class="card"><div class="lbl">Posiłki</div>${mealsHtml}</div>
   ${WEEKLY?`<div class="card"><div class="lbl">Ten tydzień</div><div class="li${beefDays>=WEEKLY?' ok':''}"><div><i>${beefDays>=WEEKLY?'✓':''}</i>Wątróbka wołowa</div><span>${beefDays} / ${WEEKLY} dni</span></div></div>`:''}`;
@@ -613,6 +675,18 @@ $('vc').addEventListener('click',async e=>{
 });
 $('vc').addEventListener('click',e=>{const x=e.target.closest('[data-del]');if(x){(LOG[gSel]||[]).filter(q=>String(q.t||0)===x.dataset.del).forEach(q=>DEL.push(ekey(q)));LOG[gSel]=(LOG[gSel]||[]).filter(q=>String(q.t||0)!==x.dataset.del);save();renderGoals();update();return}const b=e.target.closest('[data-day]');if(!b)return;gSel=b.dataset.day;renderGoals()});
 
+let lastHour=new Date().getHours();
+function refreshClock(){
+  const hour=new Date().getHours(),date=dkey(Date.now());
+  if(date===TODAY&&hour===lastHour)return;
+  const followToday=gSel===TODAY;
+  lastHour=hour;
+  update();
+  if(followToday)gSel=TODAY;
+  if(!$('vc').hidden&&!$('vc').querySelector('.goal-edit[open]'))renderGoals();
+}
+setInterval(refreshClock,30000);
+document.addEventListener('visibilitychange',refreshClock);
 render();
 </script>
 </body>
