@@ -424,8 +424,9 @@ $('vc').addEventListener('submit',e=>{
   render();renderGoals();
 });
 
-const recipeFactor=id=>GRAM_GOALS.includes(id)?1:fac(byId[id]);
-const DEFAULT_RECIPES=[
+const recipeUnit=id=>id==='jablko'?'g':goalUnit(id);
+const recipeFactor=id=>recipeUnit(id)==='g'?1:fac(byId[id]);
+const ORIGINAL_RECIPES=[
   {name:'Pianka truskawkowa',note:'Namocz żelatynę w zimnej części wody. Rozpuść ją w ciepłej reszcie, wymieszaj z dżemem i ubij nad miską z lodem. Przełóż do foremki i schłodź.',items:[{id:'zel',g:10},{id:'dzem_tr',g:40},{id:'woda',g:70}]},
   {name:'Pianka śliwkowa',note:'Namocz żelatynę w zimnej części wody. Rozpuść ją w ciepłej reszcie, wymieszaj z powidłami i ubij nad miską z lodem. Przełóż do foremki i schłodź.',items:[{id:'zel',g:10},{id:'pow_sl',g:40},{id:'woda',g:70}]},
   {name:'Pianka z prażonych jabłek',note:'Upraż jabłko pod przykryciem i zmiksuj. Namocz żelatynę w zimnej wodzie i rozpuść w ciepłym musie. Ubij po przestudzeniu, przełóż do foremki i schłodź.',items:[{id:'zel',g:10},{id:'jablko',g:80},{id:'woda',g:50}]},
@@ -434,10 +435,45 @@ const DEFAULT_RECIPES=[
   {name:'Wątróbka drobiowa z jabłkami',note:'Duś jabłka pod pokrywką z 2 łyżkami wody. Odłóż je, obsmaż wątróbkę na maśle, dołóż jabłka i duś krótko pod przykryciem, aż środek wątróbki osiągnie 74°C.',items:[{id:'wat_dr',g:200},{id:'jablko',g:300},{id:'ghee',g:8}]},
   {name:'Wątróbka wołowa z jabłkami',note:'Duś jabłka pod pokrywką z 2 łyżkami wody. Odłóż je, obsmaż wątróbkę na maśle, dołóż jabłka i duś krótko pod przykryciem, aż środek wątróbki osiągnie 72°C.',items:[{id:'wat_wol',g:100},{id:'jablko',g:300},{id:'ghee',g:8}]}
 ];
-let recipes=DEFAULT_RECIPES,recipeIndex=0;
+const RECIPE_GROUPS=[
+  {name:'Pianka',variants:[
+    ['Truskawkowa','Pianka truskawkowa'],['Śliwkowa','Pianka śliwkowa'],
+    ['Z prażonych jabłek','Pianka z prażonych jabłek'],['Malinowa','Pianka malinowa']
+  ]},
+  {name:'Wątróbka z jabłkami',variants:[
+    ['Drobiowa','Wątróbka drobiowa z jabłkami'],['Wołowa','Wątróbka wołowa z jabłkami']
+  ]}
+];
+const raspberryRecipe={
+  ...ORIGINAL_RECIPES[0],name:'Pianka malinowa',items:[{id:'zel',g:10},{id:'dzem_mal',g:40},{id:'woda',g:70}]
+};
+function groupRecipes(saved){
+  const groupedIndexes=new Set();
+  const groupAt=new Map();
+  for(const group of RECIPE_GROUPS){
+    const indexes=[];
+    const variants=group.variants.map(([label,legacyName])=>{
+      const original=ORIGINAL_RECIPES.find(entry=>entry.name===legacyName)||raspberryRecipe;
+      let index=saved.findIndex((entry,i)=>!groupedIndexes.has(i)&&entry.name===legacyName);
+      if(index<0&&original!==raspberryRecipe){
+        index=saved.findIndex((entry,i)=>!groupedIndexes.has(i)&&entry.note===original.note);
+      }
+      if(index<0)return {label,items:original.items,note:original.note};
+      groupedIndexes.add(index);
+      indexes.push(index);
+      const entry=saved[index];
+      return {label:entry.name===legacyName?label:entry.name,items:entry.items,note:entry.note};
+    });
+    groupAt.set(indexes.length?Math.min(...indexes):saved.length+groupAt.size,{name:group.name,variants});
+  }
+  const result=saved.flatMap((entry,index)=>groupAt.has(index)?[groupAt.get(index)]:groupedIndexes.has(index)?[]:[entry]);
+  for(const [index,group] of groupAt)if(index>=saved.length)result.push(group);
+  return result;
+}
+let recipes=groupRecipes(ORIGINAL_RECIPES),recipeIndex=0,variantIndex=0;
 try{
   const saved=JSON.parse(localStorage.getItem(KEY+'-recipes'));
-  if(Array.isArray(saved))recipes=saved;
+  if(Array.isArray(saved))recipes=saved.some(entry=>entry.variants)?saved:groupRecipes(saved);
 }catch(e){}
 const recipeOptions=DANE.map(d=>'<option value="'+d.id+'">'+d.n+'</option>').join('');
 function addRecipeRow({id,g}={id:'',g:0}){
@@ -449,7 +485,7 @@ function addRecipeRow({id,g}={id:'',g:0}){
   const select=row.querySelector('select'),amount=row.querySelector('input'),unit=row.querySelector('small');
   select.value=id;
   if(id&&g>0)amount.value=Number((g/recipeFactor(id)).toFixed(3));
-  const updateUnit=()=>{unit.textContent=select.value?goalUnit(select.value):'';};
+  const updateUnit=()=>{unit.textContent=select.value?recipeUnit(select.value):'';};
   updateUnit();
   select.onchange=updateUnit;
   row.querySelector('button').onclick=()=>row.remove();
@@ -458,6 +494,7 @@ function addRecipeRow({id,g}={id:'',g:0}){
 function renderRecipes(){
   const view=$('vp');
   view.innerHTML='<div class="card"><label for="recipe-select">Posiłek</label><select id="recipe-select" class="recipe-select"></select>'+
+    '<div id="recipe-variant-field" hidden><label for="recipe-variant">Wariant</label><select id="recipe-variant" class="recipe-select"></select></div>'+
     '<form class="recipe-form"><label>Nazwa <input class="recipe-name" maxlength="80" required></label>'+
     '<div id="recipe-items"></div><button id="recipe-add-row" type="button">Dodaj składnik</button>'+
     '<div class="recipe-actions"><button type="submit" value="log">Dodaj cały posiłek</button>'+
@@ -466,12 +503,21 @@ function renderRecipes(){
   recipes.forEach((recipe,index)=>picker.add(new Option(recipe.name,String(index))));
   picker.add(new Option('Nowy posiłek','-1'));
   picker.value=String(recipeIndex);
-  picker.onchange=()=>{recipeIndex=Number(picker.value);renderRecipes();};
+  picker.onchange=()=>{recipeIndex=Number(picker.value);variantIndex=0;renderRecipes();};
   const recipe=recipes[recipeIndex];
+  const variantPicker=$('recipe-variant');
+  const variant=recipe?.variants?.[variantIndex];
+  if(variant){
+    $('recipe-variant-field').hidden=false;
+    recipe.variants.forEach(({label},index)=>variantPicker.add(new Option(label,String(index))));
+    variantPicker.value=String(variantIndex);
+    variantPicker.onchange=()=>{variantIndex=Number(variantPicker.value);renderRecipes();};
+  }
+  const portion=variant||recipe;
   name.value=recipe?.name||'';
-  $('recipe-note').textContent=recipe?.note||'';
-  $('recipe-note').hidden=!recipe?.note;
-  (recipe?.items||[undefined]).forEach(addRecipeRow);
+  $('recipe-note').textContent=portion?.note||'';
+  $('recipe-note').hidden=!portion?.note;
+  (portion?.items||[undefined]).forEach(addRecipeRow);
   $('recipe-add-row').onclick=()=>{addRecipeRow();$('recipe-items').lastElementChild.querySelector('select').focus();};
   form.onsubmit=e=>{
     e.preventDefault();
@@ -484,7 +530,14 @@ function renderRecipes(){
     if(!name.value.trim()||!items.length){status.textContent='Wpisz nazwę i dodaj składnik.';return;}
     if(e.submitter?.value==='save'){
       const next=recipes.slice(),index=recipeIndex<0?next.length:recipeIndex;
-      next[index]={name:name.value.trim(),items,note:recipe?.note};
+      const recipeName=name.value.trim();
+      if(variant){
+        const variants=recipe.variants.slice();
+        variants[variantIndex]={...variant,items};
+        next[index]={name:recipeName,variants};
+      }else{
+        next[index]={name:recipeName,items,note:portion?.note};
+      }
       try{localStorage.setItem(KEY+'-recipes',JSON.stringify(next));}
       catch(e){status.textContent='Przeglądarka nie zapisała szablonu.';return;}
       recipes=next;recipeIndex=index;renderRecipes();
