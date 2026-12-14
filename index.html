@@ -102,6 +102,16 @@ html,body{overflow-x:hidden;max-width:100%}
 .dose-fields input,.dose-fields select{box-sizing:border-box;min-width:0;width:100%;margin-top:5px;font-size:16px}
 .dose-fields label{min-width:0}
 #dose-curve .li span{color:#ddd}
+#vp [hidden]{display:none}
+.recipe-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.recipe-top button{padding:7px 14px;color:#4fd1a5}
+#recipe-variant-field{margin:12px 0}
+#recipe-variant-field label{display:block;color:#aaa;font-size:.8rem;margin-bottom:5px}
+#recipe-summary{margin:12px 0}
+#recipe-summary .li span{color:#fff;font-size:1rem;font-variant-numeric:tabular-nums}
+#recipe-note{line-height:1.45;font-size:.86rem;color:#ccc;margin:10px 0;white-space:pre-line}
+.recipe-actions button{flex:1}
+.recipe-actions button[value=log]{background:#4fd1a5;color:#09221a;font-weight:700}
 </style>
 </head>
 <body>
@@ -158,6 +168,8 @@ html,body{overflow-x:hidden;max-width:100%}
    =========================================================== */
 const MAMA=new URLSearchParams(location.search).get('profil')==='mama';
 const DANE = [
+ // USDA SR Legacy 171320, Spices, cinnamon, ground.
+ {id:'cynamon',n:'Cynamon mielony',kcal:247,p:3.99,f:1.24,c:80.59},
  // USDA FDC: Beef liver raw (SR 13341). Węgl. 3,89 g to głównie glikogen -> glukoza. Udział glikogenu = oszacowanie (USDA nie rozbija).
  {id:'wat_wol', n:'Wątróbka wołowa (surowa)', kcal:135, p:20.4, f:3.6, c:3.9, glyc:3.9},
  // USDA: Chicken liver raw (SR 05028?). Węgl. 0,73 g – przyjęte jako glikogen -> glukoza (szacunek).
@@ -269,7 +281,7 @@ function calc(d,g){
     glu:v('glu')+v('suc')/2+v('lac')/2+v('starch')+v('glyc'),
     fru:v('fru')+v('suc')/2};
 }
-const STEP={wat_wol:50,wat_dr:50,mie10:50,mie20:50,mlek4:500,mlek32:500,mlekS:100,maslo:5,ghee:5,ogkis:50,cukier:10,miod:15,jajko:1,zoltko:1,sm30:50,sm36:50,sokpom:500,kak_n:5,kak_a:5,ziem_g:50,ziem_s:50,banan:1,arbuz:100,kiwi:1,dakt:1,zel:5,woda:250,marchew:1,dzem_mal:10,dzem_tr:10,pow_sl:10,sol:0.1,jablko:1};
+const STEP={cynamon:0.5,wat_wol:50,wat_dr:50,mie10:50,mie20:50,mlek4:500,mlek32:500,mlekS:100,maslo:5,ghee:5,ogkis:50,cukier:10,miod:15,jajko:1,zoltko:1,sm30:50,sm36:50,sokpom:500,kak_n:5,kak_a:5,ziem_g:50,ziem_s:50,banan:1,arbuz:100,kiwi:1,dakt:1,zel:5,woda:250,marchew:1,dzem_mal:10,dzem_tr:10,pow_sl:10,sol:0.1,jablko:1};
 const fac=d=>d.pcs?d.pcs.g:(d.dens||1);
 const nu=d=>d.pcs?'szt.':d.dens?'ml':'g';
 function bump(id,dir){
@@ -292,7 +304,7 @@ function saveMeal(o){
   logMeal(rs,o);rows=[];save();render();
 }
 $('sv').onclick=()=>saveMeal(0);$('svo').onclick=()=>saveMeal(1);
-const SHORT={wat_wol:'Wątróbka wołowa',wat_dr:'Wątróbka drobiowa',mie10:'Mielone 10%',mie20:'Mielone 20%',mlek4:'Mleko 4%',mlek32:'Mleko 3,2%',mlekS:'Mleko surowe',maslo:'Masło',ghee:'Masło klarowane',ogkis:'Ogórki kiszone',cukier:'Cukier',miod:'Miód',jajko:'Jajko',zoltko:'Żółtko',sm30:'Śmietanka 30%',sm36:'Śmietanka 36%',sokpom:'Sok pomarańczowy',kak_n:'Kakao',kak_a:'Kakao alkalizowane',ziem_g:'Ziemniaki gotowane',ziem_s:'Ziemniaki surowe',banan:'Banan',arbuz:'Arbuz',kiwi:'Kiwi',dakt:'Daktyle suszone',zel:'Żelatyna',woda:'Woda',mlek4:'Mleko 4%',marchew:'Marchewka',dzem_mal:'Dżem malinowy',dzem_tr:'Dżem truskawkowy',pow_sl:'Powidła śliwkowe',sol:'Sól dodana',jablko:'Jabłko'};
+const SHORT={cynamon:'Cynamon',wat_wol:'Wątróbka wołowa',wat_dr:'Wątróbka drobiowa',mie10:'Mielone 10%',mie20:'Mielone 20%',mlek4:'Mleko 4%',mlek32:'Mleko 3,2%',mlekS:'Mleko surowe',maslo:'Masło',ghee:'Masło klarowane',ogkis:'Ogórki kiszone',cukier:'Cukier',miod:'Miód',jajko:'Jajko',zoltko:'Żółtko',sm30:'Śmietanka 30%',sm36:'Śmietanka 36%',sokpom:'Sok pomarańczowy',kak_n:'Kakao',kak_a:'Kakao alkalizowane',ziem_g:'Ziemniaki gotowane',ziem_s:'Ziemniaki surowe',banan:'Banan',arbuz:'Arbuz',kiwi:'Kiwi',dakt:'Daktyle suszone',zel:'Żelatyna',woda:'Woda',mlek4:'Mleko 4%',marchew:'Marchewka',dzem_mal:'Dżem malinowy',dzem_tr:'Dżem truskawkowy',pow_sl:'Powidła śliwkowe',sol:'Sól dodana',jablko:'Jabłko'};
 const VAR={mleko:{n:'Mleko',ids:MAMA?['mlek4','mlek32']:['mlek4','mlek32','mlekS'],labels:MAMA?['4%','3,2%']:['4%','3,2%','pełne surowe']},maslo:{n:'Masło',ids:['maslo','ghee'],labels:['zwykłe','klarowane']},mieso:{n:'Wołowina mielona',ids:['mie10','mie20'],labels:['10%','20%']},watr:{n:'Wątróbka',ids:['wat_dr','wat_wol'],labels:['drobiowa','wołowa']}};
 const selV={};
 const MILK_IDS=['mlek4','mlek32','mlekS'];
@@ -331,7 +343,7 @@ try{
   if(saved&&saved.targets)goals=migrateGoals(saved);
 }catch(e){}
 let {kcal:KCAL,weekly:WEEKLY,targets:TARGET}=goals;
-const GROUPS=[['Baza',['g:mieso','g:watr','zoltko','jajko']],['Węgle',['ziem_s','banan','arbuz','kiwi','dakt','marchew','jablko']],['Napoje',['sokpom']],['Dodatki',['g:mleko','kak_n','ogkis','sm36']],['Do dobicia kcal',['g:maslo','cukier','miod','dzem_mal','dzem_tr','pow_sl',...(!MAMA?['sol']:[]),'zel']]];
+const GROUPS=[['Baza',['g:mieso','g:watr','zoltko','jajko']],['Węgle',['ziem_s','banan','arbuz','kiwi','dakt','marchew','jablko']],['Napoje',['sokpom']],['Dodatki',['g:mleko','kak_n','ogkis','sm36']],['Do dobicia kcal',['g:maslo','cukier','miod','dzem_mal','dzem_tr','pow_sl','cynamon',...(!MAMA?['sol']:[]),'zel']]];
 if(MAMA){
   const shown=GROUPS.flatMap(g=>g[1]).flatMap(id=>id.startsWith('g:')?VAR[id.slice(2)].ids:[id]);
   GROUPS.push(['Pozostałe produkty',DANE.filter(d=>!shown.includes(d.id)&&!['woda','sol'].includes(d.id)).map(d=>d.id)]);
@@ -461,11 +473,26 @@ $('vc').addEventListener('submit',e=>{
 
 const recipeUnit=id=>id==='jablko'?'g':goalUnit(id);
 const recipeFactor=id=>recipeUnit(id)==='g'?1:fac(byId[id]);
+const iceMethod='Żółtka pasteryzowane zmiksuj z cukrem i solą. Na wolnych obrotach dolej zimną śmietankę. Nie ubijaj.\nBosch MUZ5EB2 / MUZS2EB: wkład mroź min. 18 h. Włącz bieg 1, wlej zimną masę i kręć 20–30 min. Jedz od razu.';
+function iceVariant(label,sugar,extra=[],finish='',start=''){
+  const note=[start,iceMethod,finish].filter(Boolean).join('\n');
+  return {label,note,items:[
+    {id:'sm36',g:300*fac(byId.sm36)},{id:'zoltko',g:6*fac(byId.zoltko)},
+    {id:'cukier',g:sugar},{id:'sol',g:0.6},...extra
+  ]};
+}
+const iceCream={name:'Lody · 1 miska',kind:'ice',variants:[
+  iceVariant('Śmietankowe',90),
+  iceVariant('Z dżemem malinowym',70,[{id:'dzem_mal',g:45}],'Dżem wmieszaj łyżką po kręceniu.'),
+  iceVariant('Kakaowe',95,[{id:'kak_n',g:15}],'','Kakao wymieszaj z cukrem.'),
+  iceVariant('Cynamonowe',90,[{id:'cynamon',g:1}],'','Cynamon wymieszaj z cukrem.'),
+  iceVariant('Z sokiem pomarańczowym',90,[{id:'sokpom',g:10*fac(byId.sokpom)}],'Zimnym sokiem polej gotowe lody.')
+]};
 const ORIGINAL_RECIPES=[
   {name:'Pianka truskawkowa',note:'Namocz żelatynę w zimnej części wody. Rozpuść ją w ciepłej reszcie, wymieszaj z dżemem i ubij nad miską z lodem. Przełóż do foremki i schłodź.',items:[{id:'zel',g:10},{id:'dzem_tr',g:40},{id:'woda',g:70}]},
   {name:'Pianka śliwkowa',note:'Namocz żelatynę w zimnej części wody. Rozpuść ją w ciepłej reszcie, wymieszaj z powidłami i ubij nad miską z lodem. Przełóż do foremki i schłodź.',items:[{id:'zel',g:10},{id:'pow_sl',g:40},{id:'woda',g:70}]},
   {name:'Pianka z prażonych jabłek',note:'Upraż jabłko pod przykryciem i zmiksuj. Namocz żelatynę w zimnej wodzie i rozpuść w ciepłym musie. Ubij po przestudzeniu, przełóż do foremki i schłodź.',items:[{id:'zel',g:10},{id:'jablko',g:80},{id:'woda',g:50}]},
-  {name:'Lody śmietankowe (1 porcja)',note:'Na 6 porcji podgrzej 500 ml śmietanki 36%. Utrzyj 6 żółtek ze 125 g cukru i 1 g soli, wlej stopniowo ciepłą śmietankę, mieszając. Podgrzej masę do 82°C, szybko schłodź, wstaw do lodówki na co najmniej 4 godziny, potem przelej do maszyny. Na całą partię wybierz jeden dodatek: 15–20 g kakao, 1–2 g cynamonu albo skórka z pomarańczy.',items:[{id:'sm36',g:500*fac(byId.sm36)/6},{id:'zoltko',g:fac(byId.zoltko)},{id:'cukier',g:125/6},{id:'sol',g:1/6}]},
+  iceCream,
   {name:'Wołowina z ziemniakami',note:'Ziemniaki pokrój na kawałki po 3–4 cm. Podgotuj 8–10 minut, odcedź, odparuj i potrząśnij garnkiem. Rozłóż luźno na blasze, opcjonalnie z 8–10 g masła klarowanego. Piecz około 35–45 minut w 200°C z termoobiegiem lub w 220°C góra–dół. Obróć po 20 minutach. W kalkulatorze porcja ziemniaków jest ważona po przygotowaniu. Jeśli ważysz przed pieczeniem, wybierz ziemniaki surowe.',items:[{id:'mie10',g:150},{id:'ziem_g',g:400}]},
   {name:'Wątróbka drobiowa z jabłkami',note:'Duś jabłka pod pokrywką z 2 łyżkami wody. Odłóż je, obsmaż wątróbkę na maśle, dołóż jabłka i duś krótko pod przykryciem, aż środek wątróbki osiągnie 74°C.',items:[{id:'wat_dr',g:200},{id:'jablko',g:300},{id:'ghee',g:8}]},
   {name:'Wątróbka wołowa z jabłkami',note:'Duś jabłka pod pokrywką z 2 łyżkami wody. Odłóż je, obsmaż wątróbkę na maśle, dołóż jabłka i duś krótko pod przykryciem, aż środek wątróbki osiągnie 72°C.',items:[{id:'wat_wol',g:100},{id:'jablko',g:300},{id:'ghee',g:8}]}
@@ -510,6 +537,37 @@ try{
   const saved=JSON.parse(localStorage.getItem(KEY+'-recipes'));
   if(Array.isArray(saved))recipes=saved.some(entry=>entry.variants)?saved:groupRecipes(saved);
 }catch(e){}
+function samePortion(items,expected){
+  return items?.length===expected.length&&expected.every(({id,g})=>items.some(item=>item.id===id&&Math.abs(item.g-g)<0.002));
+}
+function refreshDefaults(recipe){
+  if(recipe.version===2)return recipe;
+  if(recipe.name==='Lody śmietankowe (1 porcja)'&&samePortion(recipe.items,[
+    {id:'sm36',g:500*fac(byId.sm36)/6},{id:'zoltko',g:fac(byId.zoltko)},{id:'cukier',g:125/6},{id:'sol',g:1/6}
+  ]))return iceCream;
+  if(recipe.name==='Wołowina z ziemniakami')return {...recipe,note:'Ziemniaki pokrój na 3–4 cm. Podgotuj 8–10 min, odcedź, odparuj i potrząśnij garnkiem. Piecz luźno 35–45 min w 200°C z termoobiegiem lub 220°C góra–dół. Obróć po 20 min.'};
+  if(!recipe.variants||recipe.kind==='ice')return {...recipe,note:''};
+  const variants=recipe.variants.map(variant=>{
+    const original=[...ORIGINAL_RECIPES,raspberryRecipe].find(r=>r.note&&r.note===variant.note&&samePortion(variant.items,r.items));
+    const unchanged=!!original;
+    let items=variant.items,note='';
+    if(recipe.name==='Pianka'||original?.name.startsWith('Pianka')){
+      const apple=items.some(item=>item.id==='jablko');
+      if(unchanged){
+        const fruit=items.find(item=>!['zel','woda'].includes(item.id));
+        items=[{id:'zel',g:10},{id:fruit.id,g:apple?100:55},{id:'cukier',g:apple?20:15}];
+        if(!apple)items.push({id:'mlek32',g:50*fac(byId.mlek32)});
+      }
+      note='Pęcznienie żelatyny 10 min · chłodzenie 2 godz.';
+    }else if(unchanged&&original.name.startsWith('Wątróbka')){
+      items=items.map(item=>item.id==='ghee'?{...item,g:10}:item);
+    }
+    return {...variant,items,note};
+  });
+  return {...recipe,variants};
+}
+recipes=recipes.map(recipe=>({...refreshDefaults(recipe),version:2}));
+if(!recipes.some(recipe=>recipe.kind==='ice'))recipes.push({...iceCream,version:2});
 const recipeOptions=DANE.map(d=>'<option value="'+d.id+'">'+d.n+'</option>').join('');
 function addRecipeRow({id,g}={id:'',g:0}){
   const row=document.createElement('div');
@@ -526,14 +584,15 @@ function addRecipeRow({id,g}={id:'',g:0}){
   row.querySelector('button').onclick=()=>row.remove();
   $('recipe-items').append(row);
 }
-function renderRecipes(){
+function renderRecipes(editing=recipeIndex<0){
   const view=$('vp');
-  view.innerHTML='<div class="card"><label for="recipe-select">Posiłek</label><select id="recipe-select" class="recipe-select"></select>'+
+  view.innerHTML='<div class="card"><div class="recipe-top"><label for="recipe-select">Posiłek</label><button id="recipe-edit" type="button"></button></div><select id="recipe-select" class="recipe-select"></select>'+
     '<div id="recipe-variant-field" hidden><label for="recipe-variant">Wariant</label><select id="recipe-variant" class="recipe-select"></select></div>'+
-    '<form class="recipe-form"><label>Nazwa <input class="recipe-name" maxlength="80" required></label>'+
-    '<div id="recipe-items"></div><button id="recipe-add-row" type="button">Dodaj składnik</button>'+
+    '<div id="recipe-summary"></div><div id="recipe-note"></div>'+
+    '<form class="recipe-form"><div id="recipe-fields"><label>Nazwa <input class="recipe-name" maxlength="80" required></label>'+
+    '<div id="recipe-items"></div><button id="recipe-add-row" type="button">Dodaj składnik</button></div>'+
     '<div class="recipe-actions"><button type="submit" value="log">Dodaj cały posiłek</button>'+
-    '<button type="submit" value="save">Zapisz szablon</button></div><output role="status"></output></form><p id="recipe-note" class="pt"></p></div>';
+    '<button type="submit" value="save">Zapisz szablon</button></div><output role="status"></output></form></div>';
   const picker=$('recipe-select'),form=view.querySelector('form'),name=form.querySelector('input');
   recipes.forEach((recipe,index)=>picker.add(new Option(recipe.name,String(index))));
   picker.add(new Option('Nowy posiłek','-1'));
@@ -549,29 +608,55 @@ function renderRecipes(){
     variantPicker.onchange=()=>{variantIndex=Number(variantPicker.value);renderRecipes();};
   }
   const portion=variant||recipe;
+  $('recipe-edit').textContent=editing?'Anuluj':'Edytuj';
+  $('recipe-edit').onclick=()=>{
+    if(recipeIndex<0){recipeIndex=0;variantIndex=0;}
+    renderRecipes(!editing);
+  };
+  $('recipe-fields').hidden=!editing;
+  $('recipe-summary').hidden=editing;
+  form.querySelector('[value="log"]').hidden=editing;
+  form.querySelector('[value="save"]').hidden=!editing;
+  if(!editing){
+    for(const {id,g} of portion.items){
+      const row=document.createElement('div'),label=document.createElement('div'),amount=document.createElement('span');
+      row.className='li';
+      label.textContent=SHORT[id]||byId[id].n;
+      if(recipe.kind==='ice'&&id==='zoltko')label.textContent='Żółtka pasteryzowane';
+      if(recipe.name==='Pianka'&&id==='zel')label.textContent='Żelatyna wieprzowa';
+      amount.textContent=Number((g/recipeFactor(id)).toFixed(2)).toLocaleString('pl-PL')+' '+recipeUnit(id);
+      row.append(label,amount);
+      $('recipe-summary').append(row);
+    }
+  }
   name.value=recipe?.name||'';
   $('recipe-note').textContent=portion?.note||'';
   $('recipe-note').hidden=!portion?.note;
-  (portion?.items||[undefined]).forEach(addRecipeRow);
+  if(editing)(portion?.items||[undefined]).forEach(addRecipeRow);
   $('recipe-add-row').onclick=()=>{addRecipeRow();$('recipe-items').lastElementChild.querySelector('select').focus();};
   form.onsubmit=e=>{
     e.preventDefault();
     const status=form.querySelector('output'),amounts=new Map();
+    if(!editing){
+      logMeal(portion.items,0,true);save();update();
+      status.textContent='Dodano do dzisiejszych celów.';
+      return;
+    }
     for(const row of $('recipe-items').children){
       const id=row.querySelector('select').value,g=Number(row.querySelector('input').value)*recipeFactor(id);
       amounts.set(id,(amounts.get(id)||0)+g);
     }
     const items=[...amounts].map(([id,g])=>({id,g:Math.round(g*1000)/1000}));
     if(!name.value.trim()||!items.length){status.textContent='Wpisz nazwę i dodaj składnik.';return;}
-    if(e.submitter?.value==='save'){
+    if(editing){
       const next=recipes.slice(),index=recipeIndex<0?next.length:recipeIndex;
       const recipeName=name.value.trim();
       if(variant){
         const variants=recipe.variants.slice();
         variants[variantIndex]={...variant,items};
-        next[index]={name:recipeName,variants};
+        next[index]={...recipe,name:recipeName,variants};
       }else{
-        next[index]={name:recipeName,items,note:portion?.note};
+        next[index]={name:recipeName,items,note:portion?.note,version:2};
       }
       try{localStorage.setItem(KEY+'-recipes',JSON.stringify(next));}
       catch(e){status.textContent='Przeglądarka nie zapisała szablonu.';return;}
@@ -579,8 +664,6 @@ function renderRecipes(){
       view.querySelector('output').textContent='Zapisano szablon.';
       return;
     }
-    logMeal(items,0,true);save();update();
-    status.textContent='Dodano do dzisiejszych celów.';
   };
 }
 
@@ -590,6 +673,7 @@ function renderRecipes(){
 // 168558,169655,169640,171287,172184,170858,170859,169098,169593,169594,
 // 170438,170026,173944,167765,168153,171726,170393,169641 (preserves),171688,169599.
 const PRAL={
+  cynamon:-19.31,
   wat_wol:17.19,wat_dr:13.85,mie10:9.19,mie20:7.91,mlek4:0.15,mlek32:0.15,mlekS:0.15,
   maslo:0.44,ghee:0.09,ogkis:-2.54,cukier:-0.06,miod:-0.93,jajko:9.54,zoltko:18.11,
   sm30:0.20,sm36:0.50,sokpom:-3.66,kak_n:-9.88,kak_a:-30.70,ziem_g:-6.05,ziem_s:-6.57,
