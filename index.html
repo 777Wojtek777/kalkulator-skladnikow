@@ -288,6 +288,31 @@ html{scroll-padding-top:205px}
 .scale i{position:absolute;top:50%;width:10px;height:10px;background:white;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 2px var(--paper)}
 .balance-status{color:var(--ink);margin:2px 0 10px}.undo-water{font-size:13px}
 .halves>div:first-child span,.halves>div:last-child span{color:var(--muted)}
+#vp .recipe-top label{margin:0}
+#recipe-edit[aria-pressed=true]{color:var(--mint);border-color:var(--mint);background:#20332f}
+#vp .recipe-row{display:grid;grid-template-columns:minmax(0,1fr) 96px 34px;gap:4px;padding:3px 0;margin:0;min-height:51px;align-items:center}
+#vp .recipe-row .ingredient{position:relative;min-width:0}
+#vp .ingredient span{display:block;color:var(--ink);white-space:normal;overflow-wrap:anywhere;line-height:20px}
+#vp .ingredient select{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+#vp .ingredient{padding-right:14px}
+#vp .recipe-form:not(.editing) .ingredient select{display:none}
+#vp .editing .ingredient:after{content:'⌄';position:absolute;right:2px;top:50%;transform:translateY(-56%);pointer-events:none;color:var(--muted)}
+#vp .ingredient:focus-within{outline:1px solid var(--mint);border-radius:6px}
+#vp .ingredient{display:flex;align-items:center;min-height:44px}
+#vp .portion-value{display:grid;grid-template-columns:66px 26px;gap:4px;align-items:center;text-align:right}
+#vp .portion-value small{font-size:13px;text-align:left;color:var(--muted)}
+#vp .portion-value input{display:none;appearance:textfield;text-align:right;font-size:16px;padding:9px 5px;background:#1c2426;border-color:#374247;border-radius:9px}
+#vp input::-webkit-inner-spin-button{appearance:none}
+#vp .editing .portion-value span{display:none}
+#vp .editing .portion-value input{display:block}
+#vp .recipe-row button{visibility:hidden;border:0;background:none;color:var(--muted);height:44px;font-size:19px;padding:0}
+#vp .editing .recipe-row button{visibility:visible}
+#vp .recipe-select:disabled{opacity:1;color:var(--ink)}
+#vp .recipe-name{padding:9px;font-size:16px}
+#recipe-add-row{background:none;color:var(--mint);border:0;font-size:14px;min-height:44px}
+#vp .editing .recipe-actions{position:sticky;bottom:0;background:var(--paper);padding:6px 0 calc(6px + env(safe-area-inset-bottom))}
+#vp .recipe-actions button[value=save]{background:var(--mint);color:#10231f;border:0;border-radius:24px;min-height:44px;font-weight:600}
+#vp .recipe-form{overflow-anchor:none}
 </style>
 </head>
 <body>
@@ -894,21 +919,6 @@ function upgradeRecipe(recipe){
 recipes=recipes.map(upgradeRecipe);
 if(!recipes.some(recipe=>recipe.kind==='ice'))recipes.push(iceCream);
 const recipeOptions=DANE.map(d=>'<option value="'+d.id+'">'+d.n+'</option>').join('');
-function addRecipeRow({id,g}={id:'',g:0}){
-  const row=document.createElement('div');
-  row.className='recipe-row';
-  row.innerHTML='<select aria-label="Składnik" required><option value="">Wybierz składnik</option>'+recipeOptions+'</select>'+
-    '<input aria-label="Ilość" type="number" min="0.001" step="any" inputmode="decimal" required><small></small>'+
-    '<button type="button" aria-label="Usuń składnik">×</button>';
-  const select=row.querySelector('select'),amount=row.querySelector('input'),unit=row.querySelector('small');
-  select.value=id;
-  if(id&&g>0)amount.value=Number((g/recipeFactor(id)).toFixed(3));
-  const updateUnit=()=>{unit.textContent=select.value?recipeUnit(select.value):'';};
-  updateUnit();
-  select.onchange=updateUnit;
-  row.querySelector('button').onclick=()=>row.remove();
-  $('recipe-items').append(row);
-}
 let iceSize='cream';
 function icePortion(items){
   const total=items.reduce((sum,item)=>sum+item.g,0);
@@ -918,108 +928,158 @@ function icePortion(items){
   const scale=iceSize==='cream'?100*fac(byId.sm36)/cream.g:100/total;
   return items.map(({id,g})=>({id,g:g*scale}));
 }
-function renderRecipes(editing=recipeIndex<0){
-  const view=$('vp');
-  view.innerHTML='<div class="card"><div class="recipe-top"><label for="recipe-select">Posiłek</label><button id="recipe-edit" type="button"></button></div><select id="recipe-select" class="recipe-select"></select>'+
-    '<div id="recipe-variant-field" hidden><label for="recipe-variant">Wariant</label><select id="recipe-variant" class="recipe-select"></select></div>'+
-    '<div id="ice-size-field" hidden><label for="ice-size">Porcja</label><select class="recipe-select" id="ice-size"><option value="100g">100 g lodów</option><option value="cream">Na 100 ml śmietanki</option><option value="batch">Cały przepis</option></select></div>'+
-    '<div id="recipe-summary"></div><div id="recipe-note"></div>'+
-    '<form class="recipe-form"><div id="recipe-fields"><label>Nazwa <input class="recipe-name" maxlength="80" required></label>'+
-    '<div id="recipe-items"></div><button id="recipe-add-row" type="button">Dodaj składnik</button></div>'+
-    '<div class="recipe-actions"><button type="submit" value="log">Dodaj cały posiłek</button>'+
-    '<button type="submit" value="save">Zapisz szablon</button></div><output role="status"></output></form></div>';
-  const picker=$('recipe-select'),form=view.querySelector('form'),name=form.querySelector('input');
-  recipes.forEach((recipe,index)=>picker.add(new Option(recipe.name,String(index))));
+let lastRecipe=[0,0];
+function renderRecipes(){
+  const view=$('vp'),recipe=recipes[recipeIndex],variant=recipe?.variants?.[variantIndex];
+  const portion=variant||recipe,ice=recipe?.kind==='ice';
+  const ingredients=ice?icePortion(portion.items):portion?.items||[];
+  const grams=ice&&iceSize==='100g';
+  const factor=id=>grams?1:recipeFactor(id);
+  const unit=id=>grams?'g':recipeUnit(id);
+  view.innerHTML=`<form class="card recipe-form">
+    <div class="recipe-top"><label for="recipe-select">Posiłek</label><button id="recipe-edit" type="button" class="edit-icon">${editPencil}</button></div>
+    <select id="recipe-select" class="recipe-select"></select>
+    <input class="recipe-name" aria-label="Nazwa posiłku" placeholder="Nazwa posiłku" maxlength="80" required hidden>
+    <div id="recipe-variant-field" hidden><label for="recipe-variant">Wariant</label><select id="recipe-variant" class="recipe-select"></select></div>
+    <div id="ice-size-field" hidden><label for="ice-size">Porcja</label><select class="recipe-select" id="ice-size"><option value="100g">100 g lodów</option><option value="cream">Na 100 ml śmietanki</option><option value="batch">Cały przepis</option></select></div>
+    <div id="recipe-summary"></div>
+    <div id="recipe-note"></div>
+    <button id="recipe-add-row" type="button" hidden>+ Dodaj składnik</button>
+    <div class="recipe-actions"><button type="button" value="log">Dodaj cały posiłek</button>
+    <button type="submit" value="save" hidden>Zapisz zmiany</button></div>
+    <output role="status"></output></form>`;
+  const form=view.querySelector('form'),name=form.querySelector('.recipe-name'),list=$('recipe-summary');
+  const picker=$('recipe-select'),variants=$('recipe-variant'),size=$('ice-size'),edit=$('recipe-edit');
+  const log=form.querySelector('[value=log]'),commit=form.querySelector('[value=save]'),status=form.querySelector('output');
+  let editing=false,baseline='',startY=0;
+  recipes.forEach((r,i)=>picker.add(new Option(r.name,i)));
   picker.add(new Option('Nowy posiłek','-1'));
   picker.value=String(recipeIndex);
-  picker.onchange=()=>{recipeIndex=Number(picker.value);variantIndex=0;renderRecipes();};
-  const recipe=recipes[recipeIndex];
-  const variantPicker=$('recipe-variant');
-  const variant=recipe?.variants?.[variantIndex];
+  picker.onchange=()=>{
+    lastRecipe=[recipeIndex,variantIndex];
+    recipeIndex=Number(picker.value);variantIndex=0;renderRecipes();
+  };
   if(variant){
     $('recipe-variant-field').hidden=false;
-    recipe.variants.forEach(({label},index)=>variantPicker.add(new Option(label,String(index))));
-    variantPicker.value=String(variantIndex);
-    variantPicker.onchange=()=>{variantIndex=Number(variantPicker.value);renderRecipes();};
+    recipe.variants.forEach(({label},i)=>variants.add(new Option(label,i)));
+    variants.value=String(variantIndex);
+    variants.onchange=()=>{variantIndex=Number(variants.value);renderRecipes()};
   }
-  const portion=variant||recipe;
-  const ice=recipe?.kind==='ice';
-  const ingredients=ice&&!editing?icePortion(portion.items):portion?.items;
-  if(ice&&!editing){
+  if(ice){
     $('ice-size-field').hidden=false;
-    $('ice-size').options[1].disabled=!portion.items.some(item=>item.id==='sm36');
-    $('ice-size').value=iceSize;
-    $('ice-size').onchange=()=>{iceSize=$('ice-size').value;renderRecipes();};
-    form.querySelector('[value="log"]').textContent=iceSize==='100g'?'Dodaj 100 g':'Dodaj porcję';
+    size.options[1].disabled=!portion.items.some(item=>item.id==='sm36');
+    size.value=iceSize;
+    size.onchange=()=>{iceSize=size.value;renderRecipes()};
+    log.textContent=grams?'Dodaj 100 g':'Dodaj porcję';
   }
-  $('recipe-edit').className='edit-icon';
-  $('recipe-edit').title=editing?'Anuluj':'Edytuj przepis';
-  $('recipe-edit').setAttribute('aria-label',$('recipe-edit').title);
-  $('recipe-edit').innerHTML=editing?'×':editPencil;
-  $('recipe-edit').onclick=()=>{
-    if(recipeIndex<0){recipeIndex=0;variantIndex=0;}
-    renderRecipes(!editing);
-  };
-  $('recipe-fields').hidden=!editing;
-  $('recipe-summary').hidden=editing;
-  form.querySelector('[value="log"]').hidden=editing;
-  form.querySelector('[value="save"]').hidden=!editing;
-  if(!editing){
-    for(const {id,g} of ingredients){
-      const row=document.createElement('div'),label=document.createElement('div'),amount=document.createElement('span');
-      row.className='li';
-      label.textContent=SHORT[id]||byId[id].n;
-      if(ice&&id==='zoltko')label.textContent='Żółtka';
-      if(ice&&id==='cukier')label.textContent='Cukier';
-      if(recipe.name==='Pianka'&&id==='jablko')label.textContent='Jabłka przed prażeniem';
-      if(recipe.name==='Pianka'&&id==='zel')label.textContent='Żelatyna wieprzowa';
-      if(ice&&iceSize==='100g'){
-        amount.textContent=Number(g.toFixed(id==='sol'?2:1)).toLocaleString('pl-PL')+' g';
-      }else{
-        amount.textContent=Number((g/recipeFactor(id)).toFixed(2)).toLocaleString('pl-PL')+' '+recipeUnit(id);
-      }
-      row.append(label,amount);
-      $('recipe-summary').append(row);
+  $('recipe-note').textContent=portion?.note||'';
+  $('recipe-note').hidden=!portion?.note;
+  function label(id){
+    if(ice&&id==='zoltko')return 'Żółtka';
+    if(ice&&id==='cukier')return 'Cukier';
+    if(recipe?.name==='Pianka'&&id==='jablko')return 'Jabłka przed prażeniem';
+    if(recipe?.name==='Pianka'&&id==='zel')return 'Żelatyna wieprzowa';
+    return SHORT[id]||byId[id].n;
+  }
+  function addRow(item){
+    const row=document.createElement('div');
+    row.className='recipe-row li';
+    row.innerHTML='<div class="ingredient"><span></span><select aria-label="Składnik" required><option value="">Wybierz</option>'+recipeOptions+'</select></div>'+
+      '<div class="portion-value"><span></span><input aria-label="Ilość" type="number" min="0.001" step="any" inputmode="decimal" required><small></small></div>'+
+      '<button type="button" aria-label="Usuń składnik">×</button>';
+    const select=row.querySelector('select'),input=row.querySelector('input'),remove=row.querySelector('button');
+    if(item){
+      select.value=item.id;
+      const n=Number((item.g/factor(item.id)).toFixed(3));
+      input.value=n;
+      row.querySelector('.ingredient span').textContent=label(item.id);
+      row.querySelector('.portion-value span').textContent=n.toLocaleString('pl-PL');
+      row.original=item;row.initial=n;
     }
+    const refresh=()=>{
+      row.querySelector('.ingredient span').textContent=select.value?label(select.value):'Wybierz';
+      row.querySelector('small').textContent=select.value?unit(select.value):'';
+      input.setAttribute('aria-label',select.value?'Ilość · '+label(select.value):'Ilość');
+    };
+    refresh();select.onchange=refresh;
+    remove.onclick=()=>{row.remove();dirty()};
+    list.append(row);
+    return row;
   }
-  name.value=recipe?.name||'';
-  $('recipe-note').textContent=editing&&ice?'Edytujesz cały przepis.':portion?.note||'';
-  $('recipe-note').hidden=!$('recipe-note').textContent;
-  if(editing)(portion?.items||[undefined]).forEach(addRecipeRow);
-  $('recipe-add-row').onclick=()=>{addRecipeRow();$('recipe-items').lastElementChild.querySelector('select').focus();};
+  const signature=()=>JSON.stringify([name.value.trim(),...[...list.children].map(r=>[r.querySelector('select').value,r.querySelector('input').valueAsNumber])]);
+  function dirty(){
+    if(!editing)return;
+    commit.hidden=signature()===baseline;
+    status.textContent='';
+  }
+  function reset(){
+    name.value=recipe?.name||'';
+    list.replaceChildren();ingredients.forEach(addRow);
+    if(!recipe)addRow();
+    baseline=signature();
+  }
+  function mode(on){
+    editing=on;
+    form.classList.toggle('editing',on);
+    edit.title=on?'Anuluj zmiany':'Edytuj przepis';
+    edit.setAttribute('aria-label',edit.title);
+    edit.setAttribute('aria-pressed',String(on));
+    picker.hidden=on;name.hidden=name.disabled=!on;
+    variants.disabled=size.disabled=on;
+    $('recipe-add-row').hidden=!on;
+    log.hidden=on;commit.hidden=true;
+    status.textContent='';
+    for(const field of list.querySelectorAll('input,select'))field.disabled=!on;
+  }
+  reset();mode(!recipe);
+  edit.onclick=()=>{
+    if(!editing){startY=window.scrollY;mode(true);return}
+    if(!recipe){[recipeIndex,variantIndex]=lastRecipe;renderRecipes();return}
+    reset();mode(false);window.scrollTo(0,startY);
+  };
+  form.oninput=form.onchange=dirty;
+  form.onkeydown=e=>{
+    if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();e.target.blur()}
+    if(e.key==='Escape'&&editing){e.preventDefault();edit.click()}
+  };
+  $('recipe-add-row').onclick=()=>{addRow().querySelector('select').focus();dirty()};
+  log.onclick=()=>{
+    if(editing)return;
+    logMeal(ingredients,0,true);save();update();status.textContent='Dodano do dzisiejszych celów.';
+  };
   form.onsubmit=e=>{
     e.preventDefault();
-    const status=form.querySelector('output'),amounts=new Map();
-    if(!editing){
-      logMeal(ingredients,0,true);save();update();
-      status.textContent='Dodano do dzisiejszych celów.';
-      return;
-    }
-    for(const row of $('recipe-items').children){
-      const id=row.querySelector('select').value,g=Number(row.querySelector('input').value)*recipeFactor(id);
+    if(!editing||commit.hidden)return;
+    if(!name.value.trim()||!list.children.length){status.textContent='Wpisz nazwę i dodaj składnik.';return}
+    const amounts=new Map();
+    for(const row of list.children){
+      const id=row.querySelector('select').value,value=row.querySelector('input').valueAsNumber;
+      const g=row.original?.id===id&&value===row.initial?row.original.g:value*factor(id);
       amounts.set(id,(amounts.get(id)||0)+g);
     }
-    const items=[...amounts].map(([id,g])=>({id,g:Math.round(g*1000)/1000}));
-    if(!name.value.trim()||!items.length){status.textContent='Wpisz nazwę i dodaj składnik.';return;}
-    if(editing){
-      const next=recipes.slice(),index=recipeIndex<0?next.length:recipeIndex;
-      const recipeName=name.value.trim();
-      if(variant){
-        const variants=recipe.variants.slice();
-        variants[variantIndex]={...variant,items,edited:true};
-        next[index]={...recipe,edited:true,name:recipeName,variants};
-      }else{
-        next[index]={...recipe,name:recipeName,items,edited:true};
-      }
-      try{localStorage.setItem(KEY+'-recipes',JSON.stringify(next));}
-      catch(e){status.textContent='Przeglądarka nie zapisała szablonu.';return;}
-      recipes=next;recipeIndex=index;renderRecipes();
-      view.querySelector('output').textContent='Zapisano szablon.';
-      return;
+    let items=[...amounts].map(([id,g])=>({id,g}));
+    const changed=items.length!==ingredients.length||items.some(({id,g},i)=>id!==ingredients[i].id||g!==ingredients[i].g);
+    if(!changed&&portion)items=portion.items;
+    if(ice&&changed&&iceSize==='cream'&&items.find(r=>r.id==='sm36')?.g===100*fac(byId.sm36)){
+      const ratio=portion.items.find(r=>r.id==='sm36').g/(100*fac(byId.sm36));
+      items=items.map(r=>({...r,g:r.g*ratio}));
     }
+    const next=recipes.slice(),index=recipe?recipeIndex:next.length;
+    const updated={...recipe,name:name.value.trim(),edited:true};
+    if(variant){
+      updated.variants=recipe.variants.slice();
+      updated.variants[variantIndex]={...variant,items,edited:true};
+    }else updated.items=items;
+    next[index]=updated;
+    try{localStorage.setItem(KEY+'-recipes',JSON.stringify(next))}
+    catch(err){status.textContent='Nie udało się zapisać zmian.';return}
+    if(ice&&changed&&((grams&&Math.abs(items.reduce((sum,r)=>sum+r.g,0)-100)>0.0001)||
+      (iceSize==='cream'&&amounts.get('sm36')!==100*fac(byId.sm36))))iceSize='batch';
+    recipes=next;recipeIndex=index;
+    renderRecipes();
+    view.querySelector('output').textContent='Zapisano.';
   };
 }
-
 // USDA SR Legacy, April 2018. Remer-Manz: 0.49 protein (g) + 0.037 P
 // - 0.021 K - 0.026 Mg - 0.013 Ca (minerals in mg), per 100 g.
 // FDC IDs: 169451,171060,174030,174036,171265 (all milks),173410,173412,
