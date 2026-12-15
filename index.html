@@ -516,11 +516,12 @@ const SHORT={cynamon:'Cynamon',wat_wol:'Wątróbka wołowa',wat_dr:'Wątróbka d
 const VAR={mleko:{n:'Mleko',ids:MAMA?['mlek4','mlek32']:['mlek4','mlek32','mlekS'],labels:MAMA?['4%','3,2%']:['4%','3,2%','pełne surowe']},maslo:{n:'Masło',ids:['maslo','ghee'],labels:['zwykłe','klarowane']},mieso:{n:'Wołowina mielona',ids:['mie10','mie20'],labels:['10%','20%']},watr:{n:'Wątróbka',ids:['wat_dr','wat_wol'],labels:['drobiowa','wołowa']}};
 const selV={};
 const MILK_IDS=['mlek4','mlek32','mlekS'];
-const TG={zoltko:{n:'Żółtka (też z jajek)',ids:['zoltko','jajko']},plyny:{n:'Płyny (woda, mleko, sok)',ids:['woda',...MILK_IDS,'sokpom']}}; /* cel liczy też inne produkty: 1 jajko = 1 żółtko */
+const meatIds=[...VAR.mieso.ids,...VAR.watr.ids];
+const TG={...(MAMA?{}:{meatTotal:{n:'Mielone i wątróbka',ids:meatIds}}),zoltko:{n:'Żółtka (też z jajek)',ids:['zoltko','jajko']},plyny:{n:'Płyny (woda, mleko, sok)',ids:['woda',...MILK_IDS,'sokpom']}}; /* cel liczy też inne produkty: 1 jajko = 1 żółtko */
 const OLD_TARGETS={mieso:[300,400],watr:[200,200],zoltko:[6,8],mleko:[1000,2000],ziem_s:[500,700],sokpom:[1000,2000],kak_n:[10,10],plyny:[4000,4000]};
-const DEFAULT_TARGETS=MAMA?{}:{mie10:[150,150],zoltko:[8,8],marchew:[100,200],mleko:[1000,1000],sokpom:[1000,1000],zel:[10,20],wat_dr:[200,200],wat_wol:[100,100]};
+const DEFAULT_TARGETS=MAMA?{}:{meatTotal:[400,400],zoltko:[8,8],marchew:[100,200],mleko:[1000,1000],sokpom:[1000,1000],zel:[10,20]};
 const GRAM_GOALS=MAMA?[]:['marchew','jablko'];
-const LIVER_CHOICES=MAMA?[]:['wat_dr','wat_wol'];
+const separateMeatGoals=['mieso','watr',...meatIds];
 const oldPieceGrams={marchew:60,jablko:180,banan:90,kiwi:70,dakt:7};
 function migrateGoals(saved){
   if(!saved.produceGrams){
@@ -545,21 +546,23 @@ function migrateGoals(saved){
     if(JSON.stringify(targets[key])!==JSON.stringify(old))continue;
     delete targets[key];
     if(DEFAULT_TARGETS[key])targets[key]=DEFAULT_TARGETS[key];
-    if(key==='mieso')targets.mie10??=DEFAULT_TARGETS.mie10;
   }
   for(const key of GRAM_GOALS)if(DEFAULT_TARGETS[key])targets[key]??=DEFAULT_TARGETS[key];
   targets.zel??=DEFAULT_TARGETS.zel;
-  delete targets.watr;
-  for(const id of LIVER_CHOICES)targets[id]=DEFAULT_TARGETS[id];
   return {...saved,kcal:saved.kcal===3600?3200:saved.kcal,targets,baseVersion:2};
 }
-const GOAL_KEYS=[...new Set([...Object.keys(DEFAULT_TARGETS),...Object.keys(VAR),...Object.keys(TG),...DANE.map(d=>d.id)])];
+const GOAL_KEYS=[...new Set([...Object.keys(DEFAULT_TARGETS),...Object.keys(VAR),...Object.keys(TG),...DANE.map(d=>d.id)])].filter(k=>MAMA||!separateMeatGoals.includes(k));
 const DEFAULT_GOALS={kcal:MAMA?2500:3200,weekly:MAMA?0:2,targets:DEFAULT_TARGETS};
 let goals=DEFAULT_GOALS;
 try{
   const saved=JSON.parse(localStorage.getItem(KEY+'-goals'));
   if(saved&&saved.targets){
     goals=migrateGoals(saved);
+    if(!MAMA&&!saved.combinedMeat){
+      const targets={meatTotal:[400,400],...goals.targets};
+      for(const key of separateMeatGoals)delete targets[key];
+      goals={...goals,weekly:2,targets};
+    }
     if(!MAMA&&!saved.appleGoalRemoved&&goals.targets.jablko?.[0]===300&&goals.targets.jablko[1]===500){
       goals={...goals,targets:{...goals.targets}};
       delete goals.targets.jablko;
@@ -755,17 +758,14 @@ const cids=k=>VAR[k]?VAR[k].ids:TG[k]?TG[k].ids:[k];
 function vOf(rs,k){rs=(rs||[]).filter(r=>!r.o&&(!r.recipeWater||!['woda','plyny'].includes(k)));const ids=cids(k),inG=GRAM_GOALS.includes(k)||TARGET[k]?.[3]==='g';return rs.reduce((a,r)=>a+(ids.includes(r.id)?(inG?r.g:r.g/fac(byId[r.id])):0),0)}
 const editPencil='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16 16.8 3.2a2.8 2.8 0 0 1 4 4L8 20l-5 1zM14 6l4 4"/></svg>';
 function stats(rs){rs=(rs||[]).filter(r=>!r.o);let kcal=0;rs.forEach(r=>{if(byId[r.id])kcal+=calc(byId[r.id],r.g).kcal});
-  const targets=Object.keys(TARGET).map(k=>{
+  const items=Object.keys(TARGET).map(k=>{
     const v=vOf(rs,k);
     return {k,v,opt:!!TARGET[k][2],ok:v>=TARGET[k][0]};
   });
-  const liver=targets.filter(i=>LIVER_CHOICES.includes(i.k));
-  const liverOk=liver.some(i=>i.ok);
-  const items=targets.filter(i=>!LIVER_CHOICES.includes(i.k));
   const kOk=KCAL>0&&kcal>=KCAL*0.97,need=items.filter(i=>!i.opt);
-  const done=need.filter(i=>i.ok).length+Number(kOk)+Number(liverOk);
-  const total=need.length+Number(KCAL>0)+Number(liver.length>0);
-  return {kcal,items,liver,liverOk,kOk,done,total,full:total>0&&done===total&&rs.length>0}}
+  const done=need.filter(i=>i.ok).length+Number(kOk);
+  const total=need.length+Number(KCAL>0);
+  return {kcal,items,kOk,done,total,full:total>0&&done===total&&rs.length>0}}
 const addDays=(k,n)=>{const z=new Date(k+'T12:00:00');z.setDate(z.getDate()+n);return dkey(z)};
 function streak(){let d=TODAY,s=0;if(!stats(LOG[d]).full)d=addDays(d,-1);while(stats(LOG[d]).full){s++;d=addDays(d,-1)}return s}
 function best(){const ks=Object.keys(LOG).filter(k=>stats(LOG[k]).full).sort();let b=0,c=0,prev=null;ks.forEach(k=>{c=(prev&&addDays(prev,1)===k)?c+1:1;b=Math.max(b,c);prev=k});return b}
@@ -797,7 +797,7 @@ $('vc').addEventListener('submit',e=>{
     }
     if(min||max)targets[k]=[min||max,max||min];
   }
-  const next={appleGoalRemoved:true,produceGrams:true,kcalPlan:1,kcal:Number(data.get('kcal')),weekly:Number(data.get('weekly')),targets,...(MAMA?{}:{baseVersion:2})};
+  const next={appleGoalRemoved:true,produceGrams:true,kcalPlan:1,kcal:Number(data.get('kcal')),weekly:Number(data.get('weekly')),targets,...(MAMA?{}:{baseVersion:2,combinedMeat:true})};
   try{localStorage.setItem(KEY+'-goals',JSON.stringify(next))}
   catch(e){document.querySelector('#goal-form output').textContent='Przeglądarka nie zapisała ustawień.';return}
   ({kcal:KCAL,weekly:WEEKLY,targets:TARGET}=next);
@@ -1308,10 +1308,7 @@ function renderGoals(){
   const weekday=selected.toLocaleDateString('pl-PL',{weekday:'long'});
   const d=selected.toLocaleDateString('pl-PL',{day:'numeric',month:'long'});
   const goalRow=i=>{const T=TARGET[i.k],u=goalUnit(i.k);return `<div class="li${i.ok?' ok':''}${i.opt?' opt':''}"><div><i>${i.ok?'✓':''}</i>${tname(i.k)}${i.opt?' (opc.)':''}</div><span>${i.v.toLocaleString('pl-PL',{maximumFractionDigits:2})} / ${T[1]>T[0]?T[0]+'–'+T[1]:T[0]} ${u}</span></div>`};
-  const liverText=LIVER_CHOICES.flatMap(k=>st.liver.filter(i=>i.k===k)).map(i=>
-    (i.k==='wat_dr'?'drobiowa':'wołowa')+' '+fmt(i.v,0)+' / '+TARGET[i.k][0]+' g').join(' albo ');
-  const liverRow=liverText?'<div class="li'+(st.liverOk?' ok':'')+'"><div><i>'+(st.liverOk?'✓':'')+'</i>Wątróbka</div><span>'+liverText+'</span></div>':'';
-  const li=st.items.filter(i=>!['woda','sol','plyny'].includes(i.k)).map(goalRow).join('')+liverRow;
+  const li=st.items.filter(i=>!['woda','sol','plyny'].includes(i.k)).map(goalRow).join('');
   const grp={};(LOG[gSel]||[]).filter(q=>byId[q.id]&&!q.counter).forEach(q=>{(grp[q.t||0]=grp[q.t||0]||[]).push(q)});
   const mealsHtml=Object.keys(grp).sort((a,b)=>a-b).map(k=>{const es=grp[k],kc=es.reduce((a,q)=>a+calc(byId[q.id],q.g).kcal,0);
     return `<div class="meal"><div class="mh"><b>${es[0].m||'wcześniej'}${es[0].o?' · zjedli inni':''}</b><span>${fmt(kc,0)} kcal</span><button data-del="${k}">✕</button></div><div class="mi">${es.map(q=>(SHORT[q.id]||byId[q.id].n)+' '+(q.g/recipeFactor(q.id)).toLocaleString('pl-PL',{maximumFractionDigits:2})+' '+recipeUnit(q.id)).join(' · ')}</div></div>`}).join('')||'<div class="pt">brak zapisanych posiłków</div>';
