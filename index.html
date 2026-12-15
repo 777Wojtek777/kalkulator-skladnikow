@@ -518,7 +518,7 @@ const selV={};
 const MILK_IDS=['mlek4','mlek32','mlekS'];
 const TG={zoltko:{n:'Żółtka (też z jajek)',ids:['zoltko','jajko']},plyny:{n:'Płyny (woda, mleko, sok)',ids:['woda',...MILK_IDS,'sokpom']}}; /* cel liczy też inne produkty: 1 jajko = 1 żółtko */
 const OLD_TARGETS={mieso:[300,400],watr:[200,200],zoltko:[6,8],mleko:[1000,2000],ziem_s:[500,700],sokpom:[1000,2000],kak_n:[10,10],plyny:[4000,4000]};
-const DEFAULT_TARGETS=MAMA?{}:{mie10:[150,150],zoltko:[8,8],marchew:[100,200],jablko:[300,500],mleko:[1000,1000],sokpom:[1000,1000],zel:[10,20],wat_dr:[200,200],wat_wol:[100,100]};
+const DEFAULT_TARGETS=MAMA?{}:{mie10:[150,150],zoltko:[8,8],marchew:[100,200],mleko:[1000,1000],sokpom:[1000,1000],zel:[10,20],wat_dr:[200,200],wat_wol:[100,100]};
 const GRAM_GOALS=MAMA?[]:['marchew','jablko'];
 const LIVER_CHOICES=MAMA?[]:['wat_dr','wat_wol'];
 const oldPieceGrams={marchew:60,jablko:180,banan:90,kiwi:70,dakt:7};
@@ -547,7 +547,7 @@ function migrateGoals(saved){
     if(DEFAULT_TARGETS[key])targets[key]=DEFAULT_TARGETS[key];
     if(key==='mieso')targets.mie10??=DEFAULT_TARGETS.mie10;
   }
-  for(const key of GRAM_GOALS)targets[key]??=DEFAULT_TARGETS[key];
+  for(const key of GRAM_GOALS)if(DEFAULT_TARGETS[key])targets[key]??=DEFAULT_TARGETS[key];
   targets.zel??=DEFAULT_TARGETS.zel;
   delete targets.watr;
   for(const id of LIVER_CHOICES)targets[id]=DEFAULT_TARGETS[id];
@@ -560,6 +560,10 @@ try{
   const saved=JSON.parse(localStorage.getItem(KEY+'-goals'));
   if(saved&&saved.targets){
     goals=migrateGoals(saved);
+    if(!MAMA&&!saved.appleGoalRemoved&&goals.targets.jablko?.[0]===300&&goals.targets.jablko[1]===500){
+      goals={...goals,targets:{...goals.targets}};
+      delete goals.targets.jablko;
+    }
     // Jednorazowa zmiana wyłącznie kalorii. Kolejne ręczne ustawienia mają pierwszeństwo.
     if(!saved.kcalPlan){
       goals={...goals,kcal:DEFAULT_GOALS.kcal};
@@ -793,7 +797,7 @@ $('vc').addEventListener('submit',e=>{
     }
     if(min||max)targets[k]=[min||max,max||min];
   }
-  const next={produceGrams:true,kcalPlan:1,kcal:Number(data.get('kcal')),weekly:Number(data.get('weekly')),targets,...(MAMA?{}:{baseVersion:2})};
+  const next={appleGoalRemoved:true,produceGrams:true,kcalPlan:1,kcal:Number(data.get('kcal')),weekly:Number(data.get('weekly')),targets,...(MAMA?{}:{baseVersion:2})};
   try{localStorage.setItem(KEY+'-goals',JSON.stringify(next))}
   catch(e){document.querySelector('#goal-form output').textContent='Przeglądarka nie zapisała ustawień.';return}
   ({kcal:KCAL,weekly:WEEKLY,targets:TARGET}=next);
