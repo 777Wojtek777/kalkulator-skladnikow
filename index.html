@@ -415,6 +415,8 @@ const DANE = [
  {id:'arbuz', n:'Arbuz', kcal:30, p:0.6, f:0.15, c:7.55, glu:1.58, fru:3.36, suc:1.21},
  // USDA: Kiwifruit green raw (SR 09148): 61 kcal, 1,14 B, 0,52 T, 14,66 W, błonnik 3,0; glukoza 4,11; fruktoza 4,35; sacharoza 0,15.
  {id:'kiwi', n:'Kiwi', kcal:61, p:1.1, f:0.5, c:14.7, glu:4.11, fru:4.35, suc:0.15},
+ // USDA FoodData Central SR Legacy 171711, Blueberries, raw, 100 g.
+ {id:'borowki', n:'Borówki amerykańskie (świeże)', kcal:57, p:0.74, f:0.33, c:14.49, glu:4.88, fru:4.97, suc:0.11, starch:0.03},
  // USDA: Dates deglet noor (SR 09087), suszone zwykłe: 282 kcal, 2,45 B, 0,4 T, 75 W, błonnik ~8; glukoza 19,9; fruktoza 19,6; sacharoza 23,8. Sztuka ~7 g.
  {id:'dakt', n:'Daktyle suszone', kcal:282, p:2.45, f:0.4, c:75.0, glu:19.9, fru:19.6, suc:23.8},
  // USDA: Carrots raw (SR 11124): 41 kcal, 0,93 B, 0,24 T, 9,58 W, błonnik 2,8; glukoza 0,59; fruktoza 0,55; sacharoza 3,59. Sztuka średnia ~60 g.
@@ -479,7 +481,7 @@ function calc(d,g){
     glu:v('glu')+v('suc')/2+v('lac')/2+v('starch')+v('glyc'),
     fru:v('fru')+v('suc')/2};
 }
-const STEP={cynamon:0.5,wat_wol:50,wat_dr:50,mie10:50,mie20:50,mlek4:500,mlek32:500,mlekS:100,maslo:5,ghee:5,ogkis:50,cukier:10,miod:15,jajko:1,zoltko:1,sm30:50,sm36:50,sokpom:500,kak_n:5,kak_a:5,ziem_g:50,ziem_s:50,banan:50,arbuz:100,kiwi:50,dakt:10,zel:5,woda:250,marchew:50,dzem_mal:10,dzem_tr:10,pow_sl:10,sol:0.1,jablko:50};
+const STEP={cynamon:0.5,wat_wol:50,wat_dr:50,mie10:50,mie20:50,mlek4:500,mlek32:500,mlekS:100,maslo:5,ghee:5,ogkis:50,cukier:10,miod:15,jajko:1,zoltko:1,sm30:50,sm36:50,sokpom:500,kak_n:5,kak_a:5,ziem_g:50,ziem_s:50,banan:50,arbuz:100,kiwi:50,borowki:50,dakt:10,zel:5,woda:250,marchew:50,dzem_mal:10,dzem_tr:10,pow_sl:10,sol:0.1,jablko:50};
 const fac=d=>d.pcs?d.pcs.g:(d.dens||1);
 const nu=d=>d.pcs?'szt.':d.dens?'ml':'g';
 function bump(id,dir){
@@ -510,7 +512,7 @@ if(MAMA){
   manual.innerHTML='<summary>Dodaj pojedyncze produkty</summary>';
   $('rows').before(manual);manual.append($('rows'));
 }else $('svo').onclick=()=>saveMeal(1);
-const SHORT={cynamon:'Cynamon',wat_wol:'Wątróbka wołowa',wat_dr:'Wątróbka drobiowa',mie10:'Mielone 10%',mie20:'Mielone 20%',mlek4:'Mleko 4%',mlek32:'Mleko 3,2%',mlekS:'Mleko surowe',maslo:'Masło',ghee:'Masło klarowane',ogkis:'Ogórki kiszone',cukier:'Cukier',miod:'Miód',jajko:'Jajko',zoltko:'Żółtko',sm30:'Śmietanka 30%',sm36:'Śmietanka 36%',sokpom:'Sok pomarańczowy',kak_n:'Kakao',kak_a:'Kakao alkalizowane',ziem_g:'Ziemniaki gotowane',ziem_s:'Ziemniaki surowe',banan:'Banan',arbuz:'Arbuz',kiwi:'Kiwi',dakt:'Daktyle suszone',zel:'Żelatyna',woda:'Woda',mlek4:'Mleko 4%',marchew:'Marchewka',dzem_mal:'Dżem malinowy',dzem_tr:'Dżem truskawkowy',pow_sl:'Powidła śliwkowe',sol:'Sól dodana',jablko:'Jabłko'};
+const SHORT={cynamon:'Cynamon',wat_wol:'Wątróbka wołowa',wat_dr:'Wątróbka drobiowa',mie10:'Mielone 10%',mie20:'Mielone 20%',mlek4:'Mleko 4%',mlek32:'Mleko 3,2%',mlekS:'Mleko surowe',maslo:'Masło',ghee:'Masło klarowane',ogkis:'Ogórki kiszone',cukier:'Cukier',miod:'Miód',jajko:'Jajko',zoltko:'Żółtko',sm30:'Śmietanka 30%',sm36:'Śmietanka 36%',sokpom:'Sok pomarańczowy',kak_n:'Kakao',kak_a:'Kakao alkalizowane',ziem_g:'Ziemniaki gotowane',ziem_s:'Ziemniaki surowe',banan:'Banan',arbuz:'Arbuz',kiwi:'Kiwi',borowki:'Borówki',dakt:'Daktyle suszone',zel:'Żelatyna',woda:'Woda',mlek4:'Mleko 4%',marchew:'Marchewka',dzem_mal:'Dżem malinowy',dzem_tr:'Dżem truskawkowy',pow_sl:'Powidła śliwkowe',sol:'Sól dodana',jablko:'Jabłko'};
 const VAR={mleko:{n:'Mleko',ids:MAMA?['mlek4','mlek32']:['mlek4','mlek32','mlekS'],labels:MAMA?['4%','3,2%']:['4%','3,2%','pełne surowe']},maslo:{n:'Masło',ids:['maslo','ghee'],labels:['zwykłe','klarowane']},mieso:{n:'Wołowina mielona',ids:['mie10','mie20'],labels:['10%','20%']},watr:{n:'Wątróbka',ids:['wat_dr','wat_wol'],labels:['drobiowa','wołowa']}};
 const selV={};
 const MILK_IDS=['mlek4','mlek32','mlekS'];
@@ -566,7 +568,7 @@ try{
   }
 }catch(e){}
 let {kcal:KCAL,weekly:WEEKLY,targets:TARGET}=goals;
-const GROUPS=[['Baza',['g:mieso','g:watr','zoltko','jajko']],['Węgle',['ziem_s','banan','arbuz','kiwi','dakt','marchew','jablko']],['Napoje',['sokpom']],['Dodatki',['g:mleko','kak_n','ogkis','sm36']],['Do dobicia kcal',['g:maslo','cukier','miod','dzem_mal','dzem_tr','pow_sl','cynamon','zel']]];
+const GROUPS=[['Baza',['g:mieso','g:watr','zoltko','jajko']],['Węgle',['ziem_s','banan','arbuz','borowki','kiwi','dakt','marchew','jablko']],['Napoje',['sokpom']],['Dodatki',['g:mleko','kak_n','ogkis','sm36']],['Do dobicia kcal',['g:maslo','cukier','miod','dzem_mal','dzem_tr','pow_sl','cynamon','zel']]];
 if(MAMA){
   const shown=GROUPS.flatMap(g=>g[1]).flatMap(id=>id.startsWith('g:')?VAR[id.slice(2)].ids:[id]);
   GROUPS.push(['Pozostałe produkty',DANE.filter(d=>!shown.includes(d.id)&&!['woda','sol'].includes(d.id)).map(d=>d.id)]);
@@ -699,7 +701,7 @@ function renderProducts(){
   }).join('');
   const x=$('fav-strip')?.scrollLeft||0;
   $('rows').innerHTML=(ids.length?'<div class="h">Ulubione</div><div id="fav-strip">'+shortcuts+'</div>'+(activeFav?T(activeFav):''):'')+
-    GROUPS.map(g=>sec(g[0],g[1].filter(id=>!ids.includes(id)))).join('');
+    GROUPS.map(g=>sec(g[0],g[1])).join('');
   if($('fav-strip'))$('fav-strip').scrollLeft=x;
 }
 function addG(id,g){const r=rows.find(x=>x.id===id);if(r)r.g=Math.round((r.g+g)*100)/100;else rows.push({id:id,g:Math.round(g*100)/100})}
@@ -716,20 +718,27 @@ function update(){
   $('res').innerHTML=it('Posiłek',fmt(t.kcal,0)+' kcal')+it('białko',fmt(t.p,0))+it('tłuszcz',fmt(t.f,0))+it('węgle',fmt(t.c,0))+it('glukoza',fmt(t.glu,0))+it('fruktoza',fmt(t.fru,0));
   showDraft();
 }
-$('rows').addEventListener('input',e=>{const t=e.target;if(!t.dataset.id||t.dataset.b)return;let r=rows.find(x=>x.id===t.dataset.id);if(!r){r={id:t.dataset.id,g:0};rows.push(r)}r.g=Math.max(0,parseFloat(t.value)||0)*fac(byId[r.id]);t.closest('.t').classList.toggle('on',r.g>0);save();if(MAMA)showPlan();update()});
+$('rows').addEventListener('input',e=>{const t=e.target;if(!t.dataset.id||t.dataset.b)return;let r=rows.find(x=>x.id===t.dataset.id);if(!r){r={id:t.dataset.id,g:0};rows.push(r)}r.g=Math.max(0,parseFloat(t.value)||0)*fac(byId[r.id]);// Ulubiony produkt i jego wiersz w kategorii współdzielą jedną porcję.
+  for(const field of $('rows').querySelectorAll('input[data-id="'+r.id+'"]')){
+    if(field!==t)field.value=t.value;
+    field.closest('.t').classList.toggle('on',r.g>0);
+  }
+  save();if(MAMA)showPlan();update()});
 $('rows').addEventListener('change',e=>{
   const input=e.target.closest('input[data-id]');
   if(!input)return;
-  const tile=input.closest('.t');
-  const chip=tile.querySelector('[data-vid="'+input.dataset.id+'"]');
-  if(!chip)return;
-  chip.querySelector('small')?.remove();
-  if(Number(input.value)>0){
-    const amount=document.createElement('small');
-    amount.textContent=input.value+' '+nu(byId[input.dataset.id]);
-    chip.append(amount);
+  for(const field of $('rows').querySelectorAll('input[data-id="'+input.dataset.id+'"]')){
+    const tile=field.closest('.t');
+    const chip=tile.querySelector('[data-vid="'+input.dataset.id+'"]');
+    if(!chip)continue;
+    chip.querySelector('small')?.remove();
+    if(Number(input.value)>0){
+      const amount=document.createElement('small');
+      amount.textContent=input.value+' '+nu(byId[input.dataset.id]);
+      chip.append(amount);
+    }
+    tile.classList.toggle('on',[...tile.querySelectorAll('[data-vid]')].some(b=>b.querySelector('small')));
   }
-  tile.classList.toggle('on',[...tile.querySelectorAll('[data-vid]')].some(b=>b.querySelector('small')));
 });
 $('rows').addEventListener('click',e=>{if(e.target.dataset.quick){bump(e.target.dataset.quick,1);return}
   const fav=e.target.closest('[data-fav]');
@@ -1101,7 +1110,7 @@ const PRAL={
   wat_wol:17.19,wat_dr:13.85,mie10:9.19,mie20:7.91,mlek4:0.15,mlek32:0.15,mlekS:0.15,
   maslo:0.44,ghee:0.09,ogkis:-2.54,cukier:-0.06,miod:-0.93,jajko:9.54,zoltko:18.11,
   sm30:0.20,sm36:0.50,sokpom:-3.66,kak_n:-9.88,kak_a:-30.70,ziem_g:-6.05,ziem_s:-6.57,
-  banan:-6.94,arbuz:-2,kiwi:-5.62,dakt:-11.91,marchew:-5.71,dzem_mal:-1.1,dzem_tr:-1.1,
+  banan:-6.94,arbuz:-2,kiwi:-5.62,borowki:-1.04,dakt:-11.91,marchew:-5.71,dzem_mal:-1.1,dzem_tr:-1.1,
   pow_sl:-1.1,jablko:-1.92,zel:41.76,woda:0,sol:0
 };
 const pralDate=()=>!MAMA&&new Date().getHours()<1?addDays(TODAY,-1):TODAY;
@@ -1190,6 +1199,7 @@ const MINERALS={
   ziem_s:[425,6], // 170026
   banan:[358,1], // 173944
   arbuz:[112,1], // 167765
+  borowki:[77,1], // 171711
   kiwi:[312,3], // 168153
   dakt:[656,2], // 171726
   marchew:[320,69], // 170393
