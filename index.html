@@ -279,6 +279,7 @@ html{scroll-padding-top:205px}
 .halves p{display:block;overflow:visible}
 #vc .daily{padding-bottom:4px}
 #vc .macro-values{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));font-size:clamp(11px,3vw,13px);text-align:left;gap:2px}
+#vc .macro-values.minerals{grid-template-columns:repeat(2,minmax(0,1fr))}
 #vc .macro-values b{font-size:clamp(13px,3.8vw,17px);font-weight:560;letter-spacing:-.03em}
 #vc .card:not(.daily){padding:4px 0}
 #vc .lbl{margin-top:8px}
@@ -1152,11 +1153,53 @@ function manualEntries(log,id){
   return log.filter(entry=>entry.id===id&&!entry.o&&!entry.recipeWater&&
     (entry.counter||!log.some(other=>other!==entry&&other.t===entry.t)));
 }
+// USDA FoodData Central SR Legacy 2018: [potas, sód] w mg/100 g. Numery FDC w komentarzach.
+// Przybliżenia: mleko pełne, masło niesolone, woda butelkowana, dżemy i powidła jako preserves.
+const MINERALS={
+  cynamon:[431,10], // 171320
+  wat_wol:[313,69], // 169451
+  wat_dr:[230,71], // 171060
+  mie10:[321,66], // 174030
+  mie20:[270,66], // 174036
+  mlek4:[132,43], // 171265
+  mlek32:[132,43], // 171265
+  mlekS:[132,43], // 171265
+  maslo:[24,11], // 173430
+  ghee:[5,2], // 173412
+  ogkis:[117,809], // 168558
+  cukier:[2,1], // 169655
+  miod:[52,4], // 169640
+  jajko:[138,142], // 171287
+  zoltko:[109,48], // 172184
+  sm30:[97,34], // 170858
+  sm36:[95,27], // 170859
+  sokpom:[200,1], // 169098
+  kak_n:[1524,21], // 169593
+  kak_a:[2509,19], // 169594
+  ziem_g:[379,4], // 170438
+  ziem_s:[425,6], // 170026
+  banan:[358,1], // 173944
+  arbuz:[112,1], // 167765
+  kiwi:[312,3], // 168153
+  dakt:[656,2], // 171726
+  marchew:[320,69], // 170393
+  dzem_mal:[77,32], // 169641
+  dzem_tr:[77,32], // 169641
+  pow_sl:[77,32], // 169641
+  sol:[8,38758], // 173468
+  jablko:[107,1], // 171688
+  woda:[0,2], // 174158
+  zel:[16,196], // 169599
+};
 function dailyTotals(log,st){
+  let potassium=0,sodium=0;
   const macros={p:0,f:0,c:0,glu:0,fru:0};
   for(const entry of log){
     if(entry.o||!byId[entry.id])continue;
     const values=calc(byId[entry.id],entry.g);
+    const [k,na]=MINERALS[entry.id]||[0,0];
+    potassium+=k*entry.g/100;
+    sodium+=na*entry.g/100;
     for(const key of Object.keys(macros))macros[key]+=values[key];
   }
   function controls(id,label,unit){
@@ -1180,6 +1223,10 @@ function dailyTotals(log,st){
   ${pralCard(gSel)}
   <details class="day-macros" data-date="${gSel}" ${$('vc').querySelector('.day-macros[open]')?.dataset.date===gSel?'open':''}>
     <summary>Makroskładniki</summary><div class="macro-values">${macrosHtml}</div>
+    <div class="macro-values minerals">
+      <span>Potas<b>${fmt(potassium,0)} mg</b></span>
+      <span>Sód<b>${fmt(sodium,0)} mg</b></span>
+    </div>
   </details>`;
 }
 function changeCounter(id,value){
