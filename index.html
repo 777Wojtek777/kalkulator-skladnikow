@@ -410,15 +410,15 @@ const DANE = [
  // USDA: Potatoes raw flesh+skin (SR 11352): 77 kcal, 2,05 B, 0,09 T, 17,5 W, błonnik 2,1, cukry 0,78. Skrobia ~15,3 g -> glukoza.
  {id:'ziem_s', n:'Ziemniaki surowe', kcal:77, p:2.05, f:0.1, c:17.5, glu:0.3, fru:0.25, suc:0.2, starch:15.3},
  // USDA: Bananas raw (SR 09040): 89 kcal, 1,09 B, 0,33 T, 22,8 W, błonnik 2,6; glukoza 5,0; fruktoza 4,85; sacharoza 2,4. Skrobia (~5 g w dojrzałym) NIE liczona jako glukoza – zostaje w „inne".
- {id:'banan', n:'Banany', kcal:89, p:1.1, f:0.3, c:22.8, glu:5.0, fru:4.85, suc:2.4,pcs:{name:'szt.',g:90}},
+ {id:'banan', n:'Banany', kcal:89, p:1.1, f:0.3, c:22.8, glu:5.0, fru:4.85, suc:2.4},
  // USDA: Watermelon raw (SR 09326): 30 kcal, 0,61 B, 0,15 T, 7,55 W; glukoza 1,58; fruktoza 3,36; sacharoza 1,21.
  {id:'arbuz', n:'Arbuz', kcal:30, p:0.6, f:0.15, c:7.55, glu:1.58, fru:3.36, suc:1.21},
  // USDA: Kiwifruit green raw (SR 09148): 61 kcal, 1,14 B, 0,52 T, 14,66 W, błonnik 3,0; glukoza 4,11; fruktoza 4,35; sacharoza 0,15.
- {id:'kiwi', n:'Kiwi', kcal:61, p:1.1, f:0.5, c:14.7, glu:4.11, fru:4.35, suc:0.15,pcs:{name:'szt.',g:70}},
+ {id:'kiwi', n:'Kiwi', kcal:61, p:1.1, f:0.5, c:14.7, glu:4.11, fru:4.35, suc:0.15},
  // USDA: Dates deglet noor (SR 09087), suszone zwykłe: 282 kcal, 2,45 B, 0,4 T, 75 W, błonnik ~8; glukoza 19,9; fruktoza 19,6; sacharoza 23,8. Sztuka ~7 g.
- {id:'dakt', n:'Daktyle suszone', kcal:282, p:2.45, f:0.4, c:75.0, glu:19.9, fru:19.6, suc:23.8,pcs:{name:'szt.',g:7}},
+ {id:'dakt', n:'Daktyle suszone', kcal:282, p:2.45, f:0.4, c:75.0, glu:19.9, fru:19.6, suc:23.8},
  // USDA: Carrots raw (SR 11124): 41 kcal, 0,93 B, 0,24 T, 9,58 W, błonnik 2,8; glukoza 0,59; fruktoza 0,55; sacharoza 3,59. Sztuka średnia ~60 g.
- {id:'marchew', n:'Marchewka (surowa)', kcal:41, p:0.9, f:0.2, c:9.6, glu:0.59, fru:0.55, suc:3.59, pcs:{name:'szt.',g:60}},
+ {id:'marchew', n:'Marchewka (surowa)', kcal:41, p:0.9, f:0.2, c:9.6, glu:0.59, fru:0.55, suc:3.59},
  // USDA: Jams and preserves (SR 19297): 278 kcal, 0,37 B, 0,07 T, 68,9 W, cukry 48,5. Rozbicie cukrów = szacunek (sacharoza częściowo rozłożona przy gotowaniu). Typowy dżem PL ma 40–60 g cukru – sprawdź etykietę.
  {id:'dzem_mal', n:'Dżem malinowy', kcal:278, p:0.4, f:0.1, c:68.9, glu:20, fru:22, suc:6.5},
  {id:'dzem_tr', n:'Dżem truskawkowy', kcal:278, p:0.4, f:0.1, c:68.9, glu:20, fru:22, suc:6.5},
@@ -427,7 +427,7 @@ const DANE = [
  // Sól kuchenna: chlorek sodu, bez kcal, białka, tłuszczu i węglowodanów.
  {id:'sol', n:'Sól dodana', kcal:0, p:0, f:0, c:0},
  // USDA: Apples raw with skin (SR 09003): 52 kcal, 0,26 B, 0,17 T, 13,81 W, błonnik 2,4; glukoza 2,43; fruktoza 5,9; sacharoza 2,07. Sztuka średnia ~180 g.
- {id:'jablko', n:'Jabłko', kcal:52, p:0.3, f:0.2, c:13.8, glu:2.43, fru:5.9, suc:2.07, pcs:{name:'szt.',g:180}},
+ {id:'jablko', n:'Jabłko', kcal:52, p:0.3, f:0.2, c:13.8, glu:2.43, fru:5.9, suc:2.07},
  // Woda: 0 kcal, liczona w płynach (1 ml = 1 g).
  {id:'woda', n:'Woda', kcal:0, p:0, f:0, c:0, dens:1},
  // USDA: Gelatins dry powder unsweetened: 335 kcal, 85,6 B, 0,1 T, 0 W.
@@ -479,7 +479,7 @@ function calc(d,g){
     glu:v('glu')+v('suc')/2+v('lac')/2+v('starch')+v('glyc'),
     fru:v('fru')+v('suc')/2};
 }
-const STEP={cynamon:0.5,wat_wol:50,wat_dr:50,mie10:50,mie20:50,mlek4:500,mlek32:500,mlekS:100,maslo:5,ghee:5,ogkis:50,cukier:10,miod:15,jajko:1,zoltko:1,sm30:50,sm36:50,sokpom:500,kak_n:5,kak_a:5,ziem_g:50,ziem_s:50,banan:1,arbuz:100,kiwi:1,dakt:1,zel:5,woda:250,marchew:1,dzem_mal:10,dzem_tr:10,pow_sl:10,sol:0.1,jablko:1};
+const STEP={cynamon:0.5,wat_wol:50,wat_dr:50,mie10:50,mie20:50,mlek4:500,mlek32:500,mlekS:100,maslo:5,ghee:5,ogkis:50,cukier:10,miod:15,jajko:1,zoltko:1,sm30:50,sm36:50,sokpom:500,kak_n:5,kak_a:5,ziem_g:50,ziem_s:50,banan:50,arbuz:100,kiwi:50,dakt:10,zel:5,woda:250,marchew:50,dzem_mal:10,dzem_tr:10,pow_sl:10,sol:0.1,jablko:50};
 const fac=d=>d.pcs?d.pcs.g:(d.dens||1);
 const nu=d=>d.pcs?'szt.':d.dens?'ml':'g';
 function bump(id,dir){
@@ -519,7 +519,17 @@ const OLD_TARGETS={mieso:[300,400],watr:[200,200],zoltko:[6,8],mleko:[1000,2000]
 const DEFAULT_TARGETS=MAMA?{}:{mie10:[150,150],zoltko:[8,8],marchew:[100,200],jablko:[300,500],mleko:[1000,1000],sokpom:[1000,1000],zel:[10,20],wat_dr:[200,200],wat_wol:[100,100]};
 const GRAM_GOALS=MAMA?[]:['marchew','jablko'];
 const LIVER_CHOICES=MAMA?[]:['wat_dr','wat_wol'];
+const oldPieceGrams={marchew:60,jablko:180,banan:90,kiwi:70,dakt:7};
 function migrateGoals(saved){
+  if(!saved.produceGrams){
+    const converted={...saved.targets};
+    for(const [id,g] of Object.entries(oldPieceGrams)){
+      const range=converted[id];
+      if(!range||GRAM_GOALS.includes(id)||range[3]==='g')continue;
+      converted[id]=range.map((v,i)=>i<2&&v!=null?Math.round(v*g*100)/100:v);
+    }
+    saved={...saved,targets:converted,produceGrams:true};
+  }
   if(MAMA||saved.baseVersion===2)return saved;
   const targets={...saved.targets};
   if(saved.baseVersion===1){
@@ -527,7 +537,7 @@ function migrateGoals(saved){
     return {...saved,kcal:saved.kcal===3600?3200:saved.kcal,targets,baseVersion:2};
   }
   for(const key of GRAM_GOALS){
-    if(targets[key])targets[key]=targets[key].slice(0,2).map(amount=>amount*fac(byId[key]));
+    if(targets[key])targets[key]=targets[key].slice(0,2).map(amount=>amount*oldPieceGrams[key]);
   }
   for(const [key,old] of Object.entries(OLD_TARGETS)){
     if(JSON.stringify(targets[key])!==JSON.stringify(old))continue;
@@ -588,17 +598,17 @@ const plan=[
   ['Jajka na miękko','Rano','1–3 jajka. Posól do smaku. Ogórek tutaj albo do mięsa.',[
     ['jajko',1],['sokpom',200],['ogkis',50],['sol',0.1]],true],
   ['Obiad w pracy','Do 12:00','200–500 g ziemniaków, ok. 150 g mięsa. Na mięso 5 g masła. Sól do smaku.',[
-    ['ziem_g',200],['mie10',150],['mie20',150],['maslo',5],['ogkis',50],['sol',0.1],['banan',1]],true],
+    ['ziem_g',200],['mie10',150],['mie20',150],['maslo',5],['ogkis',50],['sol',0.1],['banan',90]],true],
   ['Kakao i marchewka','Po pracy','Wybierz mleko i dodatki. Do kakao cukier albo miód, opcjonalnie cynamon.',[
-    ['mlek32',250],['mlek4',250],['kak_n',5],['cukier',10],['miod',10],['cynamon',0.5],['marchew',1],['banan',1]]],
+    ['mlek32',250],['mlek4',250],['kak_n',5],['cukier',10],['miod',10],['cynamon',0.5],['marchew',60],['banan',90]]],
   ['Wątróbka z jabłkiem','Raz w tygodniu','Po pracy, na patelni. Wybierz jeden rodzaj wątróbki.',[
     ['wat_dr',100],['wat_wol',100],['jablko',260],['ghee',5]]]
 ];
 let planIndex=-1,activeFav='',foamChoice=foam?.index||0;
 function draftItems(){return rows.filter(r=>r.g>0).concat(foam?.items||[])}
 function quantity(id){return rows.find(r=>r.id===id)?.g||0}
-const planFactor=id=>id==='jablko'?1:fac(byId[id]);
-const planUnit=id=>id==='jablko'?'g':nu(byId[id]);
+const planFactor=id=>fac(byId[id]);
+const planUnit=id=>nu(byId[id]);
 const shortNum=n=>Number(n.toFixed(2)).toLocaleString('pl-PL');
 function foamVariants(){
   return (recipes.find(r=>r.variants?.some(v=>v.items?.some(i=>i.id==='zel'))&&r.kind!=='ice')?.variants||[]);
@@ -774,14 +784,14 @@ $('vc').addEventListener('submit',e=>{
     }
     if(min||max)targets[k]=[min||max,max||min];
   }
-  const next={kcalPlan:1,kcal:Number(data.get('kcal')),weekly:Number(data.get('weekly')),targets,...(MAMA?{}:{baseVersion:2})};
+  const next={produceGrams:true,kcalPlan:1,kcal:Number(data.get('kcal')),weekly:Number(data.get('weekly')),targets,...(MAMA?{}:{baseVersion:2})};
   try{localStorage.setItem(KEY+'-goals',JSON.stringify(next))}
   catch(e){document.querySelector('#goal-form output').textContent='Przeglądarka nie zapisała ustawień.';return}
   ({kcal:KCAL,weekly:WEEKLY,targets:TARGET}=next);
   render();renderGoals();
 });
 
-const recipeUnit=id=>id==='jablko'?'g':goalUnit(id);
+const recipeUnit=id=>goalUnit(id);
 const recipeFactor=id=>recipeUnit(id)==='g'?1:fac(byId[id]);
 const iceMethod='Żółtka zmiksuj z cukrem i solą. Dolej zimną śmietankę, krótko wymieszaj.\nWlej przy włączonym mieszadle. Bieg 1 · 20–30 min. Jedz od razu.';
 function iceVariant(label,sugar,extra=[],finish='',start=''){
