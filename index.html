@@ -481,7 +481,7 @@ function calc(d,g){
     glu:v('glu')+v('suc')/2+v('lac')/2+v('starch')+v('glyc'),
     fru:v('fru')+v('suc')/2};
 }
-const STEP={cynamon:0.5,wat_wol:50,wat_dr:50,mie10:50,mie20:50,mlek4:500,mlek32:500,mlekS:100,maslo:5,ghee:5,ogkis:50,cukier:10,miod:15,jajko:1,zoltko:1,sm30:50,sm36:50,sokpom:500,kak_n:5,kak_a:5,ziem_g:50,ziem_s:50,banan:50,arbuz:100,kiwi:50,borowki:50,dakt:10,zel:5,woda:250,marchew:50,dzem_mal:10,dzem_tr:10,pow_sl:10,sol:0.1,jablko:50};
+const STEP={cynamon:0.5,wat_wol:50,wat_dr:50,mie10:50,mie20:50,mlek4:500,mlek32:500,mlekS:100,maslo:5,ghee:5,ogkis:50,cukier:10,miod:15,jajko:1,zoltko:1,sm30:50,sm36:50,sokpom:500,kak_n:5,kak_a:5,ziem_g:50,ziem_s:50,banan:50,arbuz:100,kiwi:50,borowki:50,dakt:10,zel:5,woda:250,marchew:50,dzem_mal:10,dzem_tr:10,pow_sl:10,sol:1,jablko:50};
 const fac=d=>d.pcs?d.pcs.g:(d.dens||1);
 const nu=d=>d.pcs?'szt.':d.dens?'ml':'g';
 function bump(id,dir){
@@ -598,9 +598,9 @@ function vtile(key){const V=VAR[key];
 // Plan podpowiada porcje. Wpisy trafiają do dziennika dopiero po zapisie.
 const plan=[
   ['Jajka na miękko','Rano','1–3 jajka. Posól do smaku. Ogórek tutaj albo do mięsa.',[
-    ['jajko',1],['sokpom',200],['ogkis',50],['sol',0.1]],true],
+    ['jajko',1],['sokpom',200],['ogkis',50],['sol',1]],true],
   ['Obiad w pracy','Do 12:00','200–500 g ziemniaków, ok. 150 g mięsa. Na mięso 5 g masła. Sól do smaku.',[
-    ['ziem_g',200],['mie10',150],['mie20',150],['maslo',5],['ogkis',50],['sol',0.1],['banan',90]],true],
+    ['ziem_g',200],['mie10',150],['mie20',150],['maslo',5],['ogkis',50],['sol',1],['banan',90]],true],
   ['Kakao i marchewka','Po pracy','Wybierz mleko i dodatki. Do kakao cukier albo miód, opcjonalnie cynamon.',[
     ['mlek32',250],['mlek4',250],['kak_n',5],['cukier',10],['miod',10],['cynamon',0.5],['marchew',60],['banan',90]]],
   ['Wątróbka z jabłkiem','Raz w tygodniu','Po pracy, na patelni. Wybierz jeden rodzaj wątróbki.',[
