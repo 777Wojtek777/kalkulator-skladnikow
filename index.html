@@ -314,6 +314,27 @@ html{scroll-padding-top:205px}
 #vp .editing .recipe-actions{position:sticky;bottom:0;background:var(--paper);padding:6px 0 calc(6px + env(safe-area-inset-bottom))}
 #vp .recipe-actions button[value=save]{background:var(--mint);color:#10231f;border:0;border-radius:24px;min-height:44px;font-weight:600}
 #vp .recipe-form{overflow-anchor:none}
+
+#vc .first-look{margin:12px 0 16px;font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+#vc .first-look strong{display:block;font-size:21px;letter-spacing:-.03em;line-height:1.2;margin-bottom:6px}
+#vc .first-look small,#vc .hint{display:block;color:var(--muted);font-size:12px;margin:6px 0;line-height:1.45}
+#vc .checks,#vc .macro-values.minerals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 4px;padding:10px 0}
+#vc .checks span{font-size:12px}#vc .checks b{display:block;font-size:clamp(12px,3.4vw,14px);font-weight:550;margin-top:3px}
+#vc .mint,#vc .li.ok span{color:var(--mint)}#vc .amber{color:#f4bf78}
+#vc .fold{border-top:1px solid var(--line);margin:0;padding:0;font-size:13px}
+#vc .fold>summary{color:var(--ink);min-height:44px}
+#vc .vgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 14px;padding:8px 0 12px}
+.vslot{font-size:13px;color:var(--muted)}.vslot>div{position:relative;background:#303638;border-radius:6px;height:6px;margin-top:5px}
+.vslot i{display:block;height:100%;border-radius:6px;background:#a1b3ba}
+.vslot.hit{color:var(--mint)}.vslot.hit i{background:var(--mint)}
+.vslot.reference>div:after{content:'';position:absolute;left:66.67%;top:-2px;height:10px;width:2px;background:#fff}
+#vc .vline{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:5px 0;flex-wrap:wrap;font-size:13px}
+#vc .fold select{width:auto;min-height:42px;font-size:16px;color:var(--ink);background:#24292c;border-radius:10px;padding:6px}
+.supp-list{display:flex;flex-wrap:wrap;gap:6px;padding:6px 0}
+#vc .supp-list button{font-size:14px;padding:0 12px;min-height:42px;border-radius:24px;color:var(--ink);background:#23292c;border:0}
+#vc .supp-list button[aria-pressed=true]{color:#10251c;background:var(--mint)}
+.supp-list button[aria-pressed=true]:before{content:'✓ '}
+#vc .more-goals{display:block;color:var(--mint);background:none;padding:0;min-height:36px;font-size:13px;border:none}
 </style>
 </head>
 <body>
@@ -519,7 +540,7 @@ const MILK_IDS=['mlek4','mlek32','mlekS'];
 const meatIds=[...VAR.mieso.ids,...VAR.watr.ids];
 const TG={...(MAMA?{}:{meatTotal:{n:'Mielone i wątróbka',ids:meatIds}}),zoltko:{n:'Żółtka (też z jajek)',ids:['zoltko','jajko']},plyny:{n:'Płyny (woda, mleko, sok)',ids:['woda',...MILK_IDS,'sokpom']}}; /* cel liczy też inne produkty: 1 jajko = 1 żółtko */
 const OLD_TARGETS={mieso:[300,400],watr:[200,200],zoltko:[6,8],mleko:[1000,2000],ziem_s:[500,700],sokpom:[1000,2000],kak_n:[10,10],plyny:[4000,4000]};
-const DEFAULT_TARGETS=MAMA?{}:{meatTotal:[400,400],zoltko:[8,8],marchew:[100,200],mleko:[1000,1000],sokpom:[1000,1000],zel:[10,20]};
+const DEFAULT_TARGETS=MAMA?{}:{meatTotal:[300,400],zoltko:[7,8],marchew:[100,200],mleko:[800,1000],sokpom:[1000,1000],zel:[10,20]};
 const GRAM_GOALS=MAMA?[]:['marchew','jablko'];
 const separateMeatGoals=['mieso','watr',...meatIds];
 const oldPieceGrams={marchew:60,jablko:180,banan:90,kiwi:70,dakt:7};
@@ -562,6 +583,13 @@ try{
       const targets={meatTotal:[400,400],...goals.targets};
       for(const key of separateMeatGoals)delete targets[key];
       goals={...goals,weekly:2,targets};
+    }
+    if(!MAMA&&!saved.flexGoals){
+      const targets={...goals.targets};
+      for(const [k,old] of Object.entries({meatTotal:400,zoltko:8,mleko:1000})){
+        if(targets[k]?.[0]===old&&targets[k][1]===old)targets[k]=DEFAULT_TARGETS[k];
+      }
+      goals={...goals,targets};
     }
     if(!MAMA&&!saved.appleGoalRemoved&&goals.targets.jablko?.[0]===300&&goals.targets.jablko[1]===500){
       goals={...goals,targets:{...goals.targets}};
@@ -759,7 +787,7 @@ function vOf(rs,k){rs=(rs||[]).filter(r=>!r.o&&(!r.recipeWater||!['woda','plyny'
 const editPencil='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16 16.8 3.2a2.8 2.8 0 0 1 4 4L8 20l-5 1zM14 6l4 4"/></svg>';
 function stats(rs){rs=(rs||[]).filter(r=>!r.o);let kcal=0;rs.forEach(r=>{if(byId[r.id])kcal+=calc(byId[r.id],r.g).kcal});
   const items=Object.keys(TARGET).map(k=>{
-    const v=vOf(rs,k);
+    const v=+vOf(rs,k).toFixed(6);
     return {k,v,opt:!!TARGET[k][2],ok:v>=TARGET[k][0]};
   });
   const kOk=KCAL>0&&kcal>=KCAL*0.97,need=items.filter(i=>!i.opt);
@@ -797,7 +825,7 @@ $('vc').addEventListener('submit',e=>{
     }
     if(min||max)targets[k]=[min||max,max||min];
   }
-  const next={appleGoalRemoved:true,produceGrams:true,kcalPlan:1,kcal:Number(data.get('kcal')),weekly:Number(data.get('weekly')),targets,...(MAMA?{}:{baseVersion:2,combinedMeat:true})};
+  const next={appleGoalRemoved:true,produceGrams:true,kcalPlan:1,kcal:Number(data.get('kcal')),weekly:Number(data.get('weekly')),targets,...(MAMA?{}:{baseVersion:2,combinedMeat:true,flexGoals:true})};
   try{localStorage.setItem(KEY+'-goals',JSON.stringify(next))}
   catch(e){document.querySelector('#goal-form output').textContent='Przeglądarka nie zapisała ustawień.';return}
   ({kcal:KCAL,weekly:WEEKLY,targets:TARGET}=next);
@@ -1215,7 +1243,161 @@ const MINERALS={
   woda:[0,2], // 174158
   zel:[16,196], // 169599
 };
-function dailyTotals(log,st){
+// USDA SR Legacy (FDC) / MEXT 2023 (BIOT). 100 g, mleko bez wzbogacania.
+// Mg Cu Ca P | B1 B2 niacyna B5 B6 biotyna foliany DFE B12 A RAE C D E K1 | tryptofan g, retinol µg
+const MICRO={
+  cynamon:[60.0,0.339,1002.0,64.0,0.022,0.041,1.332,0.358,0.158,1.4,6.0,0.0,15.0,3.8,0.0,2.32,31.2,0.049,0.0], // 171320 / 17067
+  wat_wol:[18.0,9.755,5.0,387.0,0.189,2.755,13.175,7.173,1.083,76.0,290.0,59.3,4968.0,1.3,1.2,0.38,3.1,0.263,4948.0], // 169451 / 11092
+  wat_dr:[19.0,0.492,8.0,297.0,0.305,1.778,9.728,6.233,0.853,230.0,588.0,16.58,3296.0,17.9,0.0,0.7,0.0,0.176,3290.0], // 171060 / 11232
+  mie10:[20.0,0.072,12.0,184.0,0.042,0.151,5.072,0.601,0.369,1.8,6.0,2.21,4.0,0.0,0.1,0.17,0.8,0.102,4.0], // 174030 / 11089
+  mie20:[17.0,0.061,18.0,158.0,0.043,0.151,4.227,0.498,0.323,1.8,7.0,2.14,4.0,0.0,0.1,0.17,1.8,0.087,4.0], // 174036 / 11089
+  mlek4:[10.0,0.025,113.0,84.0,0.046,0.169,0.089,0.373,0.036,1.8,5.0,0.45,46.0,0.0,0.1,0.07,0.3,0.04,45.0], // 172217 / 13003
+  mlek32:[10.0,0.025,113.0,84.0,0.046,0.169,0.089,0.373,0.036,1.8,5.0,0.45,46.0,0.0,0.1,0.07,0.3,0.04,45.0], // 172217 / 13003
+  mlekS:[10.0,0.025,113.0,84.0,0.046,0.169,0.089,0.373,0.036,1.8,5.0,0.45,46.0,0.0,0.1,0.07,0.3,0.04,45.0], // 172217 / 13003
+  maslo:[2.0,0.016,24.0,24.0,0.005,0.034,0.042,0.11,0.003,0.3,3.0,0.17,684.0,0.0,0.0,2.32,7.0,0.012,671.0], // 173430 / 14018
+  ghee:[0.0,0.001,4.0,3.0,0.001,0.005,0.003,0.01,0.001,null,0.0,0.01,840.0,0.0,0.0,2.8,8.6,0.004,824.0], // 173412 / -
+  ogkis:[7.0,0.028,57.0,16.0,0.045,0.057,0.109,0.201,0.035,null,8.0,0.0,6.0,2.3,0.0,0.03,17.3,0.005,0.0], // 168558 / -
+  cukier:[0.0,0.007,1.0,0.0,0.0,0.019,0.0,0.0,0.0,0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0,0.0], // 169655 / 03005
+  miod:[2.0,0.036,6.0,4.0,0.0,0.038,0.121,0.068,0.024,0.4,2.0,0.0,0.0,0.5,0.0,0.0,0.0,0.004,0.0], // 169640 / 03022
+  jajko:[12.0,0.072,56.0,198.0,0.04,0.457,0.075,1.533,0.17,24.0,47.0,0.89,160.0,0.0,2.0,1.05,0.3,0.167,160.0], // 171287 / 12004
+  zoltko:[5.0,0.077,129.0,390.0,0.176,0.528,0.024,2.99,0.35,65.0,146.0,1.95,381.0,0.0,5.4,2.58,0.7,0.177,371.0], // 172184 / 12010
+  sm30:[7.0,0.007,69.0,61.0,0.024,0.125,0.042,0.259,0.028,1.2,4.0,0.2,279.0,0.6,0.6,0.88,2.7,0.031,274.0], // 170858 / 13014
+  sm36:[7.0,0.011,66.0,58.0,0.02,0.188,0.064,0.495,0.035,1.2,4.0,0.16,411.0,0.6,1.6,0.92,3.2,0.066,405.0], // 170859 / 13014
+  sokpom:[11.0,0.044,11.0,17.0,0.09,0.03,0.4,0.19,0.04,0.7,30.0,0.0,10.0,50.0,0.0,0.04,0.1,0.002,0.0], // 169098 / 07042
+  kak_n:[499.0,3.788,128.0,734.0,0.078,0.241,2.185,0.254,0.118,null,32.0,0.0,0.0,0.0,0.0,0.1,2.5,0.293,0.0], // 169593 / -
+  kak_a:[476.0,3.607,111.0,728.0,0.11,0.46,2.4,0.254,0.118,null,32.0,0.0,0.0,0.0,0.0,0.1,2.4,0.271,0.0], // 169594 / -
+  ziem_g:[22.0,0.188,5.0,44.0,0.106,0.02,1.439,0.52,0.299,0.3,10.0,0.0,0.0,13.0,0.0,0.01,2.2,0.029,0.0], // 170438 / 02019
+  ziem_s:[23.0,0.11,12.0,57.0,0.081,0.032,1.061,0.295,0.298,0.4,15.0,0.0,0.0,19.7,0.0,0.01,2.0,0.021,0.0], // 170026 / 02017
+  banan:[27.0,0.078,5.0,22.0,0.031,0.073,0.665,0.334,0.367,1.4,20.0,0.0,3.0,8.7,0.0,0.1,0.5,0.009,0.0], // 173944 / 07107
+  arbuz:[10.0,0.042,7.0,11.0,0.033,0.021,0.178,0.221,0.045,0.9,3.0,0.0,28.0,8.1,0.0,0.05,0.1,0.007,0.0], // 167765 / 07077
+  borowki:[6.0,0.057,6.0,12.0,0.037,0.041,0.418,0.124,0.052,1.1,6.0,0.0,3.0,9.7,0.0,0.57,19.3,0.003,0.0], // 171711 / 07124
+  kiwi:[17.0,0.13,34.0,34.0,0.027,0.025,0.341,0.183,0.063,1.4,25.0,0.0,4.0,92.7,0.0,1.46,40.3,0.015,0.0], // 168153 / 07054
+  dakt:[43.0,0.206,39.0,62.0,0.052,0.066,1.274,0.589,0.165,null,19.0,0.0,0.0,0.4,0.0,0.05,2.7,0.012,0.0], // 171726 / -
+  marchew:[12.0,0.045,33.0,35.0,0.066,0.058,0.983,0.273,0.138,2.5,19.0,0.0,835.0,5.9,0.0,0.66,13.2,0.012,0.0], // 170393 / 06214
+  dzem_mal:[4.0,0.1,20.0,19.0,0.016,0.076,0.036,0.02,0.02,0.4,11.0,0.0,0.0,8.8,0.0,0.12,0.0,0.008,0.0], // 169641 / 07013
+  dzem_tr:[4.0,0.1,20.0,19.0,0.016,0.076,0.036,0.02,0.02,0.4,11.0,0.0,0.0,8.8,0.0,0.12,0.0,0.008,0.0], // 169641 / 07013
+  pow_sl:[4.0,0.1,20.0,19.0,0.016,0.076,0.036,0.02,0.02,0.4,11.0,0.0,0.0,8.8,0.0,0.12,0.0,0.008,0.0], // 169641 / 07013
+  sol:[1.0,0.03,24.0,0.0,0.0,0.0,0.0,0.0,0.0,0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0], // 173468 / 17012
+  jablko:[5.0,0.027,6.0,11.0,0.017,0.026,0.091,0.061,0.041,0.7,3.0,0.0,3.0,4.6,0.0,0.18,2.2,0.001,0.0], // 171688 / 07176
+  woda:[2.0,0.007,10.0,0.0,0.0,0.0,0.0,0.0,0.0,0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0,0.0], // 174158 / -
+  zel:[22.0,2.161,55.0,39.0,0.025,0.23,0.085,0.125,0.007,0.4,30.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0], // 169599 / 11198
+};
+const vitNames=['B1','B2','B3','B5','B6','B7','B9','B12','A','C','D','E','K'];
+const vitUnits=['mg','mg','mg NE','mg','mg','µg','µg DFE','µg','µg RAE','mg','µg','mg','µg'];
+// Health Canada, Dietary Reference Intakes, vitamins, RDA/AI.
+function dayMicros(log){
+  const sums=Array(19).fill(0);
+  let partial=false;
+  for(const {id,g,o} of log){
+    if(o||!g||!MICRO[id])continue;
+    MICRO[id].forEach((v,i)=>{if(v===null)partial=true;else sums[i]+=v*g/100});
+  }
+  return {sums,partial};
+}
+function vitaminsOf(sums){
+  const values=sums.slice(4,17);
+  values[2]+=sums[17]*1000/60;
+  return values;
+}
+function readLocal(k,fallback){
+  try{return JSON.parse(localStorage.getItem(KEY+'-'+k))??fallback}catch{return fallback}
+}
+const ageBands=['19–50','51–70','71+'];
+let ageBand=Math.max(0,ageBands.indexOf(readLocal('ageBand','19–50')));
+let liverRef=readLocal('liverRef','wat_dr')==='wat_wol'?'wat_wol':'wat_dr';
+function refs(){
+  return [MAMA?1.1:1.2,MAMA?1.1:1.3,MAMA?14:16,5,ageBand?(MAMA?1.5:1.7):1.3,30,400,2.4,MAMA?700:900,MAMA?75:90,ageBand===2?20:15,15,MAMA?90:120];
+}
+const microFmt=v=>v>0&&v<.005?'<0,005':v.toLocaleString('pl-PL',{maximumFractionDigits:2});
+function vitaminPanel({sums,partial}){
+  const vals=vitaminsOf(sums),ref=refs(),lv=vitaminsOf(MICRO[liverRef]);
+  const bars=(compare)=>vitNames.slice(0,compare?8:13).map((name,i)=>{
+    const goal=compare?2*lv[i]:ref[i],scale=compare?3*lv[i]:goal;
+    const value=+vals[i].toFixed(8),pct=Math.min(100,value/scale*100);
+    const line=microFmt(value)+' / '+microFmt(goal)+(compare?'–'+microFmt(scale):'')+' '+vitUnits[i];
+    return '<div class="vslot '+(compare?'reference ':'')+(value>=goal?'hit':'')+'" aria-label="'+name+' '+line+'"><span>'+name+(i===5&&partial?'*':'')+'</span><div><i style="width:'+pct+'%"></i></div></div>';
+  }).join('');
+  const numbers=compare=>vitNames.slice(0,compare?8:13).map((n,i)=>'<div class="vline"><b>'+n+'</b><span>'+microFmt(vals[i])+' / '+(compare?microFmt(2*lv[i])+'–'+microFmt(3*lv[i]):microFmt(ref[i]))+' '+vitUnits[i]+'</span></div>').join('');
+  return `<details class="fold" data-fold="vit"><summary>Witaminy z jedzenia</summary>
+  <div class="vgrid">${bars(false)}</div>
+  ${partial?'<p class="hint">* B7 · część produktów bez danych.</p>':''}
+  <details data-fold="nums"><summary>Ilości i normy dzienne</summary>
+  <label class="vline">${MAMA?'Kobieta':'Mężczyzna'} · wiek<select id="age-band">${ageBands.map((a,i)=>'<option '+(i===ageBand?'selected':'')+'>'+a+'</option>').join('')}</select></label>
+  ${numbers(false)}<p class="hint">Szacunek z żywności bez suplementów. B3 uwzględnia tryptofan, B9 to foliany, A to równoważnik retinolu, K obejmuje K1. Normy DRI dla zdrowych dorosłych. Dane USDA i MEXT.</p></details>
+  ${MAMA?'':`<details data-fold="liver"><summary>Witaminy B a wątróbka</summary>
+  <select id="liver-ref" aria-label="Rodzaj wątróbki"><option value="wat_dr">Drobiowa</option><option value="wat_wol" ${liverRef==='wat_wol'?'selected':''}>Wołowa</option></select>
+  <div class="vgrid">${bars(true)}</div><p class="hint">Kreska odpowiada 200 g, koniec paska 300 g. To porównanie składu, nie zalecana porcja dzienna.</p>
+  <details data-fold="compare"><summary>Ilości i zakres</summary>${numbers(true)}</details></details>`}
+  </details>`;
+}
+const suppNames=['Magnez','Bor','E','K2','D3','B5','B2','B6','B1','Omega-3','Cholina','C','Jod','Selen','Kreatyna','Inulina','Glicyna','Tauryna','Cytrulina'];
+function suppPanel(){
+  const done=readLocal('supp-'+gSel,[]);
+  return `<details class="fold" data-fold="supp"><summary>Suplementy · <span id="supp-count">${done.length}/${suppNames.length}</span></summary>
+  <div class="supp-list">${suppNames.map(n=>'<button type="button" data-supp="'+n+'" aria-pressed="'+done.includes(n)+'" '+(gSel>TODAY?'disabled':'')+'>'+n+'</button>').join('')}</div>
+  <p class="hint">Tylko zapis przyjęcia na tym urządzeniu. Bez wpływu na ocenę dnia.</p><output role="status"></output></details>`;
+}
+$('vc').addEventListener('click',e=>{
+  const more=e.target.closest('[data-more-goals]');
+  if(more){more.nextElementSibling.hidden=false;more.remove();return}
+  const btn=e.target.closest('[data-supp]');
+  if(MAMA||!btn||gSel>TODAY)return;
+  const panel=btn.closest('details'),key='supp-'+gSel;
+  const set=new Set(readLocal(key,[])),n=btn.dataset.supp;
+  if(set.has(n))set.delete(n);else set.add(n);
+  try{
+    localStorage.setItem(KEY+'-'+key,JSON.stringify([...set]));
+    btn.setAttribute('aria-pressed',String(set.has(n)));
+    $('supp-count').textContent=set.size+'/'+suppNames.length;
+    panel.querySelector('output').textContent='';
+  }catch{panel.querySelector('output').textContent='Nie udało się zapisać.'}
+});
+$('vc').addEventListener('change',e=>{
+  const el=e.target;
+  if(el.id!=='age-band'&&el.id!=='liver-ref')return;
+  if(el.id==='age-band')ageBand=el.selectedIndex;else liverRef=el.value;
+  try{localStorage.setItem(KEY+'-'+(el.id==='age-band'?'ageBand':'liverRef'),JSON.stringify(el.value))}catch{}
+  renderGoals();
+});
+function firstLook(log,st,m,info,preview){
+  const has=log.some(r=>!r.o&&r.g>0&&!['sol','woda'].includes(r.id));
+  const todo=[];
+  if(KCAL&&!st.kOk)todo.push((KCAL-Math.round(st.kcal))+' kcal');
+  if(m.p<120)todo.push('białko '+Math.ceil(120-m.p)+' g');
+  if(m.f<90)todo.push('tłuszcz '+Math.ceil(90-m.f)+' g');
+  for(const item of st.items){
+    if(item.ok||item.opt||item.k==='sol')continue;
+    const label=({meatTotal:'mięso',zoltko:'żółtka',mleko:'mleko',zel:'żelatyna'})[item.k]||tname(item.k);
+    todo.push(label+' '+shortNum(Math.ceil((TARGET[item.k][0]-item.v)*10)/10)+' '+goalUnit(item.k));
+  }
+  const sodium=log.reduce((a,r)=>a+(r.o?0:(MINERALS[r.id]?.[1]||0)*r.g/100),0);
+  const alert=info.sums[18]>3000?'Dużo witaminy A z retinolu':sodium>=2000?'Dużo sodu':'';
+  const over=KCAL&&st.kcal>KCAL*1.1;
+  const title=alert?alert:!has?'Dodaj pierwszy posiłek':over?'Powyżej celu kalorii':!todo.length?'Plan na dziś wykonany':st.kOk?'Kalorie osiągnięte':'Do celu';
+  const low=vitaminsOf(info.sums).map((v,i)=>({name:vitNames[i],ratio:v/refs()[i],missing:info.partial&&i===5})).filter(x=>!x.missing&&x.ratio<1).sort((a,b)=>a.ratio-b.ratio).map(x=>x.name);
+  const more=todo.length>3;
+  return `<div class="first-look" role="status">
+    <strong class="${alert||over?'amber':has&&!todo.length?'mint':''}">${gSel!==TODAY&&title==='Plan na dziś wykonany'?'Plan wykonany':title}</strong>
+    ${has&&todo.length?'<div>'+(st.kOk||alert||over?'Poniżej planu · ':'')+todo.slice(0,3).join(' · ')+'</div>':''}
+    ${preview?'<small>Z niezapisanym posiłkiem · seria po zapisie</small>':''}
+    ${has&&more?'<button class="more-goals" type="button" data-more-goals>Jeszcze '+(todo.length-3)+' · pokaż braki</button><div hidden>'+todo.slice(3).join(' · ')+'</div>':''}
+    ${has&&st.kOk&&low.length?'<small>Najmniej względem normy · '+low.slice(0,3).join(', ')+'</small>':''}
+  </div>`;
+}
+function macroChecks(m){
+  const check=(name,v,t)=>'<span class="'+(v>=t?'mint':'amber')+'">'+name+'<b>'+(v>=t?'✓ ':'! ')+shortNum(Math.floor(v*10)/10)+' / '+t+' g</b></span>';
+  const carbs=KCAL?Math.max(0,Math.round((KCAL-4*Math.max(m.p,120)-9*Math.max(m.f,90))/4)):0;
+  return '<div class="checks">'+check('Białko',m.p,120)+check('Tłuszcz',m.f,90)+'<span>Węgle<b>'+fmt(m.c,0)+(carbs?' / ~'+carbs:'')+' g</b></span></div>';
+}
+function mineralPanel(info,k,na,salt){
+  const [mg,cu,ca,p]=info.sums;
+  const items=[['Potas',Math.round(k/10)*10],['Sód',Math.round(na/10)*10],['Magnez',Math.round(mg)],['Miedź',microFmt(cu)],['Wapń',Math.round(ca)],['Fosfor',Math.round(p)]];
+  const personal=MAMA?'':'<div class="vline"><span>Twoje progi</span><span>Potas '+(k>=7000?'✓':'↓')+' 7000 mg · sól '+(salt>=10?'✓':'↓')+' 10 g</span></div><p class="hint">Sól dodana osobno. Sód obejmuje też żywność. WHO zaleca mniej niż 5 g soli dziennie.</p>';
+  return '<div class="macro-values minerals">'+items.map(([name,v])=>'<span>'+name+'<b>'+v+' mg</b></span>').join('')+'</div>'+personal;
+}
+
+function dailyTotals(log,st,preview=false){
+  const info=dayMicros(log);
   let potassium=0,sodium=0;
   const macros={p:0,f:0,c:0,glu:0,fru:0};
   for(const entry of log){
@@ -1234,21 +1416,21 @@ function dailyTotals(log,st){
     return `<div class="mini-controls">${btn(-1,'−')}${btn(1,'+')}</div>
       ${pending?'<button data-pending="'+id+'">Ze szkicu '+pending.g+' '+unit+'</button>':''}`;
   }
+  for(const key of Object.keys(macros))macros[key]=+macros[key].toFixed(6);
   const salt=vOf(log,'sol'),fluid=vOf(log,'plyny')/1000;
   const limit=(id,ratio=1)=>TARGET[id]?.[0]?' / '+shortNum(TARGET[id][0]/ratio):'';
   const macrosHtml=Object.entries({p:'Białko',f:'Tłuszcz',c:'Węgle',glu:'Glukoza',fru:'Fruktoza'})
     .map(([k,label])=>'<span>'+label+'<b>'+fmt(macros[k],0)+' g</b></span>').join('');
-  return `<div class="readings">
+  return `${MAMA?"":firstLook(log,st,macros,info,preview)}<div class="readings">
     <div class="energy">Kalorie<strong>${fmt(st.kcal,0)}</strong><small>${KCAL?'/ '+fmt(KCAL,0)+' ':''}kcal</small>
     ${KCAL?'<div class="meter"><i style="width:'+Math.min(100,100*st.kcal/KCAL)+'%"></i></div>':''}</div>
     <div>Płyny<strong>${shortNum(fluid)}<small>${limit('plyny',1000)} L</small></strong>${controls('woda','Woda','ml')}</div>
     <div>Sól<strong>${shortNum(salt)}<small>${limit('sol')} g</small></strong>${controls('sol','Sól','g')}</div>
   </div>
-  <div class="macro-values minerals">
-    <span>Potas<b>${fmt(Math.round(potassium/10)*10,0)} mg</b></span>
-    <span>Sód<b>${fmt(Math.round(sodium/10)*10,0)} mg</b></span>
-  </div>
-  ${pralCard(gSel)}
+  ${MAMA?'':macroChecks(macros)+suppPanel()}
+  ${vitaminPanel(info)}
+  <details class="fold" data-fold="minerals"><summary>Minerały</summary>${mineralPanel(info,potassium,sodium,salt)}</details>
+  ${MAMA?pralCard(gSel):'<details class="fold" data-fold="balance"><summary>Bilans zapisanych posiłków</summary>'+pralCard(gSel)+'</details>'}
   <details class="day-macros" data-date="${gSel}" ${$('vc').querySelector('.day-macros[open]')?.dataset.date===gSel?'open':''}>
     <summary>Makroskładniki</summary><div class="macro-values">${macrosHtml}</div>
   </details>`;
@@ -1300,8 +1482,12 @@ function renderGoals(){
       ${k===TODAY?'Dziś':n}<b style="--progress:${progress}%"><span>${Number(k.slice(-2))}</span></b></button>`;
   }).join('');
   const beefDays=DN.filter((n,i)=>vOf(LOG[addDays(mon,i)]||[],'wat_wol')>0).length;
-  const st=stats(LOG[gSel]),s=streak();
-  const today=gSel===TODAY?st:stats(LOG[TODAY]);
+  const draft=!MAMA&&gSel===TODAY?draftItems():[];
+  const shown=(LOG[gSel]||[]).concat(draft);
+  const st=stats(shown),s=streak();
+  const openFolds=$('vc').dataset.forDate===gSel?[...$('vc').querySelectorAll('[data-fold][open]')].map(e=>e.dataset.fold):[];
+  $('vc').dataset.forDate=gSel;
+  const today=stats(LOG[TODAY]);
   const recent=s?0:DN.filter((_,i)=>stats(LOG[addDays(TODAY,-i)]).full).length;
   const highlight=s?s+(s===1?' dzień':' dni')+' z rzędu':recent?recent+' z 7 dni':today.total?'Dziś '+today.done+'/'+today.total:'0 z 7 dni';
   const selected=new Date(gSel+'T12:00:00');
@@ -1315,15 +1501,19 @@ function renderGoals(){
   $('vc').innerHTML=`
   <section class="card daily">
     <div class="daily-head"><span>${weekday}</span><time datetime="${gSel}">${d}</time></div>
-    <div class="streak"><b>${highlight}</b>${s?'':'<span>Seria 0</span>'}<span>Rekord ${best()}</span></div>
     ${goalEditor()}
+    ${MAMA?'':dailyTotals(shown,st,draft.length>0)}
+    <div class="streak"><b>${highlight}</b>${s?'':'<span>Seria 0</span>'}<span>Rekord ${best()}</span></div>
+
     <div class="week">${week}</div>
-    ${dailyTotals(LOG[gSel]||[],st)}
+
+    ${MAMA?dailyTotals(shown,st):''}
   </section>
-  ${li?`<div class="card"><div class="lbl">Składniki</div>${li}</div>`:''}
+  ${!li?'':MAMA?'<div class="card"><div class="lbl">Składniki</div>'+li+'</div>':'<details class="fold" data-fold="goals"><summary>Cele produktów</summary>'+li+'</details>'}
   ${gSel===TODAY&&pralDate()!==TODAY?'<details class="meal-list"><summary>Bilans wczoraj do 01:00</summary>'+pralCard(pralDate())+'</details>':''}
   <details class="card meal-list"><summary>Historia posiłków</summary>${manualEntries(LOG[gSel]||[],'woda').length?'<button class="undo-water" data-counter="woda" data-dir="-1">Cofnij 250 ml wody</button>':''}${mealsHtml}</details>
   ${WEEKLY?`<div class="card"><div class="lbl">Ten tydzień</div><div class="li${beefDays>=WEEKLY?' ok':''}"><div><i>${beefDays>=WEEKLY?'✓':''}</i>Wątróbka wołowa</div><span>${beefDays} / ${WEEKLY} dni</span></div></div>`:''}`;
+  for(const el of $('vc').querySelectorAll('[data-fold]'))el.open=openFolds.includes(el.dataset.fold);
 }
 $('dose-size').value=MAMA?'30':'50';
 $('dose-time').value=MAMA?'07:00':'08:00';
