@@ -279,7 +279,7 @@ html{scroll-padding-top:205px}
 .halves p{display:block;overflow:visible}
 #vc .daily{padding-bottom:4px}
 #vc .macro-values{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));font-size:clamp(11px,3vw,13px);text-align:left;gap:2px}
-#vc .macro-values.minerals{grid-template-columns:repeat(2,minmax(0,1fr))}
+#vc .macro-values.minerals{grid-template-columns:repeat(2,minmax(0,1fr));padding:10px 0 6px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);row-gap:6px}
 #vc .macro-values b{font-size:clamp(13px,3.8vw,17px);font-weight:560;letter-spacing:-.03em}
 #vc .card:not(.daily){padding:4px 0}
 #vc .lbl{margin-top:8px}
@@ -1230,13 +1230,13 @@ function dailyTotals(log,st){
     <div>Płyny<strong>${shortNum(fluid)}<small>${limit('plyny',1000)} L</small></strong>${controls('woda','Woda','ml')}</div>
     <div>Sól<strong>${shortNum(salt)}<small>${limit('sol')} g</small></strong>${controls('sol','Sól','g')}</div>
   </div>
+  <div class="macro-values minerals">
+    <span>Potas<b>${fmt(potassium,0)} mg</b></span>
+    <span>Sód<b>${fmt(sodium,0)} mg</b></span>
+  </div>
   ${pralCard(gSel)}
   <details class="day-macros" data-date="${gSel}" ${$('vc').querySelector('.day-macros[open]')?.dataset.date===gSel?'open':''}>
     <summary>Makroskładniki</summary><div class="macro-values">${macrosHtml}</div>
-    <div class="macro-values minerals">
-      <span>Potas<b>${fmt(potassium,0)} mg</b></span>
-      <span>Sód<b>${fmt(sodium,0)} mg</b></span>
-    </div>
   </details>`;
 }
 function changeCounter(id,value){
