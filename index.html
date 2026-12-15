@@ -185,7 +185,7 @@ button:active:not(:disabled){opacity:.7}
 .c,.stepper{gap:0;background:#1c2125;border-radius:24px;align-items:center}
 .c input,.c button,.stepper button{border:0;background:none;height:40px;border-radius:22px}
 .c input{font-size:16px;padding:0 23px 0 0}
-.iw em{right:1px;color:var(--muted)}
+.iw em{right:2px;color:var(--ink);font-size:14px;font-weight:600}.c input{padding-right:28px}.c input+em{white-space:nowrap}
 .c button{width:40px;color:#dce1e4}.c .iw{width:74px}
 .vs{margin:2px 0 3px 34px;gap:4px}
 .v,.v.sel{background:none;border:none;padding:7px 1px;border-radius:16px;font-size:13px;color:var(--muted)}
@@ -508,7 +508,7 @@ function saveMeal(o){
 $('sv').onclick=()=>saveMeal(0);
 if(MAMA){
   $('svo').remove();
-  const manual=document.createElement('details');manual.id='manual';
+  const manual=document.createElement('details');manual.id='manual';manual.open=true;
   manual.innerHTML='<summary>Dodaj pojedyncze produkty</summary>';
   $('rows').before(manual);manual.append($('rows'));
 }else $('svo').onclick=()=>saveMeal(1);
@@ -568,8 +568,8 @@ try{
   }
 }catch(e){}
 let {kcal:KCAL,weekly:WEEKLY,targets:TARGET}=goals;
-const GROUPS=[['Baza',['g:mieso','g:watr','zoltko','jajko']],['Węgle',['ziem_s','banan','arbuz','borowki','kiwi','dakt','marchew','jablko']],['Napoje',['sokpom']],['Dodatki',['g:mleko','kak_n','ogkis','sm36']],['Do dobicia kcal',['g:maslo','cukier','miod','dzem_mal','dzem_tr','pow_sl','cynamon','zel']]];
-if(MAMA){
+const GROUPS=[['Baza',['g:mieso','g:watr','zoltko','jajko']],['Owoce i warzywa · g',['banan','marchew','dakt','borowki','kiwi','arbuz','jablko','ziem_s']],['Napoje',['sokpom']],['Dodatki',['g:mleko','kak_n','ogkis','sm36']],['Do dobicia kcal',['g:maslo','cukier','miod','dzem_mal','dzem_tr','pow_sl','cynamon','zel']]];
+{
   const shown=GROUPS.flatMap(g=>g[1]).flatMap(id=>id.startsWith('g:')?VAR[id.slice(2)].ids:[id]);
   GROUPS.push(['Pozostałe produkty',DANE.filter(d=>!shown.includes(d.id)&&!['woda','sol'].includes(d.id)).map(d=>d.id)]);
 }
@@ -696,7 +696,7 @@ function renderProducts(){
   if(!ids.includes(activeFav))activeFav='';
   const shortcuts=ids.map(id=>{
     const group=id.startsWith('g:')?VAR[id.slice(2)]:null;
-    const name=group?group.n:SHORT[id];
+    const name=group?group.n:SHORT[id]+(nu(byId[id])==='g'?' · '+shortNum(quantity(id))+' g':'');
     return `<div><button data-fav="${id}" aria-pressed="${activeFav===id}">${name}</button>${group?"":'<button data-quick="'+id+'" aria-label="Dodaj '+name+'">+</button>'}</div>`;
   }).join('');
   const x=$('fav-strip')?.scrollLeft||0;
@@ -723,7 +723,7 @@ $('rows').addEventListener('input',e=>{const t=e.target;if(!t.dataset.id||t.data
     if(field!==t)field.value=t.value;
     field.closest('.t').classList.toggle('on',r.g>0);
   }
-  save();if(MAMA)showPlan();update()});
+  const fav=$('rows').querySelector('[data-fav="'+r.id+'"]');if(fav&&nu(byId[r.id])==='g')fav.textContent=SHORT[r.id]+' · '+shortNum(r.g)+' g';save();if(MAMA)showPlan();update()});
 $('rows').addEventListener('change',e=>{
   const input=e.target.closest('input[data-id]');
   if(!input)return;
