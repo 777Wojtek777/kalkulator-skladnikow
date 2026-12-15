@@ -1227,7 +1227,7 @@ function dailyTotals(log,st){
     const step=shortNum(STEP[id])+' '+unit;
     const pending=gSel===TODAY&&pendingCounters.find(r=>r.id===id);
     const btn=(dir,sign)=>`<button data-counter="${id}" data-dir="${dir}" aria-label="${label} ${sign} ${step}" ${gSel>TODAY||dir<0&&!manual?'disabled':''}>${sign}</button>`;
-    return `<div class="mini-controls">${id==='sol'?btn(-1,'−'):''}${btn(1,'+')}</div>
+    return `<div class="mini-controls">${btn(-1,'−')}${btn(1,'+')}</div>
       ${pending?'<button data-pending="'+id+'">Ze szkicu '+pending.g+' '+unit+'</button>':''}`;
   }
   const salt=vOf(log,'sol'),fluid=vOf(log,'plyny')/1000;
@@ -1241,8 +1241,8 @@ function dailyTotals(log,st){
     <div>Sól<strong>${shortNum(salt)}<small>${limit('sol')} g</small></strong>${controls('sol','Sól','g')}</div>
   </div>
   <div class="macro-values minerals">
-    <span>Potas<b>${fmt(potassium,0)} mg</b></span>
-    <span>Sód<b>${fmt(sodium,0)} mg</b></span>
+    <span>Potas<b>${fmt(Math.round(potassium/10)*10,0)} mg</b></span>
+    <span>Sód<b>${fmt(Math.round(sodium/10)*10,0)} mg</b></span>
   </div>
   ${pralCard(gSel)}
   <details class="day-macros" data-date="${gSel}" ${$('vc').querySelector('.day-macros[open]')?.dataset.date===gSel?'open':''}>
