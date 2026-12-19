@@ -330,10 +330,30 @@ html{scroll-padding-top:205px}
 .vslot.reference>div:after{content:'';position:absolute;left:66.67%;top:-2px;height:10px;width:2px;background:#fff}
 #vc .vline{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:5px 0;flex-wrap:wrap;font-size:13px}
 #vc .fold select{width:auto;min-height:42px;font-size:16px;color:var(--ink);background:#24292c;border-radius:10px;padding:6px}
-.supp-list{display:flex;flex-wrap:wrap;gap:6px;padding:6px 0}
-#vc .supp-list button{font-size:14px;padding:0 12px;min-height:42px;border-radius:24px;color:var(--ink);background:#23292c;border:0}
-#vc .supp-list button[aria-pressed=true]{color:#10251c;background:var(--mint)}
+.supp-group{margin:10px 0 4px;font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.02em}
+.supp-list{display:flex;flex-wrap:wrap;gap:7px;padding:4px 0 6px}
+#vc .supp-list button{font-size:14px;padding:0 13px;min-height:40px;border-radius:20px;color:var(--ink);background:#23292c;border:0}
+#vc .supp-list button[aria-pressed=true]{color:#10251c;background:var(--mint);font-weight:600}
 .supp-list button[aria-pressed=true]:before{content:'✓ '}
+.supp-week{display:flex;flex-direction:column}
+.supp-wrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.supp-wrow:last-child{border-bottom:0}
+.supp-wmeta{min-width:0;flex:1}
+.supp-wmeta b{display:block;font-size:14px;font-weight:550;color:var(--ink);line-height:1.25}
+.supp-wmeta small{display:block;font-size:12px;color:var(--muted);margin-top:2px;line-height:1.3}
+.supp-dots{display:flex;gap:6px;flex:none;align-items:center}
+#vc .supp-dots button{width:34px;height:34px;padding:0;border-radius:50%;border:1px solid #3c4348;background:#1b2023;color:var(--muted);font-size:13px;font-weight:600;display:grid;place-items:center}
+#vc .supp-dots button[aria-pressed=true]{background:var(--mint);border-color:var(--mint);color:#10251c}
+#vc .supp-dots button:disabled{opacity:.45}
+.supp-bor{display:flex;align-items:center;gap:6px;flex:none;flex-wrap:wrap;justify-content:flex-end}
+.supp-phase{display:inline-flex;background:#1b2023;border-radius:18px;padding:2px;border:1px solid #30363b}
+#vc .supp-phase button{min-height:32px;padding:0 10px;border:0;border-radius:16px;background:none;color:var(--muted);font-size:12px;font-weight:550}
+#vc .supp-phase button[aria-pressed=true]{background:#2e373c;color:var(--ink)}
+#vc .supp-bor-day{min-height:36px;padding:0 12px;border:0;border-radius:18px;background:#23292c;color:var(--ink);font-size:13px;font-weight:550}
+#vc .supp-bor-day[aria-pressed=true]{background:var(--mint);color:#10251c;font-weight:600}
+#vc .supp-bor-day[aria-pressed=true]:before{content:'✓ '}
+#vc .supp-bor-day:disabled{opacity:.4}
+@media(max-width:390px){.supp-wrow{flex-wrap:wrap}.supp-dots,.supp-bor{width:100%;justify-content:flex-start}}
 #vc .more-goals{display:block;color:var(--mint);background:none;padding:0;min-height:36px;font-size:13px;border:none}
 </style>
 </head>
@@ -1330,27 +1350,110 @@ function vitaminPanel({sums,partial}){
   <details data-fold="compare"><summary>Ilości i zakres</summary>${numbers(true)}</details></details>`}
   </details>`;
 }
-const suppNames=['Magnez','Bor','E','K2','D3','B5','B2','B6','B1','Omega-3','Cholina','C','Jod','Selen','Kreatyna','Inulina','Glicyna','Tauryna','Cytrulina'];
+const SUPP_DAILY=[
+  {id:'magnez',label:'Magnez 200 mg'},
+  {id:'tauryna',label:'Tauryna 1 do 3 g'},
+  {id:'b1',label:'B1 150 mg'},
+  {id:'b2',label:'B2'},
+  {id:'b6',label:'B6'},
+  {id:'k2mk4',label:'K2 MK-4'},
+  {id:'selen',label:'Selen'},
+  {id:'kreatyna',label:'Kreatyna'}
+];
+const SUPP_WEEKLY=[
+  {id:'d3',label:'Witamina D3',note:'3 lub 4 razy w tygodniu',slots:4},
+  {id:'e',label:'Witamina E',note:'3 lub 4 razy w tygodniu',slots:4},
+  {id:'b5',label:'Witamina B5',note:'3 lub 4 razy w tygodniu',slots:4},
+  {id:'cynk',label:'Cynk 30 mg',note:'3 razy w tygodniu',slots:3},
+  {id:'omega3',label:'Omega 3 lub ryba',note:'2 lub 3 razy w tygodniu',slots:3},
+  {id:'jod',label:'Jod Lugola 1%',note:'3 do 5 razy w tygodniu, 1 kropla',slots:5}
+];
+const SUPP_OPTIONAL=[
+  {id:'c',label:'Witamina C'}
+];
+function suppWeekKey(dateStr){
+  const idx=(new Date(dateStr+'T12:00:00').getDay()+6)%7;
+  return 'supp-week-'+addDays(dateStr,-idx);
+}
+function suppDailyCount(dayList){
+  const set=new Set(dayList);
+  return SUPP_DAILY.filter(s=>set.has(s.id)).length;
+}
 function suppPanel(){
-  const done=readLocal('supp-'+gSel,[]);
-  return `<details class="fold" data-fold="supp"><summary>Suplementy · <span id="supp-count">${done.length}/${suppNames.length}</span></summary>
-  <div class="supp-list">${suppNames.map(n=>'<button type="button" data-supp="'+n+'" aria-pressed="'+done.includes(n)+'" '+(gSel>TODAY?'disabled':'')+'>'+n+'</button>').join('')}</div>
-  <p class="hint">Tylko zapis przyjęcia na tym urządzeniu. Bez wpływu na ocenę dnia.</p><output role="status"></output></details>`;
+  if(MAMA)return '';
+  const dayDone=readLocal('supp-day-'+gSel,[]);
+  const weekDone=readLocal(suppWeekKey(gSel),{});
+  const borPhase=readLocal('supp-bor-phase','take')==='break'?'break':'take';
+  const locked=gSel>TODAY;
+  const dailyHtml=SUPP_DAILY.map(s=>`<button type="button" data-supp-day="${s.id}" aria-pressed="${dayDone.includes(s.id)}" ${locked?'disabled':''}>${s.label}</button>`).join('');
+  const weeklyHtml=SUPP_WEEKLY.map(s=>{
+    const arr=Array.isArray(weekDone[s.id])?weekDone[s.id]:[];
+    const dots=Array.from({length:s.slots},(_,i)=>{
+      const on=arr.includes(i);
+      return `<button type="button" data-supp-week="${s.id}" data-slot="${i}" aria-pressed="${on}" aria-label="${s.label} raz ${i+1}" ${locked?'disabled':''}>${on?'✓':i+1}</button>`;
+    }).join('');
+    return `<div class="supp-wrow"><div class="supp-wmeta"><b>${s.label}</b><small>${s.note}</small></div><div class="supp-dots">${dots}</div></div>`;
+  }).join('');
+  const borOn=dayDone.includes('bor');
+  const borHtml=`<div class="supp-wrow"><div class="supp-wmeta"><b>Bor</b><small>2 tygodnie brania, 1 tydzień przerwy</small></div><div class="supp-bor"><div class="supp-phase" role="group" aria-label="Etap cyklu Boru"><button type="button" data-bor-phase="take" aria-pressed="${borPhase==='take'}">Biorę</button><button type="button" data-bor-phase="break" aria-pressed="${borPhase==='break'}">Przerwa</button></div><button type="button" class="supp-bor-day" data-supp-day="bor" aria-pressed="${borOn}" ${locked||borPhase==='break'?'disabled':''}>Dziś</button></div></div>`;
+  const optHtml=SUPP_OPTIONAL.map(s=>`<button type="button" data-supp-day="${s.id}" aria-pressed="${dayDone.includes(s.id)}" ${locked?'disabled':''}>${s.label}</button>`).join('');
+  return `<details class="fold" data-fold="supp"><summary>Suplementy · <span id="supp-count">${suppDailyCount(dayDone)}/${SUPP_DAILY.length}</span></summary>
+  <div class="supp-group">Codziennie</div>
+  <div class="supp-list">${dailyHtml}</div>
+  <div class="supp-group">W tygodniu</div>
+  <div class="supp-week">${weeklyHtml}${borHtml}</div>
+  <div class="supp-group">Według uznania</div>
+  <div class="supp-list">${optHtml}</div>
+  <p class="hint">Zapis lokalny na tym urządzeniu. Codzienne zerują się po zmianie daty, tygodniowe w poniedziałek.</p><output role="status"></output></details>`;
 }
 $('vc').addEventListener('click',e=>{
   const more=e.target.closest('[data-more-goals]');
   if(more){more.nextElementSibling.hidden=false;more.remove();return}
-  const btn=e.target.closest('[data-supp]');
-  if(MAMA||!btn||gSel>TODAY)return;
-  const panel=btn.closest('details'),key='supp-'+gSel;
-  const set=new Set(readLocal(key,[])),n=btn.dataset.supp;
-  if(set.has(n))set.delete(n);else set.add(n);
-  try{
-    localStorage.setItem(KEY+'-'+key,JSON.stringify([...set]));
-    btn.setAttribute('aria-pressed',String(set.has(n)));
-    $('supp-count').textContent=set.size+'/'+suppNames.length;
-    panel.querySelector('output').textContent='';
-  }catch{panel.querySelector('output').textContent='Nie udało się zapisać.'}
+  if(MAMA)return;
+  const dayBtn=e.target.closest('[data-supp-day]');
+  if(dayBtn){
+    if(gSel>TODAY||dayBtn.disabled)return;
+    const panel=dayBtn.closest('details'),key='supp-day-'+gSel;
+    const set=new Set(readLocal(key,[])),id=dayBtn.dataset.suppDay;
+    if(set.has(id))set.delete(id);else set.add(id);
+    try{
+      const arr=[...set];
+      localStorage.setItem(KEY+'-'+key,JSON.stringify(arr));
+      dayBtn.setAttribute('aria-pressed',String(set.has(id)));
+      $('supp-count').textContent=suppDailyCount(arr)+'/'+SUPP_DAILY.length;
+      panel.querySelector('output').textContent='';
+    }catch{panel.querySelector('output').textContent='Nie udało się zapisać.'}
+    return;
+  }
+  const weekBtn=e.target.closest('[data-supp-week]');
+  if(weekBtn){
+    if(gSel>TODAY||weekBtn.disabled)return;
+    const panel=weekBtn.closest('details'),key=suppWeekKey(gSel);
+    const data=readLocal(key,{});
+    const id=weekBtn.dataset.suppWeek,slot=Number(weekBtn.dataset.slot);
+    const set=new Set(Array.isArray(data[id])?data[id]:[]);
+    if(set.has(slot))set.delete(slot);else set.add(slot);
+    data[id]=[...set].sort((a,b)=>a-b);
+    try{
+      localStorage.setItem(KEY+'-'+key,JSON.stringify(data));
+      const on=set.has(slot);
+      weekBtn.setAttribute('aria-pressed',String(on));
+      weekBtn.textContent=on?'✓':String(slot+1);
+      panel.querySelector('output').textContent='';
+    }catch{panel.querySelector('output').textContent='Nie udało się zapisać.'}
+    return;
+  }
+  const phaseBtn=e.target.closest('[data-bor-phase]');
+  if(phaseBtn){
+    const panel=phaseBtn.closest('details'),phase=phaseBtn.dataset.borPhase==='break'?'break':'take';
+    try{
+      localStorage.setItem(KEY+'-supp-bor-phase',JSON.stringify(phase));
+      panel.querySelectorAll('[data-bor-phase]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.borPhase===phase)));
+      const borDay=panel.querySelector('.supp-bor-day');
+      if(borDay)borDay.disabled=gSel>TODAY||phase==='break';
+      panel.querySelector('output').textContent='';
+    }catch{panel.querySelector('output').textContent='Nie udało się zapisać.'}
+  }
 });
 $('vc').addEventListener('change',e=>{
   const el=e.target;
