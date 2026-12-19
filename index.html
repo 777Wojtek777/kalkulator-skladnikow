@@ -1370,8 +1370,7 @@ const SUPP_DAILY_RIGHT=[
 ];
 const SUPP_DAILY=[...SUPP_DAILY_LEFT,...SUPP_DAILY_RIGHT];
 const SUPP_WEEKLY=[
-  {id:'d3',label:'Witamina D3',note:'3 lub 4 razy w tygodniu',slots:4},
-  {id:'e',label:'Witamina E',note:'3 lub 4 razy w tygodniu',slots:4},
+  {id:'d3e',label:'Witamina D3 i E',note:'3 lub 4 razy w tygodniu',slots:4},
   {id:'b5',label:'Witamina B5',note:'3 lub 4 razy w tygodniu',slots:4},
   {id:'cynk',label:'Cynk 30 mg',note:'3 razy w tygodniu',slots:3},
   {id:'omega3',label:'Omega 3 lub ryba',note:'2 lub 3 razy w tygodniu',slots:3}
@@ -1407,7 +1406,7 @@ function suppPanel(){
   <div class="supp-group">Codziennie</div>
   <div class="supp-cols"><div class="supp-col">${leftHtml}</div><div class="supp-col">${rightHtml}</div></div>
   <div class="supp-group">W tygodniu</div>
-  <div class="supp-week">${weeklyHtml}${borHtml}</div>
+  <div class="supp-week">${borHtml}${weeklyHtml}</div>
   <p class="hint">Zapis lokalny na tym urządzeniu. Codzienne zerują się po zmianie daty, tygodniowe w poniedziałek.</p><output role="status"></output></details>`;
 }
 $('vc').addEventListener('click',e=>{
