@@ -469,6 +469,9 @@ const DANE = [
  // USDA: Jams and preserves (SR 19297): 278 kcal, 0,37 B, 0,07 T, 68,9 W, cukry 48,5. Rozbicie cukrów = szacunek (sacharoza częściowo rozłożona przy gotowaniu). Typowy dżem PL ma 40–60 g cukru – sprawdź etykietę.
  {id:'dzem_mal', n:'Dżem malinowy', kcal:278, p:0.4, f:0.1, c:68.9, glu:20, fru:22, suc:6.5},
  {id:'dzem_tr', n:'Dżem truskawkowy', kcal:278, p:0.4, f:0.1, c:68.9, glu:20, fru:22, suc:6.5},
+ // Łowicz, baza kalkulatorkalorii.net (23061, 7070), nie etykieta. Cukry = szacunek.
+ {id:'dzem_wis100', n:'Dżem wiśniowy 100% Łowicz', kcal:143, p:1, f:0.3, c:34, glu:14, fru:13, suc:3},
+ {id:'dzem_wis40', n:'Dżem wiśniowy 40% Łowicz', kcal:144, p:0.4, f:0.1, c:35, glu:11, fru:11, suc:9},
  // Etykieta Łowicz Powidła węgierkowe 290 g: https://deligro.pl/przetwory/powidla-wegierkowe-290-g-lowicz-2553
  {id:'pow_sl', n:'Powidła śliwkowe Łowicz', kcal:209, p:1.1, f:0.5, c:49},
  // Sól kuchenna: chlorek sodu, bez kcal, białka, tłuszczu i węglowodanów.
@@ -526,7 +529,7 @@ function calc(d,g){
     glu:v('glu')+v('suc')/2+v('lac')/2+v('starch')+v('glyc'),
     fru:v('fru')+v('suc')/2};
 }
-const STEP={cynamon:0.5,wat_wol:50,wat_dr:50,mie10:50,mie20:50,mlek4:500,mlek32:500,mlekS:100,maslo:5,ghee:5,ogkis:50,cukier:10,miod:15,jajko:1,zoltko:1,sm30:50,sm36:50,sokpom:500,kak_n:5,kak_a:5,ziem_g:50,ziem_s:50,banan:50,arbuz:100,kiwi:50,borowki:50,dakt:10,zel:5,woda:250,marchew:50,dzem_mal:10,dzem_tr:10,pow_sl:10,sol:1,jablko:50};
+const STEP={cynamon:0.5,wat_wol:50,wat_dr:50,mie10:50,mie20:50,mlek4:500,mlek32:500,mlekS:100,maslo:5,ghee:5,ogkis:50,cukier:10,miod:15,jajko:1,zoltko:1,sm30:50,sm36:50,sokpom:500,kak_n:5,kak_a:5,ziem_g:50,ziem_s:50,banan:50,arbuz:100,kiwi:50,borowki:50,dakt:10,zel:5,woda:250,marchew:50,dzem_mal:10,dzem_tr:10,dzem_wis100:10,dzem_wis40:10,pow_sl:10,sol:1,jablko:50};
 const fac=d=>d.pcs?d.pcs.g:(d.dens||1);
 const nu=d=>d.pcs?'szt.':d.dens?'ml':'g';
 function bump(id,dir){
@@ -557,7 +560,7 @@ if(MAMA){
   manual.innerHTML='<summary>Dodaj pojedyncze produkty</summary>';
   $('rows').before(manual);manual.append($('rows'));
 }else $('svo').onclick=()=>saveMeal(1);
-const SHORT={cynamon:'Cynamon',wat_wol:'Wątróbka wołowa',wat_dr:'Wątróbka drobiowa',mie10:'Mielone 10%',mie20:'Mielone 20%',mlek4:'Mleko 4%',mlek32:'Mleko 3,2%',mlekS:'Mleko surowe',maslo:'Masło',ghee:'Masło klarowane',ogkis:'Ogórki kiszone',cukier:'Cukier',miod:'Miód',jajko:'Jajko',zoltko:'Żółtko',sm30:'Śmietanka 30%',sm36:'Śmietanka 36%',sokpom:'Sok pomarańczowy',kak_n:'Kakao',kak_a:'Kakao alkalizowane',ziem_g:'Ziemniaki gotowane',ziem_s:'Ziemniaki surowe',banan:'Banan',arbuz:'Arbuz',kiwi:'Kiwi',borowki:'Borówki',dakt:'Daktyle suszone',zel:'Żelatyna',woda:'Woda',mlek4:'Mleko 4%',marchew:'Marchewka',dzem_mal:'Dżem malinowy',dzem_tr:'Dżem truskawkowy',pow_sl:'Powidła śliwkowe',sol:'Sól dodana',jablko:'Jabłko'};
+const SHORT={cynamon:'Cynamon',wat_wol:'Wątróbka wołowa',wat_dr:'Wątróbka drobiowa',mie10:'Mielone 10%',mie20:'Mielone 20%',mlek4:'Mleko 4%',mlek32:'Mleko 3,2%',mlekS:'Mleko surowe',maslo:'Masło',ghee:'Masło klarowane',ogkis:'Ogórki kiszone',cukier:'Cukier',miod:'Miód',jajko:'Jajko',zoltko:'Żółtko',sm30:'Śmietanka 30%',sm36:'Śmietanka 36%',sokpom:'Sok pomarańczowy',kak_n:'Kakao',kak_a:'Kakao alkalizowane',ziem_g:'Ziemniaki gotowane',ziem_s:'Ziemniaki surowe',banan:'Banan',arbuz:'Arbuz',kiwi:'Kiwi',borowki:'Borówki',dakt:'Daktyle suszone',zel:'Żelatyna',woda:'Woda',mlek4:'Mleko 4%',marchew:'Marchewka',dzem_mal:'Dżem malinowy',dzem_tr:'Dżem truskawkowy',dzem_wis100:'Dżem wiśnia 100%',dzem_wis40:'Dżem wiśnia 40%',pow_sl:'Powidła śliwkowe',sol:'Sól dodana',jablko:'Jabłko'};
 const VAR={mleko:{n:'Mleko',ids:MAMA?['mlek4','mlek32']:['mlek4','mlek32','mlekS'],labels:MAMA?['4%','3,2%']:['4%','3,2%','pełne surowe']},maslo:{n:'Masło',ids:['maslo','ghee'],labels:['zwykłe','klarowane']},mieso:{n:'Wołowina mielona',ids:['mie10','mie20'],labels:['10%','20%']},watr:{n:'Wątróbka',ids:['wat_dr','wat_wol'],labels:['drobiowa','wołowa']}};
 const selV={};
 const MILK_IDS=['mlek4','mlek32','mlekS'];
@@ -627,10 +630,10 @@ try{
   }
 }catch(e){}
 let {kcal:KCAL,weekly:WEEKLY,targets:TARGET}=goals;
-const GROUPS=[['Baza',['g:mieso','g:watr','zoltko','jajko']],['Owoce i warzywa · g',['banan','marchew','dakt','borowki','kiwi','arbuz','jablko','ziem_s']],['Napoje',['sokpom']],['Dodatki',['g:mleko','kak_n','ogkis','sm36']],['Do dobicia kcal',['g:maslo','cukier','miod','dzem_mal','dzem_tr','pow_sl','cynamon','zel']]];
+const GROUPS=[['Baza',['g:mieso','g:watr','zoltko','jajko']],['Owoce i warzywa · g',['banan','marchew','dakt','borowki','kiwi','arbuz','jablko','ziem_s']],['Napoje',['sokpom']],['Dodatki',['g:mleko','kak_n','ogkis','sm36']],['Do dobicia kcal',['g:maslo','cukier','miod','dzem_mal','dzem_tr',...(MAMA?[]:['dzem_wis100','dzem_wis40']),'pow_sl','cynamon','zel']]];
 if(MAMA){
   const shown=GROUPS.flatMap(g=>g[1]).flatMap(id=>id.startsWith('g:')?VAR[id.slice(2)].ids:[id]);
-  GROUPS.push(['Pozostałe produkty',DANE.filter(d=>!shown.includes(d.id)&&!['woda','sol'].includes(d.id)).map(d=>d.id)]);
+  GROUPS.push(['Pozostałe produkty',DANE.filter(d=>!shown.includes(d.id)&&!['woda','sol','dzem_wis100','dzem_wis40'].includes(d.id)).map(d=>d.id)]);
 }
 const VISIBLE=new Set(GROUPS.flatMap(g=>g[1]).flatMap(id=>id.startsWith('g:')?VAR[id.slice(2)].ids:[id]));
 const pendingCounters=rows.filter(r=>['woda','sol'].includes(r.id)&&!r.planSalt&&r.g>0);
@@ -1166,7 +1169,7 @@ const PRAL={
   wat_wol:17.19,wat_dr:13.85,mie10:9.19,mie20:7.91,mlek4:0.15,mlek32:0.15,mlekS:0.15,
   maslo:0.44,ghee:0.09,ogkis:-2.54,cukier:-0.06,miod:-0.93,jajko:9.54,zoltko:18.11,
   sm30:0.20,sm36:0.50,sokpom:-3.66,kak_n:-9.88,kak_a:-30.70,ziem_g:-6.05,ziem_s:-6.57,
-  banan:-6.94,arbuz:-2,kiwi:-5.62,borowki:-1.04,dakt:-11.91,marchew:-5.71,dzem_mal:-1.1,dzem_tr:-1.1,
+  banan:-6.94,arbuz:-2,kiwi:-5.62,borowki:-1.04,dakt:-11.91,marchew:-5.71,dzem_mal:-1.1,dzem_tr:-1.1,dzem_wis100:-3,dzem_wis40:-1.1,
   pow_sl:-1.1,jablko:-1.92,zel:41.76,woda:0,sol:0
 };
 const pralDate=()=>!MAMA&&new Date().getHours()<1?addDays(TODAY,-1):TODAY;
@@ -1261,6 +1264,8 @@ const MINERALS={
   marchew:[320,69], // 170393
   dzem_mal:[77,32], // 169641
   dzem_tr:[77,32], // 169641
+  dzem_wis100:[173,10], // szacunek: 173954
+  dzem_wis40:[77,32], // szacunek: 169641
   pow_sl:[77,32], // 169641
   sol:[8,38758], // 173468
   jablko:[107,1], // 171688
@@ -1300,6 +1305,8 @@ const MICRO={
   marchew:[12.0,0.045,33.0,35.0,0.066,0.058,0.983,0.273,0.138,2.5,19.0,0.0,835.0,5.9,0.0,0.66,13.2,0.012,0.0], // 170393 / 06214
   dzem_mal:[4.0,0.1,20.0,19.0,0.016,0.076,0.036,0.02,0.02,0.4,11.0,0.0,0.0,8.8,0.0,0.12,0.0,0.008,0.0], // 169641 / 07013
   dzem_tr:[4.0,0.1,20.0,19.0,0.016,0.076,0.036,0.02,0.02,0.4,11.0,0.0,0.0,8.8,0.0,0.12,0.0,0.008,0.0], // 169641 / 07013
+  dzem_wis100:[9.0,0.104,16.0,15.0,0.03,0.04,0.4,0.143,0.044,null,8.0,0.0,64.0,5.0,0.0,0.07,2.1,0.009,0.0], // szacunek: 173954, wit. C obniżona
+  dzem_wis40:[4.0,0.1,20.0,19.0,0.016,0.076,0.036,0.02,0.02,0.4,11.0,0.0,0.0,8.8,0.0,0.12,0.0,0.008,0.0], // szacunek: 169641
   pow_sl:[4.0,0.1,20.0,19.0,0.016,0.076,0.036,0.02,0.02,0.4,11.0,0.0,0.0,8.8,0.0,0.12,0.0,0.008,0.0], // 169641 / 07013
   sol:[1.0,0.03,24.0,0.0,0.0,0.0,0.0,0.0,0.0,0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0], // 173468 / 17012
   jablko:[5.0,0.027,6.0,11.0,0.017,0.026,0.091,0.061,0.041,0.7,3.0,0.0,3.0,4.6,0.0,0.18,2.2,0.001,0.0], // 171688 / 07176
