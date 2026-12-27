@@ -420,6 +420,9 @@ html{scroll-padding-top:205px}
 .me .food li{display:flex;gap:8px;align-items:baseline;min-height:36px;padding:7px 11px}
 .me .food li b{flex:0 0 52px;font-weight:700}
 .me .food li span{min-width:0;overflow-wrap:anywhere}
+.me .goals li{padding:14px 11px}
+.me .goals li+li{margin-top:8px}
+.me #vc .goals li small{color:inherit}
 .me .more .cell b{font:600 16px/1.25 Lexend}
 .me .more .nine{margin-top:12px}
 .me .more .level{padding:12px 11px}
@@ -1529,7 +1532,7 @@ const PRAL={
   cynamon:-19.31,
   wat_wol:17.19,wat_dr:13.85,mie10:9.19,mie20:7.91,mlek4:0.15,mlek32:0.15,mlekS:0.15,
   maslo:0.44,ghee:0.09,ogkis:-2.54,cukier:-0.06,miod:-0.93,jajko:9.54,zoltko:18.11,
-  sm30:0.20,sm36:0.50,sokpom:-3.66,kak_n:-9.88,kak_a:-30.70,ziem_g:-6.05,ziem_s:-6.57,
+  sm30:0.20,sm36:0.50,sokpom:MAMA?-3.66:-3.2,kak_n:-9.88,kak_a:-30.70,ziem_g:-6.05,ziem_s:-6.57,
   banan:-6.94,arbuz:-2,kiwi:-5.62,borowki:-1.04,dakt:-11.91,marchew:-5.71,dzem_mal:-1.1,dzem_tr:-1.1,dzem_wis100:-3,dzem_wis40:-1.1,
   pow_sl:-1.1,jablko:-1.92,zel:41.76,woda:0,sol:0,
   galareta:8.03,parowka:7.62,torcik:-4.28,barszcz:-2.22,pepsi:0.21,tiramisu:4.05,mleczko_kak:0.64,lindt_mik:-0.78,
@@ -1628,7 +1631,7 @@ const MINERALS={
   zoltko:[109,48], // 172184
   sm30:[97,34], // 170858
   sm36:[95,27], // 170859
-  sokpom:[200,1], // 169098
+  sokpom:MAMA?[200,1]:[178,2], // 169098, karton Wojtka: 169100
   kak_n:[1524,21], // 169593
   kak_a:[2509,19], // 169594
   ziem_g:[379,4], // 170438
@@ -1802,7 +1805,8 @@ const MICRO={
   zoltko:[5.0,0.077,129.0,390.0,0.176,0.528,0.024,2.99,0.35,65.0,146.0,1.95,381.0,0.0,5.4,2.58,0.7,0.177,371.0], // 172184 / 12010
   sm30:[7.0,0.007,69.0,61.0,0.024,0.125,0.042,0.259,0.028,1.2,4.0,0.2,279.0,0.6,0.6,0.88,2.7,0.031,274.0], // 170858 / 13014
   sm36:[7.0,0.011,66.0,58.0,0.02,0.188,0.064,0.495,0.035,1.2,4.0,0.16,411.0,0.6,1.6,0.92,3.2,0.066,405.0], // 170859 / 13014
-  sokpom:[11.0,0.044,11.0,17.0,0.09,0.03,0.4,0.19,0.04,0.7,30.0,0.0,10.0,50.0,0.0,0.04,0.1,0.002,0.0], // 169098 / 07042
+  sokpom:MAMA?[11.0,0.044,11.0,17.0,0.09,0.03,0.4,0.19,0.04,0.7,30.0,0.0,10.0,50.0,0.0,0.04,0.1,0.002,0.0]
+    :[11,0.042,11,17,0.046,0.039,0.28,0.195,0.076,0.7,19,0,2,33.6,0,0.2,0,0.002,0], // 169098 / 07042, karton Wojtka: 169100 / 07042
   kak_n:[499.0,3.788,128.0,734.0,0.078,0.241,2.185,0.254,0.118,null,32.0,0.0,0.0,0.0,0.0,0.1,2.5,0.293,0.0], // 169593 / -
   kak_a:[476.0,3.607,111.0,728.0,0.11,0.46,2.4,0.254,0.118,null,32.0,0.0,0.0,0.0,0.0,0.1,2.4,0.271,0.0], // 169594 / -
   ziem_g:[22.0,0.188,5.0,44.0,0.106,0.02,1.439,0.52,0.299,0.3,10.0,0.0,0.0,13.0,0.0,0.01,2.2,0.029,0.0], // 170438 / 02019
@@ -1975,7 +1979,7 @@ const ZINC={
   zoltko:2.3, // 172184
   sm30:0.25, // 170858
   sm36:0.24, // 170859
-  sokpom:0.05, // 169098
+  sokpom:MAMA?0.05:0.07, // 169098, karton Wojtka: 169100
   kak_n:6.81, // 169593
   kak_a:6.37, // 169594
   ziem_g:0.3, // 170438
@@ -2421,6 +2425,19 @@ function foodList(log,n){
   const title=n?`Skąd ${/^B\d/.test(n.name)?n.name:n.name.toLowerCase()} <small>${n.unit}</small>`:'Zjedzone <small>kcal</small>';
   return `<section class="food"><h2>${title}</h2><ul>${items||`<li>${n&&log.length?'Żaden produkt.':'Nic nie wpisane.'}</li>`}</ul></section>`;
 }
+// Cele produktów: dzienne z wybranego dnia, tygodniowe z jego tygodnia. Płyny i sól stoją już na górze.
+function goalList(log){
+  const rows=stats(log).items.filter(i=>!['woda','sol','plyny'].includes(i.k)).map(({k,v})=>{
+    const [min,max]=TARGET[k],unit=goalUnit(k);
+    return [unit==='ml'?Math.round(v/10)*10:+v.toFixed(1),tname(k).replace(/ \(.*/,''),(max>min?min+'–'+max:min)+' '+unit,v/min];
+  });
+  if(WEEKLY){
+    const days=[0,1,2,3,4,5,6].filter(i=>vOf(LOG[addDays(monday(gSel),i)],'wat_wol')>0).length;
+    rows.push([days,tname('wat_wol'),WEEKLY+' na tydzień',days/WEEKLY]);
+  }
+  return rows.length?`<section class="food goals"><h2>Cele <small>${rows.filter(r=>r[3]>=ENOUGH).length}/${rows.length}</small></h2><ul>${
+    rows.map(([v,name,goal,share])=>`<li class="level" ${level(share)}><b>${shortNum(v)}</b><span>${name} <small>z ${goal}</small></span></li>`).join('')}</ul></section>`:'';
+}
 function weekStrip(){
   const last=monday(TODAY),first=Object.keys(LOG).filter(k=>LOG[k]?.length).sort()[0]||TODAY,pages=[];
   for(let mon=monday(first<TODAY?first:TODAY);mon<=last;mon=addDays(mon,7)){
@@ -2467,7 +2484,8 @@ function renderDash(){
     ${foodList(log,KEY9.find(n=>n.name===look))}
     <section class="more"><h2>Reszta</h2><div class="three">${[['Magnez',0,0],['Fosfor',3,-1]].map(([name,i,digits])=>{const t=sumOf(log,id=>MICRO[id]?.[i]);return `<div class="cell">${cell(amount(t.sum,digits),'mg',name,t.low)}</div>`}).join('')}</div>
       <div class="nine">${vitamins}</div></section>
-    ${suppPanel()}</div>`;
+    ${suppPanel()}
+    ${goalList(log)}</div>`;
   if(open)root.querySelector('.fold').open=true;
   showWeek();
   if(active)root.querySelector(active)?.focus({preventScroll:true});
