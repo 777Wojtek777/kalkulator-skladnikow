@@ -397,7 +397,7 @@ html{scroll-padding-top:205px}
 @media(hover:hover) and (pointer:fine){.me .head>button{display:block}}
 .me .weeks{grid-row:2;grid-column:1/-1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
 .me .weeks::-webkit-scrollbar{display:none}
-.me .wk{flex:0 0 100%;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.25rem;scroll-snap-align:start}
+.me .wk{flex:0 0 100%;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.1875rem;scroll-snap-align:start}
 .me #vc .day-tile{height:3.75rem;padding:.4375rem .5rem .5rem;border:0;border-radius:.75rem;background:var(--card);font-size:.875rem;line-height:1.25;text-align:center}
 .me .day-tile b{display:block;font-size:1rem;font-weight:700}
 .me .day-tile .bar{margin-top:.25rem;height:.25rem}
@@ -415,7 +415,7 @@ html{scroll-padding-top:205px}
 .me #vc .facts small{margin-left:.25rem;letter-spacing:0}
 
 .me .ten{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
-.me .ten .panel{display:flex;flex-direction:column;justify-content:space-between;padding:.75rem .25rem .25rem}
+.me .ten .panel{padding:.75rem .25rem .25rem}
 .me #vc .ten h2{padding:0 .5rem .25rem}
 .me .ten .gauge{grid-template-columns:auto minmax(0,1fr);column-gap:.25rem;padding:.375rem .5rem .4375rem}
 .me .ten .gauge>span{grid-column:1/-1}
@@ -456,14 +456,14 @@ html{scroll-padding-top:205px}
 
 /* Komputer: wszystko rośnie razem z ekranem, układ zostaje ten sam. */
 @media(min-width:960px){
-  .me{--xl:3.25rem;--lg:1.75rem;font-size:clamp(16px,min(1.25vw,2vh),24px)}
+  .me{scrollbar-gutter:stable both-edges;--xl:3.25rem;--lg:1.75rem;font-size:clamp(16px,min(1.25vw,2vh),24px)}
   .me .w{max-width:88rem;padding:1.25rem 2rem 1.5rem}
   .me #vc{grid-template:"head head" auto "now eaten" auto "ten eaten" auto "ten goals" 1fr "supp rest" auto/minmax(0,1.7fr) minmax(0,1fr);gap:1rem}
   .me .head{grid-area:head;grid-template-columns:minmax(0,1fr) auto 27rem auto;margin:0}
   .me .weeks{grid-row:auto;grid-column:auto}
   .me .now{grid-area:now;gap:1rem}
   .me .now .gauge{--goal:5.75rem}
-  .me .ten{grid-area:ten;gap:1rem}
+  .me .ten{grid-area:ten;align-self:start;gap:1rem}
   .me .ten .panel{padding:.875rem .5rem .5rem}
   .me .ten .gauge{--goal:5.125rem;grid-template-columns:minmax(0,1fr) auto var(--goal);column-gap:.375rem;padding:.5rem}
   .me .ten .gauge>span{grid-column:auto}
@@ -474,8 +474,9 @@ html{scroll-padding-top:205px}
   .me .fold[data-fold=supp]{grid-area:supp}
   .me .fold[data-fold=rest]{grid-area:rest}
 }
-@media(min-width:1240px){
-  .me #vc{grid-template:"head head head" auto "now eaten goals" auto "ten eaten goals" 1fr "supp rest rest" auto/minmax(0,1.95fr) minmax(0,1fr) minmax(0,1.12fr)}
+@media(min-width:1260px){
+  .me #vc{grid-template:"head head head" auto "now eaten goals" auto "ten eaten goals" 1fr "supp rest rest" auto/minmax(0,1.85fr) minmax(0,1.06fr) minmax(0,1.1fr)}
+  .me .ten{align-self:stretch}
   .me #vc .rest-list{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 </style>
@@ -2396,7 +2397,7 @@ const mineral=(name,goal,per100,unit='mg')=>({name,goal,per100,unit});
 const micro=i=>id=>MICRO[id]?.[i];
 const vitamin=name=>{
   const i=vitNames.indexOf(name);
-  return {name,goal:refs()[i],unit:vitUnits[i].split(' ')[0],decimal:name[0]==='B',
+  return {name,goal:refs()[i],unit:vitUnits[i].split(' ')[0],decimal:/^B(1|2|3|5|6|12)$/.test(name),
     per100:id=>{const v=micro(i+4)(id);return name==='B3'&&v!=null?v+(micro(17)(id)||0)*1000/60:v}}; // B3 razem z tryptofanem
 };
 const MAIN=[
@@ -2412,7 +2413,7 @@ const KCAL_GOAL=KCAL||DEFAULT_GOALS.kcal;
 let look=''; // składnik, którego źródła pokazuje lista produktów
 const monday=k=>addDays(k,-((new Date(k+'T12:00:00').getDay()+6)%7));
 const plain=v=>v.toLocaleString('pl-PL',{maximumFractionDigits:1,useGrouping:false});
-// Ładne liczby: od 1000 do setek, od 100 do dziesiątek, mniejsze do całości. Tylko witaminy B mają jedną cyfrę po przecinku.
+// Ładne liczby: od 1000 do setek, od 100 do dziesiątek, mniejsze do całości. Jedną cyfrę po przecinku mają tylko witaminy B, bez B7 i B9 w µg.
 const nice=(v,decimal)=>{const step=v>=1000?100:v>=100?10:decimal?.1:1;return plain(Math.round(v/step)*step)};
 function sumOf(log,per100){
   let sum=0,low=false; // low: któryś produkt nie ma danych, więc suma jest dolną granicą
@@ -2436,7 +2437,7 @@ function dayScore(k){
   const done=TEN.filter(n=>sumOf(log,n.per100).sum>=ENOUGH*n.goal).length;
   return {kcal,done,word:done>=9&&kcal>=ENOUGH*KCAL_GOAL?'Git':done>=6?'Prawie git':k===TODAY?'Jedz dalej':'Lipa'};
 }
-const amountText=(id,g)=>nice(g/recipeFactor(id))+' '+recipeUnit(id);
+const amountText=(id,g)=>nice(g/recipeFactor(id))+'\u00a0'+recipeUnit(id);
 // Każdy produkt dnia raz, od największej wartości. Przy wybranym składniku tylko te, które coś dały, i te bez danych („?”).
 function foodList(log,n){
   const rows={},per100=n?n.per100:id=>byId[id].kcal,show=v=>n?nice(v,n.decimal):plain(Math.round(v));
