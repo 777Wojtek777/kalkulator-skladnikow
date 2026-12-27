@@ -371,6 +371,7 @@ html{scroll-padding-top:205px}
 .me :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 </style>
 <style id="me-dash">
+.me{scroll-padding-top:calc(12px + env(safe-area-inset-top))}
 .me .nav,.me #vk,.me #vp,.me #vz,.me #ve{display:none}
 .me .w{max-width:480px;padding:calc(14px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
 .me #vc{font-size:16px;line-height:1.25;color:var(--ink)}
@@ -387,7 +388,6 @@ html{scroll-padding-top:205px}
 .me .cell b{display:block;margin-bottom:3px;font:800 min(40px,10.7vw)/1 var(--num)}
 .me .cell b small{margin-left:2px;font-family:Lexend;vertical-align:super}
 .me div.cell small{color:var(--muted)}
-.me .main .cell small{color:inherit}
 .me .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 28px;padding:0 11px}
 .me .nine{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .me button.cell{padding:12px 0 12px 11px}
@@ -406,13 +406,15 @@ html{scroll-padding-top:205px}
 .me .main{padding:16px 0 14px}
 .me #vc .verdict{padding:0 11px;margin-bottom:14px;font:800 min(64px,16vw)/.9 var(--num);white-space:nowrap}
 .me .verdict b{font-size:min(40px,10.7vw);margin-left:6px}
-.me .main+.nine{margin-top:28px}
+.me #vc .kcal{padding:0 11px}
+.me .kcal b{margin-right:4px;font:800 min(40px,10.7vw)/1 var(--num)}
+.me .drinks{padding-top:14px}
+.me .drinks+.nine{margin-top:28px}
 
-.me section.three{padding-top:32px}
+.me .macro{padding-top:32px}
 .me .three p{grid-column:1/-1;color:var(--muted)}
 .me #vc .three>p{font-size:14px}
 .me .food,.me .more{margin-top:32px}
-.me .food{scroll-margin-top:14px}
 .me #vc .food h2,.me #vc .more h2{padding:0 11px 8px}
 .me h2 small,.me .food li small{color:var(--muted)}
 .me .food li{display:flex;gap:8px;align-items:baseline;min-height:36px;padding:7px 11px}
@@ -447,10 +449,10 @@ html{scroll-padding-top:205px}
 @media(min-width:900px){
   .me .w{max-width:1000px}
   .me #vc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:48px}
-  .me section.three{padding-top:28px}
+  .me .macro{padding-top:28px}
 }
 </style>
-<script>if(new URLSearchParams(location.search).get('profil')!=='mama'){document.documentElement.classList.add("me");document.querySelector("meta[name=theme-color]").content="#0e0e0f"}</script>
+<script>if(new URLSearchParams(location.search).get('profil')!=='mama'){document.documentElement.classList.add("me");document.title=document.querySelector("meta[name=apple-mobile-web-app-title]").content="Dashboard";document.querySelector("meta[name=theme-color]").content="#0e0e0f"}</script>
 </head>
 <body>
 <div class="w">
@@ -868,7 +870,14 @@ const save=()=>{try{localStorage.setItem(KEY+'-log',JSON.stringify(LOG));localSt
 const API='https://api.github.com/repos/777Wojtek777/kalkulator-skladnikow/contents/dane.json';
 const tok=()=>{try{return localStorage.getItem('gh-token')}catch(e){return null}};
 const dec=s=>decodeURIComponent(escape(atob(s.replace(/\n/g,''))));
-async function pull(){const h=tok()?{Authorization:'Bearer '+tok()}:{};const r=await fetch(API+'?ts='+Date.now(),{headers:h,cache:'no-store'});if(!r.ok)throw new Error('GET '+r.status);const j=await r.json();return JSON.parse(dec(j.content))}
+// API GitHuba pokazuje wpis od razu, ale bez tokenu ma limit zapytań na godzinę. Zapas to plik opublikowany razem ze stroną.
+async function pull(){
+  const r=await fetch(API+'?ts='+Date.now(),{headers:tok()?{Authorization:'Bearer '+tok()}:{},cache:'no-store'}).catch(()=>null);
+  if(r?.ok)return JSON.parse(dec((await r.json()).content));
+  const f=await fetch('dane.json?ts='+Date.now(),{cache:'no-store'});
+  if(!f.ok)throw new Error('GET '+f.status);
+  return f.json();
+}
 function merge(R){R=R||{};DEL=[...new Set(DEL.concat(R.del||[]))];const dset=new Set(DEL);
   const days=new Set(Object.keys(LOG).concat(Object.keys(R.log||{})));const out={};
   days.forEach(d=>{const m=new Map();(R.log&&R.log[d]||[]).concat(LOG[d]||[]).forEach(e=>{const k=ekey(e);if(!dset.has(k))m.set(k,e)});const a=[...m.values()].sort((x,y)=>(x.t||0)-(y.t||0));if(a.length)out[d]=a});
@@ -2398,18 +2407,19 @@ function amountText(id,g){
   const [n,u,digits]=unit==='ml'&&v>=999.5?[v/1000,'L',2]:[v,unit,v<10?1:0];
   return n.toLocaleString('pl-PL',{maximumFractionDigits:digits})+' '+u;
 }
-// Każdy produkt dnia raz, od największej wartości: kcal albo wybrany składnik.
+// Każdy produkt dnia raz, od największej wartości. Przy wybranym składniku tylko te, które coś dały, i te bez danych („?”).
 function foodList(log,n){
-  const rows={},per100=n?n.per100:id=>byId[id].kcal;
+  const rows={},per100=n?n.per100:id=>byId[id].kcal,show=v=>amount(v,Math.max(0,n?.digits??0));
   for(const e of log){
     if(!byId[e.id]||!e.g||e.recipeWater)continue;
     (rows[e.id+(e.o?'|inni':'')]??={id:e.id,o:e.o,g:0}).g+=e.g;
   }
   const items=Object.values(rows).map(r=>({...r,v:r.o||per100(r.id)==null?null:per100(r.id)*r.g/100}))
+    .filter(r=>!n||!r.o&&(r.v==null||/[1-9]/.test(show(r.v))))
     .sort((a,b)=>!!a.o-!!b.o||(b.v??-1)-(a.v??-1))
-    .map(r=>`<li><b>${r.o?'':r.v==null?'?':amount(r.v,Math.max(0,n?.digits??0))}</b><span>${SHORT[r.id]||byId[r.id].n} <small>${amountText(r.id,r.g)}${r.o?', inni':''}</small></span></li>`).join('');
+    .map(r=>`<li><b>${r.o?'':r.v==null?'?':show(r.v)}</b><span>${SHORT[r.id]||byId[r.id].n} <small>${amountText(r.id,r.g)}${r.o?', inni':''}</small></span></li>`).join('');
   const title=n?`Skąd ${/^B\d/.test(n.name)?n.name:n.name.toLowerCase()} <small>${n.unit}</small>`:'Zjedzone <small>kcal</small>';
-  return `<section class="food"><h2>${title}</h2><ul>${items||'<li>Nic nie wpisane.</li>'}</ul></section>`;
+  return `<section class="food"><h2>${title}</h2><ul>${items||`<li>${n&&log.length?'Żaden produkt.':'Nic nie wpisane.'}</li>`}</ul></section>`;
 }
 function weekStrip(){
   const last=monday(TODAY),first=Object.keys(LOG).filter(k=>LOG[k]?.length).sort()[0]||TODAY,pages=[];
@@ -2449,10 +2459,11 @@ function renderDash(){
     <header class="date"><h1>${date[0].toUpperCase()+date.slice(1)}</h1><button data-week="-1" aria-label="Poprzedni tydzień">‹</button><button data-week="1" aria-label="Następny tydzień">›</button></header>
     <nav class="weeks" aria-label="Dni">${weekStrip()}</nav>
     <section class="main level" ${level(day.share)}><p class="verdict">${day.word} <b>${day.done}/10</b></p>
-      <div class="three">${[[fmt(day.kcal,0),'kcal','z '+KCAL_GOAL],[shortNum(+(vOf(log,'plyny')/1000).toFixed(1)),'L','Płyny'],[shortNum(+vOf(log,'sol').toFixed(1)),'g','Sól']].map(x=>`<div class="cell">${cell(...x)}</div>`).join('')}</div></section>
+      <p class="kcal"><b>${fmt(day.kcal,0)}</b> z ${KCAL_GOAL} kcal</p></section>
+    <section class="three drinks">${[[shortNum(+(vOf(log,'plyny')/1000).toFixed(1)),'L','Płyny'],[shortNum(+vOf(log,'sol').toFixed(1)),'g','Sól']].map(x=>`<div class="cell">${cell(...x)}</div>`).join('')}</section>
     <section class="nine">${nine}</section></div>
   <div>
-    <section class="three">${[['p','Białko'],['f','Tłuszcz'],['c','Węgle']].map(([k,name])=>`<div class="cell">${cell(fmt(m[k],0),'g',name)}</div>`).join('')}<p>Glukoza ${fmt(m.glu,0)} g, fruktoza ${fmt(m.fru,0)} g</p></section>
+    <section class="three macro">${[['p','Białko'],['f','Tłuszcz'],['c','Węgle']].map(([k,name])=>`<div class="cell">${cell(fmt(m[k],0),'g',name)}</div>`).join('')}<p>Glukoza ${fmt(m.glu,0)} g, fruktoza ${fmt(m.fru,0)} g</p></section>
     ${foodList(log,KEY9.find(n=>n.name===look))}
     <section class="more"><h2>Reszta</h2><div class="three">${[['Magnez',0,0],['Fosfor',3,-1]].map(([name,i,digits])=>{const t=sumOf(log,id=>MICRO[id]?.[i]);return `<div class="cell">${cell(amount(t.sum,digits),'mg',name,t.low)}</div>`}).join('')}</div>
       <div class="nine">${vitamins}</div></section>
@@ -2468,12 +2479,12 @@ if(!MAMA){
     if(b.dataset.week){const w=$('vc').querySelector('.weeks');w.scrollLeft+=Number(b.dataset.week)*w.clientWidth;return}
     look=look===b.dataset.look?'':b.dataset.look;
     renderDash();
-    const list=$('vc').querySelector('.food');
-    if(look&&list.getBoundingClientRect().top>innerHeight*.7)list.scrollIntoView();
+    // Kafelki zostają na ekranie, a lista źródeł wchodzi pod nie. Powrót niczego nie przesuwa.
+    if(look&&$('vc').querySelector('.food').getBoundingClientRect().top>innerHeight*.7)$('vc').querySelector('.nine').scrollIntoView();
   });
   new ResizeObserver(showWeek).observe($('vc'));
   // Po dłuższej przerwie rzut oka zawsze zaczyna się od dzisiaj.
-  let away=0;
+  let away=Date.now();
   document.addEventListener('visibilitychange',()=>{
     if(document.visibilityState==='hidden'){away=Date.now();return}
     if(Date.now()-away>6e5){gSel=TODAY=dkey(Date.now());look='';renderDash();scrollTo(0,0)}
