@@ -481,7 +481,26 @@ const DANE = [
  // Woda: 0 kcal, liczona w płynach (1 ml = 1 g).
  {id:'woda', n:'Woda', kcal:0, p:0, f:0, c:0, dens:1},
  // USDA: Gelatins dry powder unsweetened: 335 kcal, 85,6 B, 0,1 T, 0 W.
- {id:'zel', n:'Żelatyna (sucha)', kcal:335, p:85.6, f:0.1, c:0}
+ {id:'zel', n:'Żelatyna (sucha)', kcal:335, p:85.6, f:0.1, c:0},
+ // Tylko profil Wojtka. Źródła: tabela produkty_pomocnicze w OpenBot.
+ ...(MAMA?[]:[
+  // Szacunek: 60% mięsa z szyjek (USDA 172384), 40% wywaru z 2% żelatyny. Sól osobno.
+  {id:'galareta', n:'Galareta z szyjek 60/40', kcal:110, p:15.4, f:4.9, c:0},
+  // Szacunek z etykiety podobnej parówki.
+  {id:'parowka', n:'Parówka drobiowa 91%', kcal:188, p:15, f:14, c:0.5},
+  // Etykieta Kopernik.
+  {id:'torcik', n:'Torcik piernikowy rumowy Kopernik', kcal:359, p:4.1, f:7.7, c:66, suc:38},
+  // Szacunek: makro Hortex.
+  {id:'barszcz', n:'Barszcz z kartonu', kcal:36, p:0.8, f:0, c:8, suc:7, dens:1},
+  // Etykieta Pepsi PL.
+  {id:'pepsi', n:'Pepsi (28 kcal)', kcal:28, p:0, f:0, c:7, suc:7, dens:1},
+  // Szacunek: mascarpone 750 g, 8 żółtek, cukier 165 g, 30 biszkoptów po 8 g = ok. 1300 g, 5040 kcal. 1/8 = 162 g, 1/6 = 217 g.
+  {id:'tiramisu', n:'Tiramisu domowe (całe ok. 1300 g)', kcal:388, p:5.9, f:27.4, c:29.8, suc:20, lac:2.3, starch:6.5},
+  // 400 kcal w sztuce podał Wojtek. Masa 125 g i makro = szacunek.
+  {id:'mleczko_kak', n:'Mleczko zagęszczone kakaowe', kcal:320, p:7.2, f:8, c:55, suc:44, lac:10, pcs:{name:'szt. (400 kcal)', g:125}},
+  // Szacunek, czekolada mleczna, bez etykiety.
+  {id:'lindt_mik', n:'Mikołaj czekoladowy Lindt', kcal:540, p:7, f:31, c:57, suc:45, lac:8}
+ ])
 ];
 const KEY='kalkulator-skladnikow-v2'+(MAMA?'-mama':'');
 if(MAMA){
@@ -529,7 +548,7 @@ function calc(d,g){
     glu:v('glu')+v('suc')/2+v('lac')/2+v('starch')+v('glyc'),
     fru:v('fru')+v('suc')/2};
 }
-const STEP={cynamon:0.5,wat_wol:50,wat_dr:50,mie10:50,mie20:50,mlek4:500,mlek32:500,mlekS:100,maslo:5,ghee:5,ogkis:50,cukier:10,miod:15,jajko:1,zoltko:1,sm30:50,sm36:50,sokpom:500,kak_n:5,kak_a:5,ziem_g:50,ziem_s:50,banan:50,arbuz:100,kiwi:50,borowki:50,dakt:10,zel:5,woda:250,marchew:50,dzem_mal:10,dzem_tr:10,dzem_wis100:10,dzem_wis40:10,pow_sl:10,sol:1,jablko:50};
+const STEP={cynamon:0.5,wat_wol:50,wat_dr:50,mie10:50,mie20:50,mlek4:500,mlek32:500,mlekS:100,maslo:5,ghee:5,ogkis:50,cukier:10,miod:15,jajko:1,zoltko:1,sm30:50,sm36:50,sokpom:500,kak_n:5,kak_a:5,ziem_g:50,ziem_s:50,banan:50,arbuz:100,kiwi:50,borowki:50,dakt:10,zel:5,woda:250,marchew:50,dzem_mal:10,dzem_tr:10,dzem_wis100:10,dzem_wis40:10,pow_sl:10,sol:1,jablko:50,galareta:100,parowka:50,torcik:30,barszcz:250,pepsi:250,tiramisu:50,mleczko_kak:1,lindt_mik:10};
 const fac=d=>d.pcs?d.pcs.g:(d.dens||1);
 const nu=d=>d.pcs?'szt.':d.dens?'ml':'g';
 function bump(id,dir){
@@ -560,7 +579,7 @@ if(MAMA){
   manual.innerHTML='<summary>Dodaj pojedyncze produkty</summary>';
   $('rows').before(manual);manual.append($('rows'));
 }else $('svo').onclick=()=>saveMeal(1);
-const SHORT={cynamon:'Cynamon',wat_wol:'Wątróbka wołowa',wat_dr:'Wątróbka drobiowa',mie10:'Mielone 10%',mie20:'Mielone 20%',mlek4:'Mleko 4%',mlek32:'Mleko 3,2%',mlekS:'Mleko surowe',maslo:'Masło',ghee:'Masło klarowane',ogkis:'Ogórki kiszone',cukier:'Cukier',miod:'Miód',jajko:'Jajko',zoltko:'Żółtko',sm30:'Śmietanka 30%',sm36:'Śmietanka 36%',sokpom:'Sok pomarańczowy',kak_n:'Kakao',kak_a:'Kakao alkalizowane',ziem_g:'Ziemniaki gotowane',ziem_s:'Ziemniaki surowe',banan:'Banan',arbuz:'Arbuz',kiwi:'Kiwi',borowki:'Borówki',dakt:'Daktyle suszone',zel:'Żelatyna',woda:'Woda',mlek4:'Mleko 4%',marchew:'Marchewka',dzem_mal:'Dżem malinowy',dzem_tr:'Dżem truskawkowy',dzem_wis100:'Dżem wiśnia 100%',dzem_wis40:'Dżem wiśnia 40%',pow_sl:'Powidła śliwkowe',sol:'Sól dodana',jablko:'Jabłko'};
+const SHORT={cynamon:'Cynamon',wat_wol:'Wątróbka wołowa',wat_dr:'Wątróbka drobiowa',mie10:'Mielone 10%',mie20:'Mielone 20%',mlek4:'Mleko 4%',mlek32:'Mleko 3,2%',mlekS:'Mleko surowe',maslo:'Masło',ghee:'Masło klarowane',ogkis:'Ogórki kiszone',cukier:'Cukier',miod:'Miód',jajko:'Jajko',zoltko:'Żółtko',sm30:'Śmietanka 30%',sm36:'Śmietanka 36%',sokpom:'Sok pomarańczowy',kak_n:'Kakao',kak_a:'Kakao alkalizowane',ziem_g:'Ziemniaki gotowane',ziem_s:'Ziemniaki surowe',banan:'Banan',arbuz:'Arbuz',kiwi:'Kiwi',borowki:'Borówki',dakt:'Daktyle suszone',zel:'Żelatyna',woda:'Woda',mlek4:'Mleko 4%',marchew:'Marchewka',dzem_mal:'Dżem malinowy',dzem_tr:'Dżem truskawkowy',dzem_wis100:'Dżem wiśnia 100%',dzem_wis40:'Dżem wiśnia 40%',pow_sl:'Powidła śliwkowe',sol:'Sól dodana',jablko:'Jabłko',galareta:'Galareta z szyjek',parowka:'Parówka',torcik:'Torcik piernikowy',barszcz:'Barszcz',pepsi:'Pepsi',tiramisu:'Tiramisu',mleczko_kak:'Mleczko kakaowe',lindt_mik:'Mikołaj Lindt'};
 const VAR={mleko:{n:'Mleko',ids:MAMA?['mlek4','mlek32']:['mlek4','mlek32','mlekS'],labels:MAMA?['4%','3,2%']:['4%','3,2%','pełne surowe']},maslo:{n:'Masło',ids:['maslo','ghee'],labels:['zwykłe','klarowane']},mieso:{n:'Wołowina mielona',ids:['mie10','mie20'],labels:['10%','20%']},watr:{n:'Wątróbka',ids:['wat_dr','wat_wol'],labels:['drobiowa','wołowa']}};
 const selV={};
 const MILK_IDS=['mlek4','mlek32','mlekS'];
@@ -630,7 +649,7 @@ try{
   }
 }catch(e){}
 let {kcal:KCAL,weekly:WEEKLY,targets:TARGET}=goals;
-const GROUPS=[['Baza',['g:mieso','g:watr','zoltko','jajko']],['Owoce i warzywa · g',['banan','marchew','dakt','borowki','kiwi','arbuz','jablko','ziem_s']],['Napoje',['sokpom']],['Dodatki',['g:mleko','kak_n','ogkis','sm36']],['Do dobicia kcal',['g:maslo','cukier','miod','dzem_mal','dzem_tr',...(MAMA?[]:['dzem_wis100','dzem_wis40']),'pow_sl','cynamon','zel']]];
+const GROUPS=[['Baza',['g:mieso','g:watr','zoltko','jajko']],['Owoce i warzywa · g',['banan','marchew','dakt','borowki','kiwi','arbuz','jablko','ziem_s']],['Napoje',['sokpom']],['Dodatki',['g:mleko','kak_n','ogkis','sm36']],['Do dobicia kcal',['g:maslo','cukier','miod','dzem_mal','dzem_tr',...(MAMA?[]:['dzem_wis100','dzem_wis40']),'pow_sl','cynamon','zel']],...(MAMA?[]:[['Gotowe',['galareta','parowka','torcik','barszcz','pepsi','tiramisu','mleczko_kak','lindt_mik']]])];
 if(MAMA){
   const shown=GROUPS.flatMap(g=>g[1]).flatMap(id=>id.startsWith('g:')?VAR[id.slice(2)].ids:[id]);
   GROUPS.push(['Pozostałe produkty',DANE.filter(d=>!shown.includes(d.id)&&!['woda','sol','dzem_wis100','dzem_wis40'].includes(d.id)).map(d=>d.id)]);
@@ -1170,7 +1189,8 @@ const PRAL={
   maslo:0.44,ghee:0.09,ogkis:-2.54,cukier:-0.06,miod:-0.93,jajko:9.54,zoltko:18.11,
   sm30:0.20,sm36:0.50,sokpom:-3.66,kak_n:-9.88,kak_a:-30.70,ziem_g:-6.05,ziem_s:-6.57,
   banan:-6.94,arbuz:-2,kiwi:-5.62,borowki:-1.04,dakt:-11.91,marchew:-5.71,dzem_mal:-1.1,dzem_tr:-1.1,dzem_wis100:-3,dzem_wis40:-1.1,
-  pow_sl:-1.1,jablko:-1.92,zel:41.76,woda:0,sol:0
+  pow_sl:-1.1,jablko:-1.92,zel:41.76,woda:0,sol:0,
+  galareta:8.03,parowka:7.62,torcik:-4.28,barszcz:-2.22,pepsi:0.21,tiramisu:3.52,mleczko_kak:0.73,lindt_mik:-0.78
 };
 const pralDate=()=>!MAMA&&new Date().getHours()<1?addDays(TODAY,-1):TODAY;
 const pralText=value=>(value>=0.005?'+':'')+fmt(Math.abs(value)<0.005?0:value,2);
@@ -1271,6 +1291,14 @@ const MINERALS={
   jablko:[107,1], // 171688
   woda:[0,2], // 174158
   zel:[16,196], // 169599
+  galareta:[84,40], // szacunek
+  parowka:[202,760], // szacunek
+  torcik:[312,84], // szacunek
+  barszcz:[137,354], // szacunek
+  pepsi:[5,2], // szacunek
+  tiramisu:[67,56], // szacunek
+  mleczko_kak:[371,127], // szacunek
+  lindt_mik:[372,79], // szacunek
 };
 // USDA SR Legacy (FDC) / MEXT 2023 (BIOT). 100 g, mleko bez wzbogacania.
 // Mg Cu Ca P | B1 B2 niacyna B5 B6 biotyna foliany DFE B12 A RAE C D E K1 | tryptofan g, retinol µg
@@ -1312,6 +1340,14 @@ const MICRO={
   jablko:[5.0,0.027,6.0,11.0,0.017,0.026,0.091,0.061,0.041,0.7,3.0,0.0,3.0,4.6,0.0,0.18,2.2,0.001,0.0], // 171688 / 07176
   woda:[2.0,0.007,10.0,0.0,0.0,0.0,0.0,0.0,0.0,0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0,0.0], // 174158 / -
   zel:[22.0,2.161,55.0,39.0,0.025,0.23,0.085,0.125,0.007,0.4,30.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0], // 169599 / 11198
+  galareta:[9.8,0.095,26.8,77.1,0.028,0.172,2.374,0.404,0.096,2,3.8,0.1,21.6,0,0.06,0.16,2.2,null,null], // szacunek
+  parowka:[20,0.078,74,162,0.057,0.257,4.687,1.06,0.323,null,7,0.54,0,0,0.5,0.22,0,null,0], // szacunek
+  torcik:[55,0.282,48.4,62.8,0.096,0.111,0.905,0.221,0.1,null,19.3,0.06,6.6,3.6,0,0.13,1.2,null,null], // szacunek
+  barszcz:[10.4,0.033,7.2,17.1,0.012,0.018,0.149,0.065,0.03,null,36,0,0.9,1.6,0,0.02,0.1,null,0], // szacunek
+  pepsi:[0,0.007,1,9,0,0,0,0,0,null,0,0,0,0,0,0,0,0,0], // szacunek
+  tiramisu:[4.594,0.015,52.401,76.756,0.031,0.167,0.04,0.618,0.059,7.907,18.514,0.309,279.438,0.346,1.523,0.817,1.924,0.058,274.866], // szacunek: żółtka i śmietanka
+  mleczko_kak:[26,0.015,284,253,0.09,0.416,0.21,0.75,0.051,null,11,0.44,74,2.6,0.2,0.16,0.6,0.112,73], // szacunek
+  lindt_mik:[63,0.491,189,208,0.112,0.298,0.386,0.472,0.036,null,12,0.75,59,0,0,0.51,5.7,null,null], // szacunek
 };
 const vitNames=['B1','B2','B3','B5','B6','B7','B9','B12','A','C','D','E','K'];
 const vitUnits=['mg','mg','mg NE','mg','mg','µg','µg DFE','µg','µg RAE','mg','µg','mg','µg'];
