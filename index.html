@@ -439,7 +439,16 @@ html{scroll-padding-top:205px}
 .me #vc .fold>summary span{color:var(--muted);font-weight:400}
 .me #vc .rest-list{display:grid;grid-template-columns:minmax(0,1fr);gap:.75rem 2rem;padding:.25rem 0 1rem}
 .me #vc .supp-group{margin:.5rem 0 .25rem;font-size:.875rem;font-weight:400;color:var(--muted);letter-spacing:0}
+.me #vc .supp-cols{align-items:start}
+.me #vc .supp-col .supp-group{margin:0}
 .me #vc .supp-col{gap:.5rem}
+.me #vc .supp-col .supp-wrow{flex-direction:column;align-items:stretch;gap:.5rem;padding:.5rem 0}
+.me #vc .supp-col .supp-wmeta{flex:none}
+.me #vc .supp-col .supp-bor{display:flex;flex-direction:column;align-items:stretch;width:100%;gap:.5rem}
+.me #vc .supp-col .supp-phase{display:grid;grid-template-columns:1fr 1fr}
+.me #vc .supp-col .supp-phase button{padding:0 .25rem;text-align:center;white-space:nowrap;font-size:.875rem;background:none}
+.me #vc .supp-col .supp-phase button[aria-pressed=true]{background:var(--done)}
+.me #vc .supp-col .supp-bor-day{text-align:left}
 .me #vc .supp-col:first-child{padding-right:.25rem}
 .me #vc .supp-col:last-child{padding-left:.25rem;border:0}
 .me #vc .supp-col button{min-height:3rem;padding:.5rem .75rem;font-size:1rem;text-wrap:balance;background:var(--track);border-radius:.625rem}
@@ -2212,20 +2221,19 @@ function vitaminPanel({sums,partial}){
   </details>`;
 }
 const SUPP_DAILY_LEFT=[
-  {id:'tauryna',label:'Tauryna 2 g'},
-  {id:'b1',label:'B1'},
-  {id:'k2mk4',label:'K2 MK-4'}
-];
-const SUPP_DAILY_RIGHT=[
-  {id:'magnez',label:'Magnez'},
+  {id:'tks',label:'Tauryna 2 g, kreatyna, sól'},
+  {id:'b1b6',label:'B1 i B6'},
   {id:'b2',label:'B2'},
-  {id:'b6',label:'B6'},
+  {id:'k2mk4',label:'K2'},
   {id:'selen',label:'Selen i jod'},
   {id:'c',label:'Witamina C'}
 ];
+const SUPP_DAILY_RIGHT=[
+  {id:'magnez',label:'Magnez 100 mg'}
+];
 const SUPP_DAILY=[...SUPP_DAILY_LEFT,...SUPP_DAILY_RIGHT];
 const SUPP_WEEKLY=[
-  {id:'d3',label:'Witamina D3',note:'2 razy w tygodniu, z K2 MK-4',slots:2},
+  {id:'d3',label:'Witamina D3',note:'2 razy w tygodniu, z K2',slots:2},
   {id:'e',label:'Witamina E',note:'5 razy w tygodniu, z B5',slots:5},
   {id:'b5',label:'Witamina B5',note:'5 razy w tygodniu, z E',slots:5},
   {id:'cynk',label:'Cynk',note:'4 razy w tygodniu, z witaminą C',slots:4},
@@ -2259,10 +2267,9 @@ function suppPanel(){
   const borOn=dayDone.includes('bor');
   const borHtml=`<div class="supp-wrow"><div class="supp-wmeta"><b>Bor</b><small>2 tygodnie brania, 1 tydzień przerwy</small></div><div class="supp-bor"><div class="supp-phase" role="group" aria-label="Etap cyklu Boru"><button type="button" data-bor-phase="take" aria-pressed="${borPhase==='take'}">Biorę</button><button type="button" data-bor-phase="break" aria-pressed="${borPhase==='break'}">Przerwa</button></div><button type="button" class="supp-bor-day" data-supp-day="bor" aria-pressed="${borOn}" ${locked||borPhase==='break'?'disabled':''}>Dziś</button></div></div>`;
   return `<details class="fold" data-fold="supp"><summary>Suplementy <span id="supp-count">${suppDailyCount(dayDone)}/${SUPP_DAILY.length}</span></summary>
-  <div class="supp-group">Codziennie</div>
-  <div class="supp-cols"><div class="supp-col">${leftHtml}</div><div class="supp-col">${rightHtml}</div></div>
-  <div class="supp-group">W tygodniu</div>
-  <div class="supp-week">${borHtml}${weeklyHtml}</div>
+  <div class="supp-cols"><div class="supp-col"><div class="supp-group">Dzień</div>${leftHtml}${borHtml}</div><div class="supp-col"><div class="supp-group">Wieczór</div>${rightHtml}</div></div>
+  <div class="supp-group">Cyklicznie</div>
+  <div class="supp-week">${weeklyHtml}</div>
   <output role="status"></output></details>`;
 }
 $('vc').addEventListener('click',e=>{
