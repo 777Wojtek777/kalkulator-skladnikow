@@ -2434,14 +2434,13 @@ const vitamin=name=>{
 const added=(name,goal,id)=>mineral(name,goal,x=>x===id?100:0,'g'); // to, co dyktowane w gramach
 const MAIN=[
   ['Minerały',[mineral('Potas',8000,id=>MINERALS[id]?.[0]),mineral('Sód',null,id=>MINERALS[id]?.[1]),mineral('Magnez',420,micro(0)),
-    mineral('Wapń',1800,micro(2)),mineral('Cynk',15,id=>ZINC[id]),mineral('Miedź',3000,id=>{const v=micro(1)(id);return v==null?v:v*1000},'µg'),
+    mineral('Wapń',1800,micro(2)),mineral('Fosfor',null,micro(3)),mineral('Cynk',15,id=>ZINC[id]),mineral('Miedź',3000,id=>{const v=micro(1)(id);return v==null?v:v*1000},'µg'),
     added('Sól',15,'sol'),{...added('Kreatyna',10,'kreatyna'),min:5},added('Tauryna',2,'tauryna')]],
   ['Witaminy',['A','B1','B2','B6','B9'].map(vitamin)]
 ];
 const TEN=MAIN.flatMap(([,list])=>list);
 const GOALED=TEN.filter(n=>n.goal); // tylko te liczą się do wyniku
 const MORE_VITS=['B3','B5','B7','B12','C','D','E','K'].map(vitamin); // schowane w panelu Witaminy
-const REST=[mineral('Fosfor',null,micro(3))];
 const fullName=n=>/^[ACDEK]$/.test(n.name)?'Witamina '+n.name:n.name;
 const ENOUGH=.95; // tylko kalorie: 95% celu liczy się jako osiągnięty. Minima Wojtka liczą się od 100%.
 const KCAL_GOAL=KCAL||DEFAULT_GOALS.kcal;
@@ -2534,7 +2533,6 @@ function renderDash(){
     const x=measure(log,n);
     return `<button class="gauge lead" data-look="${n.name}" aria-pressed="${look===n.name}" aria-label="${fullName(n)}, ${x.value}${n.goal?' z':''} ${x.goal}">${gauge(n.name,x.value,x.goal,x.share,x.ok,x.mark)}</button>`;
   }).join('')}${title==='Witaminy'?`<details class="more" data-fold="vits"><summary>Więcej</summary><ul>${MORE_VITS.map(n=>{const x=measure(log,n);return `<li class="gauge">${gauge(fullName(n),x.value,x.goal,x.share,x.ok)}</li>`}).join('')}</ul></details>`:''}</div>`).join('');
-  const rest=REST.map(n=>{const x=measure(log,n);return `<li class="gauge">${gauge(fullName(n),x.value,x.goal,x.share,x.ok)}</li>`}).join('');
   // Odświeżenie nie zamyka zakładek i nie gubi fokusu.
   const open=[...root.querySelectorAll('details[data-fold][open]')].map(x=>x.dataset.fold);
   const active=root.contains(document.activeElement)?[...document.activeElement.attributes].filter(a=>a.name.startsWith('data-')).map(a=>`[${a.name}="${a.value}"]`).join(''):'';
@@ -2546,8 +2544,7 @@ function renderDash(){
     <section class="ten">${ten}</section>
     ${foodList(log,TEN.find(n=>n.name===look))}
     ${suppPanel()}
-    ${goalList(log)}
-    <details class="fold" data-fold="rest"><summary>Reszta <span>minerały</span></summary><ul class="rest-list">${rest}</ul></details>`;
+    ${goalList(log)}`;
   for(const x of root.querySelectorAll('details[data-fold]'))x.open=open.includes(x.dataset.fold);
   showWeek();
   if(active)root.querySelector(active)?.focus({preventScroll:true});
