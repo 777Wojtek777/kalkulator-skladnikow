@@ -481,17 +481,15 @@ html{scroll-padding-top:205px}
 /* Komputer: wszystko rośnie razem z ekranem, układ zostaje ten sam. */
 @media(min-width:960px){
   .me{scrollbar-gutter:stable both-edges;--xl:3.25rem;--lg:1.75rem;font-size:clamp(16px,min(1.25vw,2vh),24px)}
-  .me .w{max-width:88rem;padding:1rem 2rem .75rem}
+  .me .w{max-width:88rem;padding:1.25rem 2rem 1.5rem}
   .me #vc{grid-template:"head head" auto "now eaten" auto "ten eaten" auto "ten goals" 1fr "supp rest" auto/minmax(0,1.7fr) minmax(0,1fr);gap:1rem}
   .me .head{grid-area:head;grid-template-columns:minmax(0,1fr) auto 27rem auto;margin:0}
   .me .weeks{grid-row:auto;grid-column:auto}
   .me .now{grid-area:now;gap:1rem}
   .me .now .gauge{--goal:5.75rem}
-  .me .ten{grid-area:ten;align-self:start;gap:.625rem;grid-template-columns:minmax(0,1fr)}
-  .me .ten .panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:.5rem;align-content:start}
-  .me .ten .panel h2{grid-column:1/-1}
-  .me .ten .panel{padding:.5rem .5rem .25rem}
-  .me .ten .gauge{--goal:5.125rem;grid-template-columns:minmax(0,1fr) auto var(--goal);column-gap:.375rem;padding:.0625rem .5rem .1875rem}
+  .me .ten{grid-area:ten;align-self:start;gap:1rem}
+  .me .ten .panel{padding:.875rem .5rem .5rem}
+  .me .ten .gauge{--goal:5.125rem;grid-template-columns:minmax(0,1fr) auto var(--goal);column-gap:.375rem;padding:.25rem .5rem .3125rem}
   .me .ten .gauge>span{grid-column:auto}
   .me .lead>span,.me #vc .lead small{font-size:1rem}
   .me .eaten{grid-area:eaten}
