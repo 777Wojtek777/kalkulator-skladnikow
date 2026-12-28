@@ -452,7 +452,6 @@ html{scroll-padding-top:205px}
 .me #vc .supp-group{margin:.5rem 0 .25rem;font-size:.875rem;font-weight:400;color:var(--muted);letter-spacing:0}
 .me .supp-day{margin-left:auto;color:var(--muted);font-weight:400;font-size:.875rem}
 .me .counters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;align-items:start}
-.me .counters .goals{grid-column:1/-1}
 .me .side{display:flex;flex-direction:column;gap:.5rem;min-width:0}
 .me #vc .counters .panel{padding:.75rem .625rem}
 .me #vc .counters h2{padding:0 0 .25rem;font-size:.875rem;font-weight:400;color:var(--muted)}
@@ -496,6 +495,20 @@ html{scroll-padding-top:205px}
 .me #vc .counters{align-items:stretch}
 .me #vc .counters .gauge{padding:.125rem 0}
 .me #vc .counters .gauge .bar{margin-top:.125rem}
+.me .main,.me .side{display:flex;flex-direction:column;gap:.5rem;min-width:0}
+.me #vc .daily-goals h2{font-size:.875rem;font-weight:400;color:var(--muted);padding-bottom:.375rem}
+.me .tabs{display:flex;gap:1.25rem;margin-bottom:.5rem;border-bottom:1px solid var(--track)}
+.me #vc .tabs button{padding:.25rem 0 .375rem;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;background:none;font-size:.9375rem;color:var(--muted)}
+.me #vc .tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink);font-weight:600}
+.me .tabs span{font-weight:400;color:var(--muted)}
+.me #vc .daily-goals .gauge{display:grid;grid-template-columns:minmax(0,1fr) auto auto;column-gap:.25rem;align-items:baseline;width:100%;padding:.25rem 0;font-size:.875rem}
+.me #vc .daily-goals .gauge>span{grid-column:auto}
+.me #vc .daily-goals .gauge b{font-size:.9375rem}
+.me #vc .daily-goals .gauge small{font-size:.75rem}
+.me #vc .daily-goals .gauge .bar{grid-column:1/-1;height:.1875rem;margin-top:.1875rem}
+.me #vc .supp-col:not(.supp-cyc) button[data-supp-day]:before,.me #vc .portion-tick:before{border-color:var(--ink)}
+.me #vc .supp-col:not(.supp-cyc) button[data-supp-day][aria-pressed=true],.me #vc .portion-tick[aria-pressed=true],.me #vc .portion-tick[aria-pressed=true] small{color:var(--have)}
+.me #vc .supp-col button[data-supp-day][aria-pressed=true]:before,.me #vc .portion-tick[aria-pressed=true]:before{border-color:var(--have);color:var(--ink)}
 .me #sync{display:block;margin-top:1rem;font-size:.875rem;color:var(--muted)}
 .me #sync:empty{display:none}
 
@@ -503,12 +516,11 @@ html{scroll-padding-top:205px}
 @media(min-width:960px){
   .me{scrollbar-gutter:stable both-edges;--xl:3.25rem;--lg:1.75rem;font-size:clamp(16px,min(1.25vw,2vh),24px)}
   .me .w{max-width:88rem;padding:1.25rem 2rem 1.5rem}
-  .me #vc{grid-template-columns:minmax(0,1fr);gap:1rem;align-items:start}
-  .me .counters{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.75fr);gap:1rem}
-  .me .counters .goals{grid-column:auto}
-  .me .side{gap:1rem}
-  .me #vc .supp-cols{grid-template-columns:repeat(3,minmax(0,1fr));gap:2rem}
-  .me .side .eaten ul{columns:3;column-gap:2rem;min-height:0}
+  .me #vc{grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;align-items:start}
+  .me .main,.me .side{gap:1rem}
+  .me .counters{gap:1rem}
+  .me #vc .supp-cols{grid-template-columns:minmax(0,1fr) minmax(0,.8fr) minmax(0,1.3fr);gap:1rem}
+  .me .side .eaten ul{columns:2;column-gap:2rem;min-height:0}
   .me .side .eaten li{break-inside:avoid}
   .me .head{grid-column:1/-1;grid-template-columns:3.5rem minmax(0,1fr) 3.5rem;gap:.5rem}
   .me .week-days{gap:.625rem}
@@ -2297,16 +2309,16 @@ function suppPanel(){
   const borDays=borStart?Math.round((new Date(gSel+'T12:00:00')-new Date(borStart+'T12:00:00'))/864e5)+1:0;
   const phaseBtn=(k,name)=>`<button type="button" data-bor-phase="${k}" aria-pressed="${Boolean(borStart)&&borPhase===k}">${name}</button>`;
   const borHtml=`<div class="supp-bor-row">${dayBtn({id:'bor',label:'Bor'})}<span class="supp-bor-count">${borDays>0?borDays+'/'+(borPhase==='break'?7:14):''}</span><div class="supp-phase" role="group" aria-label="Etap cyklu Boru">${phaseBtn('take','biorę')}${phaseBtn('break','przerwa')}</div></div>`;
-  return `<details class="fold" data-fold="supp"><summary>Suplementy <span id="supp-count">${suppDailyCount(dayDone)}/${SUPP_DAILY.length}</span> <span class="supp-day">dzień ${(new Date(gSel+'T12:00:00').getDay()+6)%7+1}/7</span></summary>
+  return `<div class="supps">
   <div class="supp-cols"><div class="supp-col"><div class="supp-group">Dzień</div>${leftHtml}${borHtml}</div><div class="supp-col"><div class="supp-group">Wieczór</div>${rightHtml}</div><div class="supp-col supp-cyc"><div class="supp-group">Cyklicznie</div><div class="supp-week">${weeklyHtml}</div></div></div>
-  <output role="status"></output></details>`;
+  <output role="status"></output></div>`;
 }
 $('vc').addEventListener('click',e=>{
   if(MAMA)return;
   const dayBtn=e.target.closest('[data-supp-day]');
   if(dayBtn){
     if(gSel>TODAY||dayBtn.disabled)return;
-    const panel=dayBtn.closest('details'),key='supp-day-'+gSel;
+    const panel=dayBtn.closest('.supps'),key='supp-day-'+gSel;
     const set=new Set(readLocal(key,[])),id=dayBtn.dataset.suppDay;
     if(set.has(id))set.delete(id);else set.add(id);
     try{
@@ -2321,7 +2333,7 @@ $('vc').addEventListener('click',e=>{
   const weekBtn=e.target.closest('[data-supp-week]');
   if(weekBtn){
     if(gSel>TODAY||weekBtn.disabled)return;
-    const panel=weekBtn.closest('details'),key=suppWeekKey(gSel);
+    const panel=weekBtn.closest('.supps'),key=suppWeekKey(gSel);
     const data=readLocal(key,{});
     const id=weekBtn.dataset.suppWeek,slot=Number(weekBtn.dataset.slot);
     const set=new Set(Array.isArray(data[id])?data[id]:[]);
@@ -2526,7 +2538,12 @@ const litres=v=>v.toLocaleString('pl-PL',{maximumFractionDigits:2});
 function goalList(log){
   const items=DAILY.map(([name,k,min,unit,max])=>{const L=unit==='L',v=vOf(log,k)/(L?1000:1),top=max||min;
     return `<li class="gauge">${gauge(name,L?litres(v):nice(v),(max?min+'–':'')+plain(top)+' '+unit,v/top,v>=min,max?100*min/max:0)}</li>`}).join('');
-  return `<section class="panel goals"><h2>Cele dzienne</h2><ul>${items}</ul></section>`;
+  return `<ul class="goals">${items}</ul>`;
+}
+let dayTab='food';
+function dayPanel(log){
+  const tab=(id,name)=>`<button type="button" role="tab" data-tab="${id}" aria-selected="${dayTab===id}">${name}</button>`;
+  return `<section class="panel daily-goals"><h2>Cele dzienne</h2><div class="tabs" role="tablist">${tab('food','Jedzenie')}${tab('supp','Suplementy <span id="supp-count">'+suppDailyCount(readLocal('supp-day-'+gSel,[]))+'/'+SUPP_DAILY.length+'</span>')}</div>${dayTab==='food'?goalList(log):suppPanel()}</section>`;
 }
 // Jeden tydzień na górze. Czerwony: brak kalorii. Pomarańczowy: kalorie dobite. Zielony: kalorie, wszystkie paski i cele dzienne.
 function dayState(k){
@@ -2572,14 +2589,15 @@ function renderDash(){
   }).join('')}${title==='Witaminy'?`<details class="more" data-fold="vits"><summary>Więcej</summary><ul>${MORE_VITS.map(n=>{const x=measure(log,n);return `<li class="gauge">${gauge(fullName(n),x.value,x.goal,x.share,x.ok)}</li>`}).join('')}</ul></details>`:''}</div>`);
   // Odświeżenie nie zamyka zakładek i nie gubi fokusu.
   const open=[...root.querySelectorAll('details[data-fold][open]')].map(x=>x.dataset.fold);
-  if(!root.querySelector('[data-fold=supp]'))open.push('supp'); // odhaczanie od razu na wierzchu
   const active=root.contains(document.activeElement)?[...document.activeElement.attributes].filter(a=>a.name.startsWith('data-')).map(a=>`[${a.name}="${a.value}"]`).join(''):'';
   root.innerHTML=`
     <header class="head"><h1>${weekRange(weekMon)}</h1><button class="arrow" data-week="-1" aria-label="Poprzedni tydzień">‹</button><nav class="week-days" aria-label="Dni">${weekDays(weekMon)}</nav><button class="arrow" data-week="1" aria-label="Następny tydzień" ${weekMon>=monday(TODAY)?'disabled':''}>›</button></header>
+    <div class="main">
     <section class="panel now"><p class="energy${day.ok?' ok':''}"><b>${plain(Math.round(day.kcal))}</b> / ${KCAL_GOAL} kcal${day.ok?' <i>✓</i>':''}</p>${meterBar(day.share,day.ok)}
       <dl class="facts">${facts}</dl>${hydro}</section>
-    <div class="counters">${minPanel}${vitPanel}${goalList(log)}</div>
-    <div class="side">${suppPanel()}${foodList(log)}</div>`;
+    ${dayPanel(log)}
+    </div>
+    <div class="side"><div class="counters">${minPanel}${vitPanel}</div>${foodList(log)}</div>`;
   for(const x of root.querySelectorAll('details[data-fold]'))x.open=open.includes(x.dataset.fold);
   if(active)root.querySelector(active)?.focus({preventScroll:true});
 }
@@ -2595,6 +2613,8 @@ if(!MAMA){
     }
     const c=e.target.closest('[data-carbs]');
     if(c){carbsOpen=!carbsOpen;c.setAttribute('aria-expanded',carbsOpen);return}
+    const t=e.target.closest('[data-tab]');
+    if(t){dayTab=t.dataset.tab;renderDash();return}
     const step=e.target.closest('[data-step]');
     if(step){changeAmount(step.dataset.id,Number(step.dataset.step));renderDash();return}
     const b=e.target.closest('[data-week]');
