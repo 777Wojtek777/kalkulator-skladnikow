@@ -414,7 +414,9 @@ html{scroll-padding-top:205px}
 .me #vc .facts dd{font-size:var(--lg);font-weight:600;line-height:1.2;letter-spacing:-.02em;white-space:nowrap}
 .me #vc .facts small{margin-left:.25rem;letter-spacing:0}
 
-.me .ten{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+.me .ten{display:grid;grid-template-columns:minmax(0,1fr);gap:.5rem}
+.me .ten .panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:.5rem;align-content:start}
+.me .ten .panel h2{grid-column:1/-1}
 .me .ten .panel{padding:.75rem .25rem .25rem}
 .me #vc .ten h2{padding:0 .5rem .25rem}
 .me .ten .gauge{grid-template-columns:auto minmax(0,1fr);column-gap:.25rem;padding:.375rem .5rem .4375rem}
@@ -2419,14 +2421,13 @@ const vitamin=name=>{
     per100:id=>{const v=micro(i+4)(id);return name==='B3'&&v!=null?v+(micro(17)(id)||0)*1000/60:v}}; // B3 razem z tryptofanem
 };
 const MAIN=[
-  ['Minerały',[mineral('Potas',8000,id=>MINERALS[id]?.[0]),mineral('Sól',15,id=>id==='sol'?100:0,'g'),
+  ['Minimum',[mineral('Potas',8000,id=>MINERALS[id]?.[0]),mineral('Sól',15,id=>id==='sol'?100:0,'g'),
     {...mineral('Kreatyna',10,id=>id==='kreatyna'?100:0,'g'),min:5},mineral('Wapń',1800,micro(2)),
-    mineral('Cynk',15,id=>ZINC[id]),mineral('Miedź',3000,id=>{const v=micro(1)(id);return v==null?v:v*1000},'µg')]],
-  ['Witaminy',['A','B1','B2','B6','B9'].map(vitamin)]
+    mineral('Cynk',15,id=>ZINC[id]),mineral('Miedź',3000,id=>{const v=micro(1)(id);return v==null?v:v*1000},'µg'),vitamin('B9')]]
 ];
 const TEN=MAIN.flatMap(([,list])=>list);
 const GOALED=TEN.filter(n=>n.goal); // tylko te liczą się do wyniku
-const REST=[mineral('Sód',null,id=>MINERALS[id]?.[1]),mineral('Magnez',420,micro(0)),mineral('Fosfor',700,micro(3)),...['B3','B5','B7','B12','C','D','E','K'].map(vitamin)];
+const REST=[mineral('Sód',null,id=>MINERALS[id]?.[1]),mineral('Magnez',420,micro(0)),mineral('Fosfor',700,micro(3)),...['A','B1','B2','B3','B5','B6','B7','B12','C','D','E','K'].map(vitamin)];
 const fullName=n=>/^[ACDEK]$/.test(n.name)?'Witamina '+n.name:n.name;
 const ENOUGH=.95; // tylko kalorie: 95% celu liczy się jako osiągnięty. Minima Wojtka liczą się od 100%.
 const KCAL_GOAL=KCAL||DEFAULT_GOALS.kcal;
