@@ -421,7 +421,7 @@ html{scroll-padding-top:205px}
 .me .ten .gauge>span{grid-column:1/-1}
 .me .ten .gauge>span small{color:var(--muted)}
 .me .bar.mark{position:relative}
-.me .bar.mark:after{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--paper)}
+.me .bar.mark:after{content:"";position:absolute;left:var(--m,50%);top:0;bottom:0;width:2px;background:var(--paper)}
 .me .ten .gauge[aria-pressed=true]{background:var(--track)}
 .me .ten .gauge[aria-pressed=true] .bar:not(.ok){background:linear-gradient(to right,var(--ink) var(--n),var(--card) 0)}
 
@@ -2444,7 +2444,7 @@ function sumOf(log,per100){
   }
   return {sum,low};
 }
-const meterBar=(share,ok=share>=1,mark)=>`<i class="bar${ok?' ok':''}${mark?' mark':''}" style="--n:${(100*Math.min(1,share)).toFixed(1)}%"></i>`;
+const meterBar=(share,ok=share>=1,mark)=>`<i class="bar${ok?' ok':''}${mark?' mark':''}" style="--n:${(100*Math.min(1,share)).toFixed(1)}%${typeof mark==='number'&&mark?';--m:'+mark+'%':''}"></i>`;
 const gauge=(name,value,goal,share,ok,mark)=>share==null?`<span>${name}</span><b>${value}</b><small>${goal}</small>`
   :`<span>${name}</span><b>${value}</b><small>/ ${goal}</small>${meterBar(share,ok,mark)}`;
 function measure(log,n){
@@ -2476,14 +2476,14 @@ function foodList(log,n){
   const full=n&&fullName(n),title=n?'Skąd '+(/^B/.test(full)?full:full.toLowerCase().replace(/ .$/,x=>x.toUpperCase())):'Zjedzone';
   return `<section class="panel eaten" style="--rows:${all.length||1}"><h2>${title} <small>${n?n.unit:'kcal'}</small></h2><ul>${items||`<li>${n&&log.length?'Żaden produkt':'Nic nie wpisane'}</li>`}</ul></section>`;
 }
-// Cele dzienne z wybranego dnia. Mleko, sok i obie wody to progi Wojtka, reszta z jego zapisanych celów.
+// Cele dzienne z wybranego dnia: stałe minima Wojtka. „max” to górna granica paska (zielony już od minimum).
+const DAILY=[['Mielone wołowe','mieso',300,'g'],['Wątróbka','watr',20,'g',100],['Żółtka','zoltko',8,'szt.'],['Marchewka','marchew',150,'g'],
+  ['Żelatyna','zel',20,'g'],['Mleko','mleko',1.5,'L'],['Sok pomarańczowy','sokpom',2,'L'],['Woda','woda',1.5,'L'],['Woda z solą','woda_sol',.5,'L']];
+const litres=v=>v.toLocaleString('pl-PL',{maximumFractionDigits:2});
 function goalList(log){
-  const row=(name,v,goal,unit)=>`<li class="gauge">${gauge(name,nice(v),plain(goal)+' '+unit,v/goal)}</li>`;
-  const own=stats(log).items.filter(i=>!['woda','sol','plyny','mleko','sokpom','woda_sol','kreatyna'].includes(i.k))
-    .map(({k,v})=>row(tname(k).replace(/ \(.*/,''),v,TARGET[k][0],goalUnit(k))).join('');
-  const drinks=[['Mleko','mleko',1500],['Sok pomarańczowy','sokpom',2000],['Woda','woda',1500],['Woda z solą','woda_sol',500]]
-    .map(([name,k,goal])=>row(name,vOf(log,k),goal,'ml')).join('');
-  return `<section class="panel goals"><h2>Cele dzienne</h2><ul>${own+drinks}</ul></section>`;
+  const items=DAILY.map(([name,k,min,unit,max])=>{const L=unit==='L',v=vOf(log,k)/(L?1000:1),top=max||min;
+    return `<li class="gauge">${gauge(name,L?litres(v):nice(v),(max?min+'–':'')+plain(top)+' '+unit,v/top,v>=min,max?100*min/max:0)}</li>`}).join('');
+  return `<section class="panel goals"><h2>Cele dzienne</h2><ul>${items}</ul></section>`;
 }
 function weekStrip(){
   const last=monday(TODAY),first=Object.keys(LOG).filter(k=>LOG[k]?.length).sort()[0]||TODAY,pages=[];
@@ -2507,8 +2507,8 @@ function renderDash(){
   const m={p:0,f:0,c:0,glu:0,fru:0};
   for(const e of log)if(!e.o&&byId[e.id]){const v=calc(byId[e.id],e.g);for(const k in m)m[k]+=v[k]}
   const date=new Date(gSel+'T12:00:00').toLocaleDateString('pl-PL',{weekday:'long',day:'numeric',month:'long'}).replace(',','');
-  const facts=[['Białko',m.p,'g'],['Tłuszcz',m.f,'g'],['Węgle',m.c,'g'],['Płyny',Math.round(vOf(log,'plyny')/100)*100,'ml']]
-    .map(([name,v,unit])=>`<div><dt>${name}</dt><dd>${plain(Math.round(v))}<small>${unit}</small></dd></div>`).join('');
+  const facts=[['Białko',m.p,'g'],['Tłuszcz',m.f,'g'],['Węgle',m.c,'g'],['Płyny',vOf(log,'plyny')/1000,'L']]
+    .map(([name,v,unit])=>`<div><dt>${name}</dt><dd>${unit==='L'?plain(v):plain(Math.round(v))}<small>${unit}</small></dd></div>`).join('');
   const ten=MAIN.map(([title,list])=>`<div class="panel"><h2>${title}</h2>${list.map(n=>{
     const x=measure(log,n);
     return `<button class="gauge lead" data-look="${n.name}" aria-pressed="${look===n.name}" aria-label="${fullName(n)}, ${x.value}${n.goal?' z':''} ${x.goal}">${gauge(n.name,x.value,x.goal,x.share,x.ok,x.mark)}</button>`;
