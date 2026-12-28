@@ -409,7 +409,7 @@ html{scroll-padding-top:205px}
 .me .verdict.ok{color:var(--have)}
 .me .verdict b{font-weight:600;color:var(--muted)}
 .me .now .gauge{--goal:auto}
-.me .facts{display:grid;grid-template-columns:1.1fr 1.1fr 1.1fr 1.55fr .75fr}
+.me .facts{display:grid;grid-template-columns:1fr 1fr 1fr 1.4fr}
 .me .facts dt{font-size:.875rem;color:var(--muted)}
 .me #vc .facts dd{font-size:var(--lg);font-weight:600;line-height:1.2;letter-spacing:-.02em;white-space:nowrap}
 .me #vc .facts small{margin-left:.25rem;letter-spacing:0}
@@ -419,6 +419,9 @@ html{scroll-padding-top:205px}
 .me #vc .ten h2{padding:0 .5rem .25rem}
 .me .ten .gauge{grid-template-columns:auto minmax(0,1fr);column-gap:.25rem;padding:.375rem .5rem .4375rem}
 .me .ten .gauge>span{grid-column:1/-1}
+.me .ten .gauge>span small{color:var(--muted)}
+.me .bar.mark{position:relative}
+.me .bar.mark:after{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--paper)}
 .me .ten .gauge[aria-pressed=true]{background:var(--track)}
 .me .ten .gauge[aria-pressed=true] .bar:not(.ok){background:linear-gradient(to right,var(--ink) var(--n),var(--card) 0)}
 
@@ -465,7 +468,7 @@ html{scroll-padding-top:205px}
   .me .now .gauge{--goal:5.75rem}
   .me .ten{grid-area:ten;align-self:start;gap:1rem}
   .me .ten .panel{padding:.875rem .5rem .5rem}
-  .me .ten .gauge{--goal:5.125rem;grid-template-columns:minmax(0,1fr) auto var(--goal);column-gap:.375rem;padding:.5rem}
+  .me .ten .gauge{--goal:5.125rem;grid-template-columns:minmax(0,1fr) auto var(--goal);column-gap:.375rem;padding:.25rem .5rem .3125rem}
   .me .ten .gauge>span{grid-column:auto}
   .me .lead>span,.me #vc .lead small{font-size:1rem}
   .me .eaten{grid-area:eaten}
@@ -621,6 +624,9 @@ const DANE = [
   {id:'mleczko_kak', n:'Mleczko zagęszczone kakaowe', kcal:320, p:7.2, f:8, c:55, suc:44, lac:10, pcs:{name:'szt. (400 kcal)', g:125}},
   // Szacunek, czekolada mleczna, bez etykiety.
   {id:'lindt_mik', n:'Mikołaj czekoladowy Lindt', kcal:540, p:7, f:31, c:57, suc:45, lac:8},
+  // Kreatyna i ciepła woda do soli: dyktowane jak jedzenie, bez kalorii i minerałów (sól wpisywana osobno).
+  {id:'kreatyna', n:'Kreatyna (monohydrat)', kcal:0, p:0, f:0, c:0, rez:1},
+  {id:'woda_sol', n:'Ciepła woda z solą', kcal:0, p:0, f:0, c:0, dens:1, rez:1},
   // ===== Rezerwa: poza listą główną, gotowa do wpisu z dyktowania =====
   // USDA FDC 171477, Chicken, broilers or fryers, breast, meat only, cooked, roasted
   {id:'kurczak_piers', n:'Pierś z kurczaka pieczona', kcal:165, p:31.02, f:3.57, c:0, rez:1},
@@ -918,7 +924,7 @@ function calc(d,g){
     glu:v('glu')+v('suc')/2+v('lac')/2+v('starch')+v('glyc'),
     fru:v('fru')+v('suc')/2};
 }
-const STEP={cynamon:0.5,wat_wol:50,wat_dr:50,mie10:50,mie20:50,mlek4:500,mlek32:500,mlekS:100,maslo:5,ghee:5,ogkis:50,cukier:10,miod:15,jajko:1,zoltko:1,sm30:50,sm36:50,sokpom:500,kak_n:5,kak_a:5,ziem_g:50,ziem_s:50,banan:50,arbuz:100,kiwi:50,borowki:50,dakt:10,zel:5,woda:250,marchew:50,dzem_mal:10,dzem_tr:10,dzem_wis100:10,dzem_wis40:10,pow_sl:10,sol:1,jablko:50,galareta:100,parowka:50,torcik:30,barszcz:250,pepsi:250,tiramisu:50,mleczko_kak:1,lindt_mik:10,kurczak_piers:100,kurczak_udo:50,kurczak_udko:50,kurczak_skrz:50,nuggets:50,indyk_piers:100,schab:50,poledwiczka:50,lopatka:50,mielone_wp:50,wol_duszona:50,szynka:20,boczek:10,kielbasa:50,salami:10,pasztet:20,smalec:5,losos:50,losos_wedz:20,dorsz:50,mintaj:50,makrela:50,sledz:50,sardynki:50,tunczyk:50,krewetki:50,serek_wiejski:50,gouda:20,mozzarella:50,feta:20,parmezan:10,camembert:20,serek_kanap:20,jogurt:50,jogurt_gr:50,kefir:250,maslanka:250,smietana18:20,bialko_jaja:1,odzywka:10,chleb_psz:30,chleb_zyt:30,chleb_razowy:30,bulka:1,croissant:1,ciasto_fr:10,ryz:50,makaron:50,kasza_gr:50,kasza_jecz:50,kasza_jagl:50,platki_ows:10,platki_kuk:10,maka:10,fasola:50,soczewica:50,ciecierzyca:50,groszek:50,pomidor:50,ogorek:50,papryka:50,cebula:50,kapusta:50,kapusta_kisz:50,buraki:50,brokul:50,jarmuz:50,kalafior:50,salata:20,szpinak:20,kukurydza:50,pieczarki:50,frytki:50,ziem_pure:50,truskawki:50,maliny:50,winogrona:50,pomarancza:50,mandarynka:50,gruszka:50,sliwki:50,ananas:50,rodzynki:10,orz_wloskie:10,migdaly:10,orz_laskowe:10,orz_ziemne:10,maslo_orz:10,slonecznik:10,oliwa:5,olej:5,majonez:5,ketchup:10,czek_gorzka:10,krem_orz:10,lody:50,kajmak:10,sernik:50,paczek:1,ciastka:10,zelki:10,chipsy:10,cola:250,pepsi_zw:250,sok_jabl:250,sok_pomid:250,piwo:500,wino:50,kawa:250,herbata:250,herbata_z:250,rosol:250,pizza:50,hamburger:1,schabowy:1,pierogi:1,nalesniki:1,bigos:50,spaghetti:50,makowiec:50,jajecznica:50,twarog:50,skorupka:1,muszynianka:250,zywiec:250};
+const STEP={kreatyna:5,woda_sol:250,cynamon:0.5,wat_wol:50,wat_dr:50,mie10:50,mie20:50,mlek4:500,mlek32:500,mlekS:100,maslo:5,ghee:5,ogkis:50,cukier:10,miod:15,jajko:1,zoltko:1,sm30:50,sm36:50,sokpom:500,kak_n:5,kak_a:5,ziem_g:50,ziem_s:50,banan:50,arbuz:100,kiwi:50,borowki:50,dakt:10,zel:5,woda:250,marchew:50,dzem_mal:10,dzem_tr:10,dzem_wis100:10,dzem_wis40:10,pow_sl:10,sol:1,jablko:50,galareta:100,parowka:50,torcik:30,barszcz:250,pepsi:250,tiramisu:50,mleczko_kak:1,lindt_mik:10,kurczak_piers:100,kurczak_udo:50,kurczak_udko:50,kurczak_skrz:50,nuggets:50,indyk_piers:100,schab:50,poledwiczka:50,lopatka:50,mielone_wp:50,wol_duszona:50,szynka:20,boczek:10,kielbasa:50,salami:10,pasztet:20,smalec:5,losos:50,losos_wedz:20,dorsz:50,mintaj:50,makrela:50,sledz:50,sardynki:50,tunczyk:50,krewetki:50,serek_wiejski:50,gouda:20,mozzarella:50,feta:20,parmezan:10,camembert:20,serek_kanap:20,jogurt:50,jogurt_gr:50,kefir:250,maslanka:250,smietana18:20,bialko_jaja:1,odzywka:10,chleb_psz:30,chleb_zyt:30,chleb_razowy:30,bulka:1,croissant:1,ciasto_fr:10,ryz:50,makaron:50,kasza_gr:50,kasza_jecz:50,kasza_jagl:50,platki_ows:10,platki_kuk:10,maka:10,fasola:50,soczewica:50,ciecierzyca:50,groszek:50,pomidor:50,ogorek:50,papryka:50,cebula:50,kapusta:50,kapusta_kisz:50,buraki:50,brokul:50,jarmuz:50,kalafior:50,salata:20,szpinak:20,kukurydza:50,pieczarki:50,frytki:50,ziem_pure:50,truskawki:50,maliny:50,winogrona:50,pomarancza:50,mandarynka:50,gruszka:50,sliwki:50,ananas:50,rodzynki:10,orz_wloskie:10,migdaly:10,orz_laskowe:10,orz_ziemne:10,maslo_orz:10,slonecznik:10,oliwa:5,olej:5,majonez:5,ketchup:10,czek_gorzka:10,krem_orz:10,lody:50,kajmak:10,sernik:50,paczek:1,ciastka:10,zelki:10,chipsy:10,cola:250,pepsi_zw:250,sok_jabl:250,sok_pomid:250,piwo:500,wino:50,kawa:250,herbata:250,herbata_z:250,rosol:250,pizza:50,hamburger:1,schabowy:1,pierogi:1,nalesniki:1,bigos:50,spaghetti:50,makowiec:50,jajecznica:50,twarog:50,skorupka:1,muszynianka:250,zywiec:250};
 const fac=d=>d.pcs?d.pcs.g:(d.dens||1);
 const nu=d=>d.pcs?'szt.':d.dens?'ml':'g';
 function bump(id,dir){
@@ -949,7 +955,7 @@ if(MAMA){
   manual.innerHTML='<summary>Dodaj pojedyncze produkty</summary>';
   $('rows').before(manual);manual.append($('rows'));
 }else $('svo').onclick=()=>saveMeal(1);
-const SHORT={cynamon:'Cynamon',wat_wol:'Wątróbka wołowa',wat_dr:'Wątróbka drobiowa',mie10:'Mielone 10%',mie20:'Mielone 20%',mlek4:'Mleko 4%',mlek32:'Mleko 3,2%',mlekS:'Mleko surowe',maslo:'Masło',ghee:'Masło klarowane',ogkis:'Ogórki kiszone',cukier:'Cukier',miod:'Miód',jajko:'Jajko',zoltko:'Żółtko',sm30:'Śmietanka 30%',sm36:'Śmietanka 36%',sokpom:'Sok pomarańczowy',kak_n:'Kakao',kak_a:'Kakao alkalizowane',ziem_g:'Ziemniaki gotowane',ziem_s:'Ziemniaki surowe',banan:'Banan',arbuz:'Arbuz',kiwi:'Kiwi',borowki:'Borówki',dakt:'Daktyle suszone',zel:'Żelatyna',woda:'Woda',mlek4:'Mleko 4%',marchew:'Marchewka',dzem_mal:'Dżem malinowy',dzem_tr:'Dżem truskawkowy',dzem_wis100:'Dżem wiśnia 100%',dzem_wis40:'Dżem wiśnia 40%',pow_sl:'Powidła śliwkowe',sol:'Sól dodana',jablko:'Jabłko',galareta:'Galareta z szyjek',parowka:'Parówka',torcik:'Torcik piernikowy',barszcz:'Barszcz',pepsi:'Pepsi',tiramisu:'Tiramisu',mleczko_kak:'Mleczko kakaowe',lindt_mik:'Mikołaj Lindt',kurczak_piers:'Kurczak pierś',kurczak_udo:'Kurczak udo',kurczak_udko:'Kurczak udko',kurczak_skrz:'Skrzydełka',nuggets:'Nuggetsy',indyk_piers:'Indyk pierś',schab:'Schab',poledwiczka:'Polędwiczka',lopatka:'Łopatka',mielone_wp:'Mielone wieprzowe',wol_duszona:'Wołowina duszona',szynka:'Szynka',boczek:'Boczek',kielbasa:'Kiełbasa',salami:'Salami',pasztet:'Pasztet',smalec:'Smalec',losos:'Łosoś',losos_wedz:'Łosoś wędzony',dorsz:'Dorsz',mintaj:'Mintaj',makrela:'Makrela',sledz:'Śledź',sardynki:'Sardynki',tunczyk:'Tuńczyk',krewetki:'Krewetki',serek_wiejski:'Serek wiejski',gouda:'Ser gouda',mozzarella:'Mozzarella',feta:'Ser feta',parmezan:'Parmezan',camembert:'Ser camembert',serek_kanap:'Serek śmietankowy',jogurt:'Jogurt naturalny',jogurt_gr:'Jogurt grecki',kefir:'Kefir',maslanka:'Maślanka',smietana18:'Śmietana',bialko_jaja:'Białko jaja',odzywka:'Odżywka białkowa',chleb_psz:'Chleb pszenny',chleb_zyt:'Chleb żytni',chleb_razowy:'Chleb razowy',bulka:'Bułka',croissant:'Croissant',ciasto_fr:'Ciasto francuskie',ryz:'Ryż',makaron:'Makaron',kasza_gr:'Kasza gryczana',kasza_jecz:'Kasza jęczmienna',kasza_jagl:'Kasza jaglana',platki_ows:'Płatki owsiane',platki_kuk:'Płatki kukurydziane',maka:'Mąka',fasola:'Fasola',soczewica:'Soczewica',ciecierzyca:'Ciecierzyca',groszek:'Groszek',pomidor:'Pomidor',ogorek:'Ogórek',papryka:'Papryka czerwona',cebula:'Cebula',kapusta:'Kapusta',kapusta_kisz:'Kapusta kiszona',buraki:'Buraki',brokul:'Brokuł',jarmuz:'Jarmuż',kalafior:'Kalafior',salata:'Sałata',szpinak:'Szpinak',kukurydza:'Kukurydza',pieczarki:'Pieczarki',frytki:'Frytki',ziem_pure:'Puree',truskawki:'Truskawki',maliny:'Maliny',winogrona:'Winogrona',pomarancza:'Pomarańcza',mandarynka:'Mandarynki',gruszka:'Gruszka',sliwki:'Śliwki',ananas:'Ananas',rodzynki:'Rodzynki',orz_wloskie:'Orzechy włoskie',migdaly:'Migdały',orz_laskowe:'Orzechy laskowe',orz_ziemne:'Orzeszki ziemne',maslo_orz:'Masło orzechowe',slonecznik:'Słonecznik',oliwa:'Oliwa',olej:'Olej',majonez:'Majonez',ketchup:'Ketchup',czek_gorzka:'Gorzka czekolada',krem_orz:'Krem orzechowy',lody:'Lody',kajmak:'Kajmak',sernik:'Sernik',paczek:'Pączek',ciastka:'Ciastka maślane',zelki:'Żelki',chipsy:'Chipsy',cola:'Cola',pepsi_zw:'Pepsi klasyczna',sok_jabl:'Sok jabłkowy',sok_pomid:'Sok pomidorowy',piwo:'Piwo',wino:'Wino czerwone',kawa:'Kawa',herbata:'Herbata',herbata_z:'Herbata zielona',rosol:'Rosół',pizza:'Pizza',hamburger:'Hamburger',schabowy:'Schabowy',pierogi:'Pierogi ruskie',nalesniki:'Naleśniki',bigos:'Bigos',spaghetti:'Spaghetti',makowiec:'Makowiec',jajecznica:'Jajecznica',twarog:'Twaróg',skorupka:'Skorupka jajka',muszynianka:'Muszynianka',zywiec:'Żywiec Zdrój'};
+const SHORT={kreatyna:'Kreatyna',woda_sol:'Ciepła woda z solą',cynamon:'Cynamon',wat_wol:'Wątróbka wołowa',wat_dr:'Wątróbka drobiowa',mie10:'Mielone 10%',mie20:'Mielone 20%',mlek4:'Mleko 4%',mlek32:'Mleko 3,2%',mlekS:'Mleko surowe',maslo:'Masło',ghee:'Masło klarowane',ogkis:'Ogórki kiszone',cukier:'Cukier',miod:'Miód',jajko:'Jajko',zoltko:'Żółtko',sm30:'Śmietanka 30%',sm36:'Śmietanka 36%',sokpom:'Sok pomarańczowy',kak_n:'Kakao',kak_a:'Kakao alkalizowane',ziem_g:'Ziemniaki gotowane',ziem_s:'Ziemniaki surowe',banan:'Banan',arbuz:'Arbuz',kiwi:'Kiwi',borowki:'Borówki',dakt:'Daktyle suszone',zel:'Żelatyna',woda:'Woda',mlek4:'Mleko 4%',marchew:'Marchewka',dzem_mal:'Dżem malinowy',dzem_tr:'Dżem truskawkowy',dzem_wis100:'Dżem wiśnia 100%',dzem_wis40:'Dżem wiśnia 40%',pow_sl:'Powidła śliwkowe',sol:'Sól dodana',jablko:'Jabłko',galareta:'Galareta z szyjek',parowka:'Parówka',torcik:'Torcik piernikowy',barszcz:'Barszcz',pepsi:'Pepsi',tiramisu:'Tiramisu',mleczko_kak:'Mleczko kakaowe',lindt_mik:'Mikołaj Lindt',kurczak_piers:'Kurczak pierś',kurczak_udo:'Kurczak udo',kurczak_udko:'Kurczak udko',kurczak_skrz:'Skrzydełka',nuggets:'Nuggetsy',indyk_piers:'Indyk pierś',schab:'Schab',poledwiczka:'Polędwiczka',lopatka:'Łopatka',mielone_wp:'Mielone wieprzowe',wol_duszona:'Wołowina duszona',szynka:'Szynka',boczek:'Boczek',kielbasa:'Kiełbasa',salami:'Salami',pasztet:'Pasztet',smalec:'Smalec',losos:'Łosoś',losos_wedz:'Łosoś wędzony',dorsz:'Dorsz',mintaj:'Mintaj',makrela:'Makrela',sledz:'Śledź',sardynki:'Sardynki',tunczyk:'Tuńczyk',krewetki:'Krewetki',serek_wiejski:'Serek wiejski',gouda:'Ser gouda',mozzarella:'Mozzarella',feta:'Ser feta',parmezan:'Parmezan',camembert:'Ser camembert',serek_kanap:'Serek śmietankowy',jogurt:'Jogurt naturalny',jogurt_gr:'Jogurt grecki',kefir:'Kefir',maslanka:'Maślanka',smietana18:'Śmietana',bialko_jaja:'Białko jaja',odzywka:'Odżywka białkowa',chleb_psz:'Chleb pszenny',chleb_zyt:'Chleb żytni',chleb_razowy:'Chleb razowy',bulka:'Bułka',croissant:'Croissant',ciasto_fr:'Ciasto francuskie',ryz:'Ryż',makaron:'Makaron',kasza_gr:'Kasza gryczana',kasza_jecz:'Kasza jęczmienna',kasza_jagl:'Kasza jaglana',platki_ows:'Płatki owsiane',platki_kuk:'Płatki kukurydziane',maka:'Mąka',fasola:'Fasola',soczewica:'Soczewica',ciecierzyca:'Ciecierzyca',groszek:'Groszek',pomidor:'Pomidor',ogorek:'Ogórek',papryka:'Papryka czerwona',cebula:'Cebula',kapusta:'Kapusta',kapusta_kisz:'Kapusta kiszona',buraki:'Buraki',brokul:'Brokuł',jarmuz:'Jarmuż',kalafior:'Kalafior',salata:'Sałata',szpinak:'Szpinak',kukurydza:'Kukurydza',pieczarki:'Pieczarki',frytki:'Frytki',ziem_pure:'Puree',truskawki:'Truskawki',maliny:'Maliny',winogrona:'Winogrona',pomarancza:'Pomarańcza',mandarynka:'Mandarynki',gruszka:'Gruszka',sliwki:'Śliwki',ananas:'Ananas',rodzynki:'Rodzynki',orz_wloskie:'Orzechy włoskie',migdaly:'Migdały',orz_laskowe:'Orzechy laskowe',orz_ziemne:'Orzeszki ziemne',maslo_orz:'Masło orzechowe',slonecznik:'Słonecznik',oliwa:'Oliwa',olej:'Olej',majonez:'Majonez',ketchup:'Ketchup',czek_gorzka:'Gorzka czekolada',krem_orz:'Krem orzechowy',lody:'Lody',kajmak:'Kajmak',sernik:'Sernik',paczek:'Pączek',ciastka:'Ciastka maślane',zelki:'Żelki',chipsy:'Chipsy',cola:'Cola',pepsi_zw:'Pepsi klasyczna',sok_jabl:'Sok jabłkowy',sok_pomid:'Sok pomidorowy',piwo:'Piwo',wino:'Wino czerwone',kawa:'Kawa',herbata:'Herbata',herbata_z:'Herbata zielona',rosol:'Rosół',pizza:'Pizza',hamburger:'Hamburger',schabowy:'Schabowy',pierogi:'Pierogi ruskie',nalesniki:'Naleśniki',bigos:'Bigos',spaghetti:'Spaghetti',makowiec:'Makowiec',jajecznica:'Jajecznica',twarog:'Twaróg',skorupka:'Skorupka jajka',muszynianka:'Muszynianka',zywiec:'Żywiec Zdrój'};
 const VAR={mleko:{n:'Mleko',ids:MAMA?['mlek4','mlek32']:['mlek4','mlek32','mlekS'],labels:MAMA?['4%','3,2%']:['4%','3,2%','pełne surowe']},maslo:{n:'Masło',ids:['maslo','ghee'],labels:['zwykłe','klarowane']},mieso:{n:'Wołowina mielona',ids:['mie10','mie20'],labels:['10%','20%']},watr:{n:'Wątróbka',ids:['wat_dr','wat_wol'],labels:['drobiowa','wołowa']}};
 const selV={};
 const MILK_IDS=['mlek4','mlek32','mlekS'];
@@ -1554,6 +1560,7 @@ function renderRecipes(){
 // 168558,169655,169640,171287,172184,170858,170859,169098,169593,169594,
 // 170438,170026,173944,167765,168153,171726,170393,169641 (preserves),171688,169599.
 const PRAL={
+  kreatyna:0,woda_sol:0,
   cynamon:-19.31,
   wat_wol:17.19,wat_dr:13.85,mie10:9.19,mie20:7.91,mlek4:0.15,mlek32:0.15,mlekS:0.15,
   maslo:0.44,ghee:0.09,ogkis:-2.54,cukier:-0.06,miod:-0.93,jajko:9.54,zoltko:18.11,
@@ -1639,6 +1646,7 @@ function manualEntries(log,id){
 // USDA FoodData Central SR Legacy 2018: [potas, sód] w mg/100 g. Numery FDC w komentarzach.
 // Przybliżenia: mleko pełne, masło niesolone, woda butelkowana, dżemy i powidła jako preserves.
 const MINERALS={
+  kreatyna:[0,0],woda_sol:[0,0],
   cynamon:[431,10], // 171320
   wat_wol:[313,69], // 169451
   wat_dr:[230,71], // 171060
@@ -1813,6 +1821,8 @@ const MINERALS={
 // USDA SR Legacy (FDC) / MEXT 2023 (BIOT). 100 g, mleko bez wzbogacania.
 // Mg Cu Ca P | B1 B2 niacyna B5 B6 biotyna foliany DFE B12 A RAE C D E K1 | tryptofan g, retinol µg
 const MICRO={
+  kreatyna:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+  woda_sol:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
   cynamon:[60.0,0.339,1002.0,64.0,0.022,0.041,1.332,0.358,0.158,1.4,6.0,0.0,15.0,3.8,0.0,2.32,31.2,0.049,0.0], // 171320 / 17067
   wat_wol:[18.0,9.755,5.0,387.0,0.189,2.755,13.175,7.173,1.083,76.0,290.0,59.3,4968.0,1.3,1.2,0.38,3.1,0.263,4948.0], // 169451 / 11092
   wat_dr:[19.0,0.492,8.0,297.0,0.305,1.778,9.728,6.233,0.853,230.0,588.0,16.58,3296.0,17.9,0.0,0.7,0.0,0.176,3290.0], // 171060 / 11232
@@ -1987,6 +1997,7 @@ const MICRO={
 };
 // Cynk, mg na 100 g. Numery USDA FDC (SR Legacy 2018) w komentarzach, po ukośniku MEXT (biotyna w MICRO).
 const ZINC={
+  kreatyna:0,woda_sol:0,
   cynamon:1.83, // 171320
   wat_wol:4, // 169451
   wat_dr:2.67, // 171060
@@ -2201,24 +2212,22 @@ function vitaminPanel({sums,partial}){
   </details>`;
 }
 const SUPP_DAILY_LEFT=[
-  {id:'tauryna',label:'Tauryna 1 do 3 g'},
-  {id:'b1',label:'B1 150 mg'},
-  {id:'k2mk4',label:'K2 MK-4'},
-  {id:'kreatyna',label:'Kreatyna'}
+  {id:'tauryna',label:'Tauryna 2 g'},
+  {id:'b1',label:'B1'},
+  {id:'k2mk4',label:'K2 MK-4'}
 ];
 const SUPP_DAILY_RIGHT=[
-  {id:'magnez',label:'Magnez 200 mg'},
+  {id:'magnez',label:'Magnez'},
   {id:'b2',label:'B2'},
   {id:'b6',label:'B6'},
-  {id:'selen',label:'Selen'},
-  {id:'c',label:'Witamina C'},
-  {id:'jod',label:'Jod Lugola 1%, 1 kropla'}
+  {id:'selen',label:'Selen i jod'},
+  {id:'c',label:'Witamina C'}
 ];
 const SUPP_DAILY=[...SUPP_DAILY_LEFT,...SUPP_DAILY_RIGHT];
 const SUPP_WEEKLY=[
   {id:'d3e',label:'Witamina D3 i E',note:'3 lub 4 razy w tygodniu',slots:4},
   {id:'b5',label:'Witamina B5',note:'3 lub 4 razy w tygodniu',slots:4},
-  {id:'cynk',label:'Cynk 30 mg',note:'3 razy w tygodniu',slots:3},
+  {id:'cynk',label:'Cynk',note:'3 razy w tygodniu',slots:3},
   {id:'omega3',label:'Omega 3 lub ryba',note:'2 lub 3 razy w tygodniu',slots:3}
 ];
 function suppWeekKey(dateStr){
@@ -2391,24 +2400,26 @@ $('vc').addEventListener('change',event=>{
   changeCounter(input.dataset.total,input.valueAsNumber);
 });
 /* ===== Dashboard Wojtka ===== Tylko pokazuje. Jedzenie wpisuje agent do dane.json. */
-// per100: ilość w 100 g produktu, goal: cel dnia. Potas i sód to progi Wojtka (sód odpowiada 10 g soli).
-// Pozostałe minerały: Health Canada DRI z 19.11.2025, mężczyźni. Witaminy: refs().
+// per100: ilość w 100 g produktu, goal: minimum dnia ustalone przez Wojtka (28.12.2026). Bez goal to sam licznik.
+// Magnez i fosfor w „Reszta”: Health Canada DRI z 19.11.2025.
 const mineral=(name,goal,per100,unit='mg')=>({name,goal,per100,unit});
 const micro=i=>id=>MICRO[id]?.[i];
 const vitamin=name=>{
   const i=vitNames.indexOf(name);
-  return {name,goal:refs()[i],unit:vitUnits[i].split(' ')[0],decimal:/^B(1|2|3|5|6|12)$/.test(name),
+  return {name,goal:name==='B9'?600:null,unit:vitUnits[i].split(' ')[0],decimal:/^B(1|2|3|5|6|12)$/.test(name),
     per100:id=>{const v=micro(i+4)(id);return name==='B3'&&v!=null?v+(micro(17)(id)||0)*1000/60:v}}; // B3 razem z tryptofanem
 };
 const MAIN=[
-  ['Minerały',[mineral('Potas',7000,id=>MINERALS[id]?.[0]),mineral('Sód',3900,id=>MINERALS[id]?.[1]),mineral('Wapń',1000,micro(2)),
-    mineral('Cynk',11,id=>ZINC[id]),mineral('Miedź',900,id=>{const v=micro(1)(id);return v==null?v:v*1000},'µg')]],
+  ['Minerały',[mineral('Potas',8000,id=>MINERALS[id]?.[0]),mineral('Sól',15,id=>id==='sol'?100:0,'g'),
+    {...mineral('Kreatyna',10,id=>id==='kreatyna'?100:0,'g'),min:5},mineral('Wapń',1800,micro(2)),
+    mineral('Cynk',15,id=>ZINC[id]),mineral('Miedź',3000,id=>{const v=micro(1)(id);return v==null?v:v*1000},'µg')]],
   ['Witaminy',['A','B1','B2','B6','B9'].map(vitamin)]
 ];
 const TEN=MAIN.flatMap(([,list])=>list);
-const REST=[mineral('Magnez',420,micro(0)),mineral('Fosfor',700,micro(3)),...['B3','B5','B7','B12','C','D','E','K'].map(vitamin)];
+const GOALED=TEN.filter(n=>n.goal); // tylko te liczą się do wyniku
+const REST=[mineral('Sód',null,id=>MINERALS[id]?.[1]),mineral('Magnez',420,micro(0)),mineral('Fosfor',700,micro(3)),...['B3','B5','B7','B12','C','D','E','K'].map(vitamin)];
 const fullName=n=>/^[ACDEK]$/.test(n.name)?'Witamina '+n.name:n.name;
-const ENOUGH=.95; // wartości z tabel to szacunki, więc 95% celu liczy się jako osiągnięty
+const ENOUGH=.95; // tylko kalorie: 95% celu liczy się jako osiągnięty. Minima Wojtka liczą się od 100%.
 const KCAL_GOAL=KCAL||DEFAULT_GOALS.kcal;
 let look=''; // składnik, którego źródła pokazuje lista produktów
 const monday=k=>addDays(k,-((new Date(k+'T12:00:00').getDay()+6)%7));
@@ -2424,18 +2435,21 @@ function sumOf(log,per100){
   }
   return {sum,low};
 }
-const meterBar=(share,ok=share>=ENOUGH)=>`<i class="bar${ok?' ok':''}" style="--n:${(100*Math.min(1,share)).toFixed(1)}%"></i>`;
-const gauge=(name,value,goal,share)=>`<span>${name}</span><b>${value}</b><small>/ ${goal}</small>${meterBar(share)}`;
+const meterBar=(share,ok=share>=1,mark)=>`<i class="bar${ok?' ok':''}${mark?' mark':''}" style="--n:${(100*Math.min(1,share)).toFixed(1)}%"></i>`;
+const gauge=(name,value,goal,share,ok,mark)=>share==null?`<span>${name}</span><b>${value}</b><small>${goal}</small>`
+  :`<span>${name}</span><b>${value}</b><small>/ ${goal}</small>${meterBar(share,ok,mark)}`;
 function measure(log,n){
-  const {sum,low}=sumOf(log,n.per100),share=sum/n.goal;
-  return {value:nice(sum,n.decimal)+(low&&share<ENOUGH?'+':''),goal:plain(n.goal)+' '+n.unit,share}; // plus: co najmniej tyle
+  const {sum,low}=sumOf(log,n.per100),step=sum>=1000?100:sum>=100?10:n.decimal?.1:1,shown=Math.round(sum/step)*step;
+  if(!n.goal)return {value:nice(sum,n.decimal)+(low?'+':''),goal:n.unit,share:null};
+  const ok=shown>=(n.min??n.goal); // zieleń zgodna z liczbą na ekranie
+  return {value:nice(sum,n.decimal)+(low&&!ok?'+':''),goal:(n.min?n.min+'–':'')+plain(n.goal)+' '+n.unit,share:shown/n.goal,ok,mark:!!n.min}; // plus: co najmniej tyle
 }
-// Wynik dnia: ile z dziesięciu składników masz. Do „Git” muszą się zgadzać też kalorie.
+// Wynik dnia: ile z siedmiu minimów masz. Do „Git” muszą się zgadzać też kalorie.
 function dayScore(k){
   const log=LOG[k]||[],kcal=sumOf(log,id=>byId[id].kcal).sum;
   if(!log.some(e=>!e.o&&e.g>0&&byId[e.id]))return {kcal:0,done:0,word:'Pusto'};
-  const done=TEN.filter(n=>sumOf(log,n.per100).sum>=ENOUGH*n.goal).length;
-  return {kcal,done,word:done>=9&&kcal>=ENOUGH*KCAL_GOAL?'Git':done>=6?'Prawie git':k===TODAY?'Jedz dalej':'Lipa'};
+  const done=GOALED.filter(n=>measure(log,n).ok).length;
+  return {kcal,done,word:done>=GOALED.length-1&&kcal>=ENOUGH*KCAL_GOAL?'Git':done>=4?'Prawie git':k===TODAY?'Jedz dalej':'Lipa'};
 }
 const amountText=(id,g)=>nice(g/recipeFactor(id))+'\u00a0'+recipeUnit(id);
 // Każdy produkt dnia raz, od największej wartości. Przy wybranym składniku tylko te, które coś dały, i te bez danych („?”).
@@ -2453,20 +2467,21 @@ function foodList(log,n){
   const full=n&&fullName(n),title=n?'Skąd '+(/^B/.test(full)?full:full.toLowerCase().replace(/ .$/,x=>x.toUpperCase())):'Zjedzone';
   return `<section class="panel eaten" style="--rows:${all.length||1}"><h2>${title} <small>${n?n.unit:'kcal'}</small></h2><ul>${items||`<li>${n&&log.length?'Żaden produkt':'Nic nie wpisane'}</li>`}</ul></section>`;
 }
-// Cele produktów: dzienne z wybranego dnia, tygodniowe z jego tygodnia. Płyny i sól stoją już na górze.
+// Cele dzienne z wybranego dnia. Mleko, sok i obie wody to progi Wojtka, reszta z jego zapisanych celów.
 function goalList(log){
   const row=(name,v,goal,unit)=>`<li class="gauge">${gauge(name,nice(v),plain(goal)+' '+unit,v/goal)}</li>`;
-  const daily=stats(log).items.filter(i=>!['woda','sol','plyny'].includes(i.k)).map(({k,v})=>row(tname(k).replace(/ \(.*/,''),v,TARGET[k][0],goalUnit(k))).join('');
-  const days=[0,1,2,3,4,5,6].filter(i=>vOf(LOG[addDays(monday(gSel),i)],'wat_wol')>0).length;
-  const weekly=WEEKLY?row(tname('wat_wol'),days,WEEKLY,WEEKLY===1?'dzień':'dni'):'';
-  return daily||weekly?`<section class="panel goals">${daily&&'<h2>Cele dzienne</h2><ul>'+daily+'</ul>'}${weekly&&'<h2>Cele tygodniowe</h2><ul>'+weekly+'</ul>'}</section>`:'';
+  const own=stats(log).items.filter(i=>!['woda','sol','plyny','mleko','sokpom','woda_sol','kreatyna'].includes(i.k))
+    .map(({k,v})=>row(tname(k).replace(/ \(.*/,''),v,TARGET[k][0],goalUnit(k))).join('');
+  const drinks=[['Mleko','mleko',1500],['Sok pomarańczowy','sokpom',2000],['Woda','woda',1500],['Woda z solą','woda_sol',500]]
+    .map(([name,k,goal])=>row(name,vOf(log,k),goal,'ml')).join('');
+  return `<section class="panel goals"><h2>Cele dzienne</h2><ul>${own+drinks}</ul></section>`;
 }
 function weekStrip(){
   const last=monday(TODAY),first=Object.keys(LOG).filter(k=>LOG[k]?.length).sort()[0]||TODAY,pages=[];
   for(let mon=monday(first<TODAY?first:TODAY);mon<=last;mon=addDays(mon,7)){
     pages.push('<div class="wk">'+['Pn','Wt','Śr','Cz','Pt','Sb','Nd'].map((n,i)=>{
       const k=addDays(mon,i),nr=Number(k.slice(-2)),s=dayScore(k),later=k>TODAY;
-      return `<button class="day-tile" data-day="${k}" aria-pressed="${k===gSel}" ${k===TODAY?'aria-current="date"':''} ${later?'disabled':''} aria-label="${n} ${nr}${later?'':', '+s.word}">${k===TODAY?'Dziś':n}<b>${nr}</b>${meterBar(s.word==='Git'?1:s.done/10,s.word==='Git')}</button>`;
+      return `<button class="day-tile" data-day="${k}" aria-pressed="${k===gSel}" ${k===TODAY?'aria-current="date"':''} ${later?'disabled':''} aria-label="${n} ${nr}${later?'':', '+s.word}">${k===TODAY?'Dziś':n}<b>${nr}</b>${meterBar(s.word==='Git'?1:s.done/GOALED.length,s.word==='Git')}</button>`;
     }).join('')+'</div>');
   }
   return pages.join('');
@@ -2483,21 +2498,21 @@ function renderDash(){
   const m={p:0,f:0,c:0,glu:0,fru:0};
   for(const e of log)if(!e.o&&byId[e.id]){const v=calc(byId[e.id],e.g);for(const k in m)m[k]+=v[k]}
   const date=new Date(gSel+'T12:00:00').toLocaleDateString('pl-PL',{weekday:'long',day:'numeric',month:'long'}).replace(',','');
-  const facts=[['Białko',m.p,'g'],['Tłuszcz',m.f,'g'],['Węgle',m.c,'g'],['Płyny',Math.round(vOf(log,'plyny')/100)*100,'ml'],['Sól',vOf(log,'sol'),'g']]
+  const facts=[['Białko',m.p,'g'],['Tłuszcz',m.f,'g'],['Węgle',m.c,'g'],['Płyny',Math.round(vOf(log,'plyny')/100)*100,'ml']]
     .map(([name,v,unit])=>`<div><dt>${name}</dt><dd>${plain(Math.round(v))}<small>${unit}</small></dd></div>`).join('');
   const ten=MAIN.map(([title,list])=>`<div class="panel"><h2>${title}</h2>${list.map(n=>{
     const x=measure(log,n);
-    return `<button class="gauge lead" data-look="${n.name}" aria-pressed="${look===n.name}" aria-label="${fullName(n)}, ${x.value} z ${x.goal}">${gauge(n.name,x.value,x.goal,x.share)}</button>`;
+    return `<button class="gauge lead" data-look="${n.name}" aria-pressed="${look===n.name}" aria-label="${fullName(n)}, ${x.value}${n.goal?' z':''} ${x.goal}">${gauge(n.name,x.value,x.goal,x.share,x.ok,x.mark)}</button>`;
   }).join('')}</div>`).join('');
-  const rest=REST.map(n=>{const x=measure(log,n);return `<li class="gauge">${gauge(fullName(n),x.value,x.goal,x.share)}</li>`}).join('')+
+  const rest=REST.map(n=>{const x=measure(log,n);return `<li class="gauge">${gauge(fullName(n),x.value,x.goal,x.share,x.ok)}</li>`}).join('')+
     [['Glukoza',m.glu],['Fruktoza',m.fru]].map(([name,v])=>`<li class="gauge"><span>${name}</span><b>${nice(v)}</b><small>g</small></li>`).join('');
   // Odświeżenie nie zamyka zakładek i nie gubi fokusu.
   const open=[...root.querySelectorAll('.fold[open]')].map(x=>x.dataset.fold);
   const active=root.contains(document.activeElement)?[...document.activeElement.attributes].filter(a=>a.name.startsWith('data-')).map(a=>`[${a.name}="${a.value}"]`).join(''):'';
   root.innerHTML=`
     <header class="head"><h1>${date[0].toUpperCase()+date.slice(1)}</h1><button class="arrow" data-week="-1" aria-label="Poprzedni tydzień">‹</button><nav class="weeks" aria-label="Dni">${weekStrip()}</nav><button class="arrow" data-week="1" aria-label="Następny tydzień">›</button></header>
-    <section class="panel now"><p class="verdict${day.word==='Git'?' ok':''}">${day.word} <b>${day.done}/10</b></p>
-      <div class="gauge lead">${gauge('Kalorie',plain(Math.round(day.kcal)),KCAL_GOAL+' kcal',day.kcal/KCAL_GOAL)}</div>
+    <section class="panel now"><p class="verdict${day.word==='Git'?' ok':''}">${day.word} <b>${day.done}/${GOALED.length}</b></p>
+      <div class="gauge lead">${gauge('Kalorie',plain(Math.round(day.kcal)),KCAL_GOAL+' kcal',day.kcal/KCAL_GOAL,day.kcal>=ENOUGH*KCAL_GOAL)}</div>
       <dl class="facts">${facts}</dl></section>
     <section class="ten">${ten}</section>
     ${foodList(log,TEN.find(n=>n.name===look))}
