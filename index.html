@@ -2433,9 +2433,10 @@ const vitamin=name=>{
 };
 const added=(name,goal,id)=>mineral(name,goal,x=>x===id?100:0,'g'); // to, co dyktowane w gramach
 const MAIN=[
-  ['Minerały',[mineral('Potas',8000,id=>MINERALS[id]?.[0]),mineral('Sód',null,id=>MINERALS[id]?.[1]),mineral('Magnez',420,micro(0)),
-    mineral('Wapń',1800,micro(2)),mineral('Fosfor',null,micro(3)),mineral('Cynk',15,id=>ZINC[id]),mineral('Miedź',3000,id=>{const v=micro(1)(id);return v==null?v:v*1000},'µg'),
-    added('Sól',15,'sol'),{...added('Kreatyna',10,'kreatyna'),min:5},added('Tauryna',2,'tauryna')]],
+  ['Minerały',[mineral('Potas',8000,id=>MINERALS[id]?.[0]),mineral('Sód',7000,id=>MINERALS[id]?.[1]),
+    added('Sól',15,'sol'),{...added('Kreatyna',10,'kreatyna'),min:5},added('Tauryna',2,'tauryna'),
+    mineral('Magnez',420,micro(0)),
+    mineral('Wapń',1800,micro(2)),mineral('Fosfor',null,micro(3)),mineral('Cynk',15,id=>ZINC[id]),mineral('Miedź',3000,id=>{const v=micro(1)(id);return v==null?v:v*1000},'µg')]],
   ['Witaminy',['A','B1','B2','B6','B9'].map(vitamin)]
 ];
 const TEN=MAIN.flatMap(([,list])=>list);
