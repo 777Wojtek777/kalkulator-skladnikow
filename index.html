@@ -479,15 +479,16 @@ html{scroll-padding-top:205px}
 .me #vc .supp-dots{display:flex;justify-content:flex-start;gap:.25rem;width:auto}
 .me #vc .supp-dots button{width:1.125rem;height:1.125rem;min-height:0;padding:0;border:1px solid var(--muted);border-radius:.25rem;background:none;color:var(--ink);font-size:.6875rem;line-height:1}
 .me #vc .supp-dots button[aria-pressed=true]{border-color:var(--have);background:var(--have)}
-.me .hydro{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.5rem;margin-top:.25rem;padding-top:.625rem;border-top:1px solid var(--track)}
-.me .stepper{display:flex;align-items:center;gap:.375rem;font-size:.875rem}
-.me .stepper span{min-width:2.5rem;color:var(--muted)}
-.me #vc .stepper p{min-width:5.25rem;font-size:.875rem;text-align:center;white-space:nowrap;color:var(--muted)}
+.me .hydro{display:flex;flex-direction:column;align-items:flex-start;margin-top:.25rem;padding-top:.5rem;border-top:1px solid var(--track)}
+.me .stepper{display:flex;align-items:center;gap:.25rem;margin:0;padding:0;border:0;background:none;font-size:.875rem}
+.me .stepper span{min-width:3rem;color:var(--muted)}
+.me #vc .stepper p{min-width:5rem;font-size:.875rem;text-align:center;white-space:nowrap;color:var(--muted)}
 .me .stepper p b{color:var(--ink);font-size:1rem}
 .me #vc .stepper.ok p b{color:var(--have)}
-.me #vc .stepper button{width:1.75rem;height:1.75rem;padding:0;border:0;border-radius:.5rem;background:var(--track);font-size:1rem;line-height:1}
-.me #vc .stepper button:disabled{opacity:.35}
-.me .ticks{display:flex;flex-wrap:wrap;gap:.375rem 1rem}
+.me #vc .stepper button{width:1.5rem;height:1.75rem;min-height:0;padding:0;border:0;background:none;color:var(--muted);font-size:1rem;font-weight:300;line-height:1}
+.me #vc .stepper button:disabled{opacity:.3}
+.me .ticks{display:flex;flex-direction:column;align-items:flex-start;padding:0 0 .25rem}
+.me .ticks+.stepper{align-self:stretch;margin-top:.25rem;padding-top:.375rem;border-top:1px solid var(--track)}
 .me #vc .portion-tick{display:flex;align-items:center;gap:.375rem;padding:.125rem 0;border:0;background:none;font-size:.8125rem;text-align:left}
 .me .portion-tick small{font-size:.6875rem}
 .me .portion-tick:before{content:'';flex:0 0 auto;display:grid;place-items:center;width:.875rem;height:.875rem;border:1px solid var(--muted);border-radius:.25rem;font-size:.6875rem;line-height:1}
@@ -509,17 +510,38 @@ html{scroll-padding-top:205px}
 .me #vc .supp-col:not(.supp-cyc) button[data-supp-day]:before,.me #vc .portion-tick:before{border-color:var(--ink)}
 .me #vc .supp-col:not(.supp-cyc) button[data-supp-day][aria-pressed=true],.me #vc .portion-tick[aria-pressed=true],.me #vc .portion-tick[aria-pressed=true] small{color:var(--have)}
 .me #vc .supp-col button[data-supp-day][aria-pressed=true]:before,.me #vc .portion-tick[aria-pressed=true]:before{border-color:var(--have);color:var(--ink)}
+/* Nazwy w suplementach nigdy się nie łamią; przełącznik boru stoi pod ptaszkiem. */
+.me #vc .supp-col button[data-supp-day],.me #vc .supp-wmeta b,.me #vc .supp-phase button{white-space:nowrap}
+.me .supp-bor-row{flex-wrap:wrap;row-gap:0}
+.me #vc .supp-phase{flex-basis:100%;margin:0 0 0 1.375rem}
+.me #vc .supp-wrow{grid-template-columns:minmax(0,1fr) 6.625rem}
+/* Porządek w suplementach. */
+.me .hydro .stepper{border-radius:0}
+.me #vc .supps .supp-col button[data-supp-day],.me #vc .supps .supp-wmeta b{font-size:.875rem}
+.me #vc .supps .supp-col .supp-group{height:1.5rem;margin:0;font-size:.75rem}
+.me #vc .supps .supp-col button[data-supp-day],.me #vc .supps .supp-bor-row{min-height:2rem;height:2rem;margin:0;padding-top:0;padding-bottom:0;align-items:center}
+.me .supps .supp-bor-row{flex-wrap:nowrap;justify-content:space-between;gap:.5rem}
+.me #vc .supps .supp-phase{display:flex;align-items:center;flex:0 0 auto;width:auto;height:2rem;min-height:0;margin:0;padding:0;border:0;background:none;color:var(--muted);font-size:.6875rem;white-space:nowrap}
+.me #vc .supps .supp-wrow{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:.25rem;min-height:0;padding:0 0 .625rem}
+.me #vc .supps .supp-week{display:flex;flex-direction:column;padding:.375rem 0 0}
+/* Liczby na pierwszym planie, nazwy małe i wyciszone. */
+.me #vc .counters .gauge>span,.me #vc .daily-goals .gauge>span{font-size:.75rem;color:var(--muted)}
+.me #vc .counters .gauge b,.me #vc .daily-goals .gauge b{font-size:1.125rem;line-height:1.2}
+.me #vc .counters .gauge small,.me #vc .daily-goals .gauge small{font-size:.6875rem}
 .me #sync{display:block;margin-top:1rem;font-size:.875rem;color:var(--muted)}
 .me #sync:empty{display:none}
 
 /* Komputer: wszystko rośnie razem z ekranem, układ zostaje ten sam. */
 @media(min-width:960px){
   .me{scrollbar-gutter:stable both-edges;--xl:3.25rem;--lg:1.75rem;font-size:clamp(16px,min(1.25vw,2vh),24px)}
-  .me .w{max-width:88rem;padding:1.25rem 2rem 1.5rem}
-  .me #vc{grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;align-items:start}
+  .me .w{max-width:66rem;padding:1.25rem 2rem 1.5rem}
+  .me #vc{grid-template-columns:minmax(0,9fr) minmax(0,11fr);gap:.75rem;align-items:start}
   .me .main,.me .side{gap:1rem}
   .me .counters{gap:1rem}
-  .me #vc .supp-cols{grid-template-columns:minmax(0,1fr) minmax(0,.8fr) minmax(0,1.3fr);gap:1rem}
+  .me #vc .supp-cols{grid-template-columns:repeat(3,minmax(0,1fr));gap:0}
+  .me #vc .supps .supp-col{padding:0 .875rem;border-left:1px solid var(--track)}
+  .me #vc .supps .supp-col:first-child{padding-left:0;border-left:0}
+  .me #vc .supps .supp-col:last-child{padding-right:0}
   .me .side .eaten ul{columns:2;column-gap:2rem;min-height:0}
   .me .side .eaten li{break-inside:avoid}
   .me .head{grid-column:1/-1;grid-template-columns:3.5rem minmax(0,1fr) 3.5rem;gap:.5rem}
@@ -2307,8 +2329,8 @@ function suppPanel(){
   // Bor sam liczy dni od dnia, w którym wybrano „Biorę” albo „Przerwa”.
   const borStart=readLocal('supp-bor-start',null);
   const borDays=borStart?Math.round((new Date(gSel+'T12:00:00')-new Date(borStart+'T12:00:00'))/864e5)+1:0;
-  const phaseBtn=(k,name)=>`<button type="button" data-bor-phase="${k}" aria-pressed="${Boolean(borStart)&&borPhase===k}">${name}</button>`;
-  const borHtml=`<div class="supp-bor-row">${dayBtn({id:'bor',label:'Bor'})}<span class="supp-bor-count">${borDays>0?borDays+'/'+(borPhase==='break'?7:14):''}</span><div class="supp-phase" role="group" aria-label="Etap cyklu Boru">${phaseBtn('take','biorę')}${phaseBtn('break','przerwa')}</div></div>`;
+  const phaseText=borDays>0?(borPhase==='break'?'przerwa ':'biorę ')+borDays+'/'+(borPhase==='break'?7:14):'zacznij cykl';
+  const borHtml=`<div class="supp-bor-row">${dayBtn({id:'bor',label:'Bor'})}<button type="button" class="supp-phase" data-bor-phase="${borStart&&borPhase==='take'?'break':'take'}" aria-label="Bor: ${phaseText}, zmień etap">${phaseText}</button></div>`;
   return `<div class="supps">
   <div class="supp-cols"><div class="supp-col"><div class="supp-group">Dzień</div>${leftHtml}${borHtml}</div><div class="supp-col"><div class="supp-group">Wieczór</div>${rightHtml}</div><div class="supp-col supp-cyc"><div class="supp-group">Cyklicznie</div><div class="supp-week">${weeklyHtml}</div></div></div>
   <output role="status"></output></div>`;
@@ -2350,7 +2372,7 @@ $('vc').addEventListener('click',e=>{
   }
   const phaseBtn=e.target.closest('[data-bor-phase]');
   if(phaseBtn){
-    const panel=phaseBtn.closest('details'),was=readLocal('supp-bor-phase','take'),phase=phaseBtn.dataset.borPhase==='break'?'break':'take';
+    const panel=phaseBtn.closest('.supps'),was=readLocal('supp-bor-phase','take'),phase=phaseBtn.dataset.borPhase==='break'?'break':'take';
     try{
       if(phase!==was||!readLocal('supp-bor-start',null))localStorage.setItem(KEY+'-supp-bor-start',JSON.stringify(TODAY));
       localStorage.setItem(KEY+'-supp-bor-phase',JSON.stringify(phase));
@@ -2582,7 +2604,7 @@ function renderDash(){
   // Osobny akapit: woda i sól z plusem i minusem.
   const stepper=(name,id,size,value,goal,unit,have)=>`<div class="stepper${value>=goal?' ok':''}"><span>${name}</span><button type="button" data-step="${-size}" data-id="${id}" aria-label="${name} minus" ${locked||(have?'':'disabled')}>−</button><p><b>${litres(value)}</b> / ${plain(goal)} ${unit}</p><button type="button" data-step="${size}" data-id="${id}" aria-label="${name} plus" ${locked}>+</button></div>`;
   const water=waterOf(log),salt=Math.round(vOf(log,'sol')*10)/10;
-  const hydro=`<div class="hydro">${stepper('Płyny','woda',250,water,WATER_GOAL,'L',water>0)}${stepper('Sól','sol',1,salt,SALT_GOAL,'g',salt>0)}<div class="ticks">${portion('p1','1','kreatyna, tauryna, sól')}${portion('p2','2','kreatyna, sól')}</div></div>`;
+  const hydro=`<div class="hydro">${stepper('Płyny','woda',250,water,WATER_GOAL,'L',water>0)}<div class="ticks">${portion('p1','1','kreatyna, tauryna, sól')}${portion('p2','2','kreatyna, sól')}</div>${stepper('Sól','sol',1,salt,SALT_GOAL,'g',salt>0)}</div>`;
   const [minPanel,vitPanel]=MAIN.map(([title,list])=>`<div class="panel"><h2>${title}</h2>${list.map(n=>{
     const x=measure(log,n);
     return `<div class="gauge lead">${gauge(n.name,x.value,x.goal,x.share,x.ok,x.mark)}</div>`;
