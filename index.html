@@ -398,6 +398,7 @@ html{scroll-padding-top:205px}
 .me #vc .head>.arrow:disabled{opacity:.3}
 .me .week-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.25rem;margin:0}
 .me #vc .day-tile{min-width:0;height:4.75rem;padding:.25rem 0;border:3px solid transparent;border-radius:.75rem;background:var(--miss);font-size:.875rem;line-height:1.25;text-align:center}
+.me #vc .day-tile[aria-current=date]:not(.kcal){background:var(--card)}
 .me #vc .day-tile.kcal{background:var(--kcal)}
 .me #vc .day-tile.ok{background:var(--have)}
 .me #vc .day-tile:disabled{background:var(--card);color:var(--muted)}
@@ -2501,6 +2502,7 @@ function goalList(log){
 }
 // Jeden tydzień na górze. Czerwony: brak kalorii. Pomarańczowy: kalorie dobite. Zielony: kalorie, wszystkie paski i cele dzienne.
 function dayState(k){
+  if(k===TODAY)return kcalDay(k).ok?'kcal':''; // dziś tylko pomarańczowy, czerwony i zielony dopiero po północy
   if(!kcalDay(k).ok)return 'miss';
   const log=LOG[k]||[];
   return TEN.every(n=>!n.goal||measure(log,n).ok)&&DAILY.every(([,id,min,unit])=>vOf(log,id)/(unit==='L'?1000:1)>=min)?'ok':'kcal';
@@ -2515,7 +2517,7 @@ function weekRange(mon){
 function weekDays(mon){
   return ['Pn','Wt','Śr','Cz','Pt','Sb','Nd'].map((n,i)=>{
     const k=addDays(mon,i),nr=Number(k.slice(-2)),s=kcalDay(k),later=k>TODAY,state=later?'':dayState(k);
-    return `<button class="day-tile ${state}" data-day="${k}" aria-pressed="${k===gSel}" ${k===TODAY?'aria-current="date"':''} ${later?'disabled':''} aria-label="${n} ${nr}${later?'':', '+plain(Math.round(s.kcal))+' kcal, '+{miss:'brak kalorii',kcal:'kalorie dobite',ok:'wszystko dobite'}[state]}">${k===TODAY?'Dziś':n}<b>${nr}</b></button>`;
+    return `<button class="day-tile ${state}" data-day="${k}" aria-pressed="${k===gSel}" ${k===TODAY?'aria-current="date"':''} ${later?'disabled':''} aria-label="${n} ${nr}${later?'':', '+plain(Math.round(s.kcal))+' kcal, '+{miss:'brak kalorii',kcal:'kalorie dobite',ok:'wszystko dobite','':'dzień trwa'}[state]}">${k===TODAY?'Dziś':n}<b>${nr}</b></button>`;
   }).join('');
 }
 function renderDash(){
@@ -2571,6 +2573,8 @@ if(!MAMA){
     // Telefon: paski zostają na ekranie, a lista źródeł wchodzi pod nie. Powrót niczego nie przesuwa.
     if(look&&$('vc').querySelector('.eaten').getBoundingClientRect().top>innerHeight*.7)$('vc').querySelector('.eaten').scrollIntoView({block:'nearest'});
   });
+  // Po północy otwarta strona sama przechodzi na nowy dzień i koloruje wczorajszy.
+  setInterval(()=>{const now=dkey(Date.now());if(now!==TODAY){if(gSel===TODAY)gSel=now;TODAY=now;weekFor='';renderDash()}},60000);
   // Po dłuższej przerwie rzut oka zawsze zaczyna się od dzisiaj.
   let away=Date.now();
   document.addEventListener('visibilitychange',()=>{
