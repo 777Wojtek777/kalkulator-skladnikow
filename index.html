@@ -391,31 +391,44 @@ html{scroll-padding-top:205px}
 .me .lead .bar{height:.625rem}
 .me .bar.ok{background:var(--have)}
 
-.me .head{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:.625rem 0;margin-bottom:.25rem}
+.me .head{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;align-items:center;gap:.625rem 0;margin-bottom:.25rem}
 .me #vc h1{font-size:var(--lg);font-weight:600;letter-spacing:-.01em}
 .me .head>button{display:none;font-size:1.5rem;width:2.75rem;height:2.75rem;margin:-.5rem 0;padding:0;border:0;background:none}
 @media(hover:hover) and (pointer:fine){.me .head>button{display:block}}
 .me .weeks{grid-row:2;grid-column:1/-1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
 .me .weeks::-webkit-scrollbar{display:none}
+  .me #vc .cal-btn{display:block;width:auto;height:2.25rem;margin:0 .5rem;padding:0 .75rem;white-space:nowrap;border:0;border-radius:.625rem;background:var(--track);font-size:.875rem}
+.me .cal{grid-column:1/-1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.25rem;padding:.75rem;border-radius:1rem;background:var(--card)}
+.me .cal>span{text-align:center;font-size:.875rem;color:var(--muted)}
+.me #vc .cal button{min-height:2rem;padding:.25rem;border:0;border-bottom:.25rem solid var(--track);border-radius:.5rem;background:none;font-weight:600}
+.me #vc .cal button.ok{border-bottom-color:var(--have)}
+.me #vc .cal button[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:-2px}
+.me #vc .cal button:disabled{opacity:.35}
+.me .col,.me .vstack{display:contents}
+.me .ten .fold{grid-column:1/-1}
+.me .eaten{order:1}
+.me .fold[data-fold=supp]{order:2}
+.me .goals{order:3}
 .me .wk{flex:0 0 100%;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.1875rem;scroll-snap-align:start}
-.me #vc .day-tile{height:3.75rem;padding:.4375rem .5rem .5rem;border:0;border-radius:.75rem;background:var(--card);font-size:.875rem;line-height:1.25;text-align:center}
-.me .day-tile b{display:block;font-size:1rem;font-weight:700}
+.me #vc .day-tile{height:4.25rem;padding:.5rem .5rem;border:0;border-radius:.75rem;background:var(--card);font-size:.875rem;line-height:1.25;text-align:center}
+.me .day-tile b{display:block;font-size:1.25rem;font-weight:700}
 .me .day-tile .bar{margin-top:.25rem;height:.25rem}
 .me .day-tile[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:-2px}
 .me .day-tile:disabled{opacity:.45}
 
-.me .now{display:grid;grid-template-columns:minmax(0,1fr);gap:.875rem}
-.me #vc .verdict{display:flex;justify-content:space-between;align-items:baseline;font-size:var(--xl);font-weight:700;line-height:1;letter-spacing:-.03em;white-space:nowrap}
-.me .verdict.ok{color:var(--have)}
-.me .verdict b{font-weight:600;color:var(--muted)}
+.me .now{display:grid;grid-template-columns:minmax(0,1fr);gap:.5rem}
+.me #vc .energy{font-size:1.125rem;color:var(--muted);white-space:nowrap}
+.me .energy b{margin-right:.25rem;font-size:var(--xl);font-weight:700;letter-spacing:-.03em;line-height:1;color:var(--ink)}
+.me .energy.ok b,.me .energy i{color:var(--have);font-style:normal}
+.me .now>.bar{max-width:18rem;height:.5rem;margin:0}
 .me .now .gauge{--goal:auto}
 .me .facts{display:grid;grid-template-columns:1fr 1fr 1fr 1.4fr}
 .me .facts dt{font-size:.875rem;color:var(--muted)}
-.me #vc .facts dd{font-size:var(--lg);font-weight:600;line-height:1.2;letter-spacing:-.02em;white-space:nowrap}
+.me #vc .facts dd{font-size:1.0625rem;color:var(--muted);font-weight:500;line-height:1.2;letter-spacing:-.02em;white-space:nowrap}
 .me #vc .facts small{margin-left:.25rem;letter-spacing:0}
 .me .facts .carbs{position:relative}
 .me #vc .facts button{padding:0;border:0;background:none;font:inherit;color:inherit;letter-spacing:inherit}
-.me #vc .facts .pop{display:none;position:absolute;top:100%;left:-.5rem;z-index:3;margin:0;padding:.5rem .75rem;border-radius:.625rem;background:var(--track);font-size:.875rem;font-weight:400;letter-spacing:0;line-height:1.6}
+.me #vc .facts .pop{display:none;position:absolute;top:100%;left:-.5rem;z-index:3;margin:0;padding:.5rem .75rem;border-radius:.625rem;background:var(--track);color:var(--ink);font-size:.875rem;font-weight:400;letter-spacing:0;line-height:1.6}
 .me .pop span{display:block}
 .me .pop b{font-weight:700}
 .me #vc .facts .hydr .pop{left:auto;right:-.5rem;white-space:nowrap}
@@ -464,12 +477,11 @@ html{scroll-padding-top:205px}
 .me #vc .supp-col{gap:.5rem}
 .me #vc .supp-col:first-child{padding-right:.25rem}
 .me #vc .supp-col:last-child{padding-left:.25rem;border:0}
-.me #vc .supp-cols{grid-template-columns:minmax(0,1fr) auto;column-gap:.75rem}
-.me #vc .ten,.me #vc .eaten,.me #vc .goals{align-self:start}
+.me #vc .supp-cols{grid-template-columns:minmax(0,1fr);row-gap:.5rem}
 .me #vc .ten{align-items:start}
 .me #vc .supp-col{flex-direction:row;flex-wrap:wrap;align-content:flex-start;gap:.375rem}
 .me #vc .supp-col .supp-group,.me #vc .supp-col .supp-bor-row{flex:0 0 100%}
-.me #vc .supp-col>button{display:grid;place-items:center;width:4rem;height:4rem;min-height:0;padding:.25rem;border:0;border-radius:.5rem;background:var(--track);color:var(--ink);font-size:.875rem;font-weight:400;line-height:1.15;text-align:center;overflow-wrap:anywhere}
+.me #vc .supp-col>button{display:grid;place-items:center;width:3.875rem;height:3.5rem;min-height:0;padding:.25rem;border:0;border-radius:.5rem;background:var(--track);color:var(--ink);font-size:.875rem;font-weight:400;line-height:1.15;text-align:center;overflow-wrap:anywhere}
 .me #vc .supp-col>button[aria-pressed=true]{background:var(--done);color:var(--ink);font-weight:400}
 .me #vc .supp-col>button[aria-pressed=true]:before{content:none}
 .me .supp-bor-row{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .5rem;padding:.375rem 0}
@@ -492,24 +504,19 @@ html{scroll-padding-top:205px}
 @media(min-width:960px){
   .me{scrollbar-gutter:stable both-edges;--xl:3.25rem;--lg:1.75rem;font-size:clamp(16px,min(1.25vw,2vh),24px)}
   .me .w{max-width:88rem;padding:1.25rem 2rem 1.5rem}
-  .me #vc{grid-template:"head head" auto "now eaten" auto "ten eaten" auto "ten goals" 1fr "supp rest" auto/minmax(0,1.7fr) minmax(0,1fr);gap:1rem}
-  .me .head{grid-area:head;grid-template-columns:minmax(0,1fr) auto 27rem auto;margin:0}
+  .me #vc{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:1rem;align-items:start}
+  .me .head{grid-column:1/-1;grid-template-columns:minmax(0,1fr) auto auto 32rem auto;margin:0}
   .me .weeks{grid-row:auto;grid-column:auto}
-  .me .now{grid-area:now;gap:1rem}
-  .me .now .gauge{--goal:5.75rem}
-  .me .ten{grid-area:ten;align-self:start;gap:1rem}
+  .me .col,.me .vstack{display:flex;flex-direction:column;gap:1rem;min-width:0}
+  .me .now{gap:.625rem}
+  .me .ten{gap:1rem}
   .me .ten .panel{padding:.875rem .5rem .5rem}
   .me .ten .gauge{--goal:5.125rem;grid-template-columns:minmax(0,1fr) auto var(--goal);column-gap:.375rem;padding:.25rem .5rem .3125rem}
   .me .ten .gauge>span{grid-column:auto}
   .me .lead>span,.me #vc .lead small{font-size:1rem}
-  .me .eaten{grid-area:eaten}
-  .me .goals{grid-area:goals}
-  .me #vc .fold{align-self:start}
-  .me .fold[data-fold=supp]{grid-area:supp}
-  .me .fold[data-fold=rest]{grid-area:rest}
+  .me .eaten,.me .fold,.me .goals{order:0}
 }
 @media(min-width:1260px){
-  .me #vc{grid-template:"head head head" auto "now eaten goals" auto "ten eaten goals" 1fr "supp rest rest" auto/minmax(0,1.85fr) minmax(0,1.06fr) minmax(0,1.1fr)}
   .me .ten{align-self:stretch}
   .me #vc .rest-list{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
@@ -2448,12 +2455,11 @@ const MAIN=[
   ['Witaminy',['A','B1','B2','B6','B9'].map(vitamin)]
 ];
 const TEN=MAIN.flatMap(([,list])=>list);
-const GOALED=TEN.filter(n=>n.goal); // tylko te liczą się do wyniku
 const MORE_VITS=['B3','B5','B7','B12','C','D','E','K'].map(vitamin); // schowane w panelu Witaminy
 const fullName=n=>/^[ACDEK]$/.test(n.name)?'Witamina '+n.name:n.name;
 const ENOUGH=.95; // tylko kalorie: 95% celu liczy się jako osiągnięty. Minima Wojtka liczą się od 100%.
 const KCAL_GOAL=KCAL||DEFAULT_GOALS.kcal;
-let carbsOpen=false,hydrOpen=false;
+let carbsOpen=false,hydrOpen=false,calOpen=false;
 let look=''; // składnik, którego źródła pokazuje lista produktów
 const monday=k=>addDays(k,-((new Date(k+'T12:00:00').getDay()+6)%7));
 const plain=v=>v.toLocaleString('pl-PL',{maximumFractionDigits:1,useGrouping:false});
@@ -2477,12 +2483,24 @@ function measure(log,n){
   const ok=shown>=(n.min??n.goal); // zieleń zgodna z liczbą na ekranie
   return {value:nice(sum,n.decimal)+(low&&!ok?'+':''),goal:(n.min?n.min+'–':'')+plain(n.goal)+' '+n.unit,share:shown/n.goal,ok,mark:!!n.min}; // plus: co najmniej tyle
 }
-// Wynik dnia: ile z siedmiu minimów masz. Do „Git” muszą się zgadzać też kalorie.
-function dayScore(k){
-  const log=LOG[k]||[],kcal=sumOf(log,id=>byId[id].kcal).sum;
-  if(!log.some(e=>!e.o&&e.g>0&&byId[e.id]))return {kcal:0,done:0,word:'Pusto'};
-  const done=GOALED.filter(n=>measure(log,n).ok).length;
-  return {kcal,done,word:done>=GOALED.length-1&&kcal>=ENOUGH*KCAL_GOAL?'Git':done>=GOALED.length-3?'Prawie git':k===TODAY?'Jedz dalej':'Lipa'};
+// Dzień w paskach i kalendarzu: tylko kalorie względem celu.
+function kcalDay(k){
+  const kcal=sumOf(LOG[k]||[],id=>byId[id].kcal).sum;
+  return {kcal,share:kcal/KCAL_GOAL,ok:kcal>=ENOUGH*KCAL_GOAL};
+}
+// Rozwijane całe tygodnie, w kolumnach dni tygodnia.
+function calendar(){
+  const last=monday(TODAY),logged=Object.keys(LOG).filter(k=>LOG[k]?.length).sort()[0]||TODAY;
+  let mon=addDays(last,-21);
+  if(monday(logged)<mon)mon=monday(logged);
+  let cells=['Pn','Wt','Śr','Cz','Pt','Sb','Nd'].map(n=>`<span>${n}</span>`).join(''),first=true;
+  for(;mon<=last;mon=addDays(mon,7))for(let i=0;i<7;i++){
+    const k=addDays(mon,i),nr=Number(k.slice(-2)),s=kcalDay(k),later=k>TODAY;
+    const month=first||nr===1?` <small>${new Date(k+'T12:00:00').toLocaleDateString('pl-PL',{month:'short'})}</small>`:'';
+    first=false;
+    cells+=`<button data-day="${k}" class="${s.ok?'ok':''}" aria-pressed="${k===gSel}" ${k===TODAY?'aria-current="date"':''} ${later?'disabled':''}>${nr}${month}</button>`;
+  }
+  return `<div class="cal">${cells}</div>`;
 }
 const amountText=(id,g)=>nice(g/recipeFactor(id))+'\u00a0'+recipeUnit(id);
 // Każdy produkt dnia raz, od największej wartości. Przy wybranym składniku tylko te, które coś dały, i te bez danych („?”).
@@ -2513,8 +2531,8 @@ function weekStrip(){
   const last=monday(TODAY),first=Object.keys(LOG).filter(k=>LOG[k]?.length).sort()[0]||TODAY,pages=[];
   for(let mon=monday(first<TODAY?first:TODAY);mon<=last;mon=addDays(mon,7)){
     pages.push('<div class="wk">'+['Pn','Wt','Śr','Cz','Pt','Sb','Nd'].map((n,i)=>{
-      const k=addDays(mon,i),nr=Number(k.slice(-2)),s=dayScore(k),later=k>TODAY;
-      return `<button class="day-tile" data-day="${k}" aria-pressed="${k===gSel}" ${k===TODAY?'aria-current="date"':''} ${later?'disabled':''} aria-label="${n} ${nr}${later?'':', '+s.word}">${k===TODAY?'Dziś':n}<b>${nr}</b>${meterBar(s.word==='Git'?1:s.done/GOALED.length,s.word==='Git')}</button>`;
+      const k=addDays(mon,i),nr=Number(k.slice(-2)),s=kcalDay(k),later=k>TODAY;
+      return `<button class="day-tile" data-day="${k}" aria-pressed="${k===gSel}" ${k===TODAY?'aria-current="date"':''} ${later?'disabled':''} aria-label="${n} ${nr}${later?'':', '+plain(Math.round(s.kcal))+' kcal'}">${k===TODAY?'Dziś':n}<b>${nr}</b>${meterBar(s.share,s.ok)}</button>`;
     }).join('')+'</div>');
   }
   return pages.join('');
@@ -2525,7 +2543,7 @@ function showWeek(){
   if(page)weeks.scrollLeft=page.offsetLeft-weeks.offsetLeft;
 }
 function renderDash(){
-  const root=$('vc'),log=LOG[gSel]||[],day=dayScore(gSel);
+  const root=$('vc'),log=LOG[gSel]||[],day=kcalDay(gSel);
   if(root.dataset.forDate!==gSel)look='';
   root.dataset.forDate=gSel;
   const m={p:0,f:0,c:0,glu:0,fru:0};
@@ -2543,28 +2561,31 @@ function renderDash(){
       // Glukoza i fruktoza: po najechaniu albo kliknięciu w węgle.
       return `<div class="carbs"><dt>${name}</dt><dd><button data-carbs aria-expanded="${carbsOpen}">${value}</button></dd><dd class="pop"><span>Glukoza <b>${nice(m.glu)} g</b></span><span>Fruktoza <b>${nice(m.fru)} g</b></span></dd></div>`;
     }).join('');
-  const ten=MAIN.map(([title,list])=>`<div class="panel"><h2>${title}</h2>${list.map(n=>{
+  const [minPanel,vitPanel]=MAIN.map(([title,list])=>`<div class="panel"><h2>${title}</h2>${list.map(n=>{
     const x=measure(log,n);
     return `<button class="gauge lead" data-look="${n.name}" aria-pressed="${look===n.name}" aria-label="${fullName(n)}, ${x.value}${n.goal?' z':''} ${x.goal}">${gauge(n.name,x.value,x.goal,x.share,x.ok,x.mark)}</button>`;
-  }).join('')}${title==='Witaminy'?`<details class="more" data-fold="vits"><summary>Więcej</summary><ul>${MORE_VITS.map(n=>{const x=measure(log,n);return `<li class="gauge">${gauge(fullName(n),x.value,x.goal,x.share,x.ok)}</li>`}).join('')}</ul></details>`:''}</div>`).join('');
+  }).join('')}${title==='Witaminy'?`<details class="more" data-fold="vits"><summary>Więcej</summary><ul>${MORE_VITS.map(n=>{const x=measure(log,n);return `<li class="gauge">${gauge(fullName(n),x.value,x.goal,x.share,x.ok)}</li>`}).join('')}</ul></details>`:''}</div>`);
   // Odświeżenie nie zamyka zakładek i nie gubi fokusu.
   const open=[...root.querySelectorAll('details[data-fold][open]')].map(x=>x.dataset.fold);
   const active=root.contains(document.activeElement)?[...document.activeElement.attributes].filter(a=>a.name.startsWith('data-')).map(a=>`[${a.name}="${a.value}"]`).join(''):'';
   root.innerHTML=`
-    <header class="head"><h1>${date[0].toUpperCase()+date.slice(1)}</h1><button class="arrow" data-week="-1" aria-label="Poprzedni tydzień">‹</button><nav class="weeks" aria-label="Dni">${weekStrip()}</nav><button class="arrow" data-week="1" aria-label="Następny tydzień">›</button></header>
-    <section class="panel now"><p class="verdict${day.word==='Git'?' ok':''}">${day.word} <b>${day.done}/${GOALED.length}</b></p>
-      <div class="gauge lead">${gauge('Kalorie',plain(Math.round(day.kcal)),KCAL_GOAL+' kcal',day.kcal/KCAL_GOAL,day.kcal>=ENOUGH*KCAL_GOAL)}</div>
+    <header class="head"><h1>${date[0].toUpperCase()+date.slice(1)}</h1><button class="cal-btn" data-cal aria-expanded="${calOpen}">Tygodnie ${calOpen?'▴':'▾'}</button><button class="arrow" data-week="-1" aria-label="Poprzedni tydzień">‹</button><nav class="weeks" aria-label="Dni">${weekStrip()}</nav><button class="arrow" data-week="1" aria-label="Następny tydzień">›</button>${calOpen?calendar():''}</header>
+    <div class="col">
+    <section class="panel now"><p class="energy${day.ok?' ok':''}"><b>${plain(Math.round(day.kcal))}</b> / ${KCAL_GOAL} kcal${day.ok?' <i>✓</i>':''}</p>${meterBar(day.share,day.ok)}
       <dl class="facts">${facts}</dl></section>
-    <section class="ten">${ten}</section>
+    <section class="ten">${minPanel}<div class="vstack">${vitPanel}${suppPanel()}</div></section>
+    </div>
+    <div class="col">
     ${foodList(log,TEN.find(n=>n.name===look))}
-    ${suppPanel()}
-    ${goalList(log)}`;
+    ${goalList(log)}
+    </div>`;
   for(const x of root.querySelectorAll('details[data-fold]'))x.open=open.includes(x.dataset.fold);
   showWeek();
   if(active)root.querySelector(active)?.focus({preventScroll:true});
 }
 if(!MAMA){
   $('vc').addEventListener('click',e=>{
+    if(e.target.closest('[data-cal]')){calOpen=!calOpen;renderDash();return}
     const h=e.target.closest('[data-hydr]');
     if(h){hydrOpen=!hydrOpen;h.setAttribute('aria-expanded',hydrOpen);return}
     const c=e.target.closest('[data-carbs]');
