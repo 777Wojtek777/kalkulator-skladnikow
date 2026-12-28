@@ -412,8 +412,7 @@ html{scroll-padding-top:205px}
 .me .energy.ok b,.me .energy i{color:var(--have);font-style:normal}
 .me .now>.bar{max-width:18rem;height:.5rem;margin:0}
 .me .now .gauge{--goal:auto}
-.me .facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.3fr)}
-.me #vc .facts .salt.ok dd{color:var(--have)}
+.me .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 .me .facts dt{font-size:.875rem;color:var(--muted)}
 .me #vc .facts dd{font-size:1.0625rem;color:var(--muted);font-weight:500;line-height:1.2;letter-spacing:-.02em;white-space:nowrap}
 .me #vc .facts small{margin-left:.25rem;letter-spacing:0}
@@ -465,11 +464,9 @@ html{scroll-padding-top:205px}
 .me #vc .supp-cols{display:grid;grid-template-columns:minmax(0,1fr);gap:.75rem;padding:0 0 .75rem;align-items:start}
 .me #vc .supp-col{display:flex;flex-direction:column;gap:0;min-width:0;padding:0;border:0}
 .me #vc .supp-col .supp-group{margin:0 0 .25rem;font-size:.75rem;font-weight:400;color:var(--muted)}
-.me #vc .portions{display:flex;flex-direction:column}
-.me #vc .supp-col button[data-supp-day],.me #vc .portions button{display:flex;align-items:center;gap:.5rem;width:auto;min-height:1.75rem;padding:.125rem 0;border:0;border-radius:.25rem;background:none;color:var(--ink);font-size:.8125rem;font-weight:400;line-height:1.2;text-align:left}
-.me #vc .supp-col button[data-supp-day]:before,.me #vc .portions button:before{content:'';flex:0 0 auto;display:grid;place-items:center;width:.875rem;height:.875rem;border:1px solid var(--muted);border-radius:.25rem;font-size:.6875rem;line-height:1}
-.me #vc .supp-col button[data-supp-day][aria-pressed=true]:before,.me #vc .portions button[aria-pressed=true]:before{content:'✓';border-color:var(--have);background:var(--have)}
-.me #vc .portions button b{font-weight:600;white-space:nowrap}
+.me #vc .supp-col button[data-supp-day]{display:flex;align-items:center;gap:.5rem;width:auto;min-height:1.75rem;padding:.125rem 0;border:0;border-radius:.25rem;background:none;color:var(--ink);font-size:.8125rem;font-weight:400;line-height:1.2;text-align:left}
+.me #vc .supp-col button[data-supp-day]:before{content:'';flex:0 0 auto;display:grid;place-items:center;width:.875rem;height:.875rem;border:1px solid var(--muted);border-radius:.25rem;font-size:.6875rem;line-height:1}
+.me #vc .supp-col button[data-supp-day][aria-pressed=true]:before{content:'✓';border-color:var(--have);background:var(--have)}
 .me #vc .supp-col small{display:inline;font-size:.6875rem;font-weight:400;color:var(--muted)}
 .me #vc .supp-dots button:before,.me #vc .supp-phase button:before{content:none}
 .me .supp-bor-row{display:flex;align-items:center;gap:.5rem}
@@ -483,6 +480,22 @@ html{scroll-padding-top:205px}
 .me #vc .supp-dots{display:flex;justify-content:flex-start;gap:.25rem;width:auto}
 .me #vc .supp-dots button{width:1.125rem;height:1.125rem;min-height:0;padding:0;border:1px solid var(--muted);border-radius:.25rem;background:none;color:var(--ink);font-size:.6875rem;line-height:1}
 .me #vc .supp-dots button[aria-pressed=true]{border-color:var(--have);background:var(--have)}
+.me .hydro{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.5rem;margin-top:.25rem;padding-top:.625rem;border-top:1px solid var(--track)}
+.me .stepper{display:flex;align-items:center;gap:.375rem;font-size:.875rem}
+.me .stepper span{min-width:2.5rem;color:var(--muted)}
+.me #vc .stepper p{min-width:5.25rem;font-size:.875rem;text-align:center;white-space:nowrap;color:var(--muted)}
+.me .stepper p b{color:var(--ink);font-size:1rem}
+.me #vc .stepper.ok p b{color:var(--have)}
+.me #vc .stepper button{width:1.75rem;height:1.75rem;padding:0;border:0;border-radius:.5rem;background:var(--track);font-size:1rem;line-height:1}
+.me #vc .stepper button:disabled{opacity:.35}
+.me .ticks{display:flex;flex-wrap:wrap;gap:.375rem 1rem}
+.me #vc .portion-tick{display:flex;align-items:center;gap:.375rem;padding:.125rem 0;border:0;background:none;font-size:.8125rem;text-align:left}
+.me .portion-tick small{font-size:.6875rem}
+.me .portion-tick:before{content:'';flex:0 0 auto;display:grid;place-items:center;width:.875rem;height:.875rem;border:1px solid var(--muted);border-radius:.25rem;font-size:.6875rem;line-height:1}
+.me .portion-tick[aria-pressed=true]:before{content:'✓';border-color:var(--have);background:var(--have)}
+.me #vc .counters{align-items:stretch}
+.me #vc .counters .gauge{padding:.125rem 0}
+.me #vc .counters .gauge .bar{margin-top:.125rem}
 .me #sync{display:block;margin-top:1rem;font-size:.875rem;color:var(--muted)}
 .me #sync:empty{display:none}
 
@@ -491,7 +504,7 @@ html{scroll-padding-top:205px}
   .me{scrollbar-gutter:stable both-edges;--xl:3.25rem;--lg:1.75rem;font-size:clamp(16px,min(1.25vw,2vh),24px)}
   .me .w{max-width:88rem;padding:1.25rem 2rem 1.5rem}
   .me #vc{grid-template-columns:minmax(0,1fr);gap:1rem;align-items:start}
-  .me .counters{grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+  .me .counters{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.75fr);gap:1rem}
   .me .counters .goals{grid-column:auto}
   .me .side{gap:1rem}
   .me #vc .supp-cols{grid-template-columns:repeat(3,minmax(0,1fr));gap:2rem}
@@ -2284,11 +2297,8 @@ function suppPanel(){
   const borDays=borStart?Math.round((new Date(gSel+'T12:00:00')-new Date(borStart+'T12:00:00'))/864e5)+1:0;
   const phaseBtn=(k,name)=>`<button type="button" data-bor-phase="${k}" aria-pressed="${Boolean(borStart)&&borPhase===k}">${name}</button>`;
   const borHtml=`<div class="supp-bor-row">${dayBtn({id:'bor',label:'Bor'})}<span class="supp-bor-count">${borDays>0?borDays+'/'+(borPhase==='break'?7:14):''}</span><div class="supp-phase" role="group" aria-label="Etap cyklu Boru">${phaseBtn('take','biorę')}${phaseBtn('break','przerwa')}</div></div>`;
-  const done=readLocal('nawod-'+gSel,[]);
-  const portion=(id,n,list)=>`<button type="button" data-porcja="${id}" aria-pressed="${done.includes(id)}" ${locked?'disabled':''}><b>${n}</b> (${list})</button>`;
-  const portions=`<div class="portions">${portion('p1','1 porcja','kreatyna, tauryna, sól')}${portion('p2','2 porcja','kreatyna, sól')}</div>`;
   return `<details class="fold" data-fold="supp"><summary>Suplementy <span id="supp-count">${suppDailyCount(dayDone)}/${SUPP_DAILY.length}</span> <span class="supp-day">dzień ${(new Date(gSel+'T12:00:00').getDay()+6)%7+1}/7</span></summary>
-  <div class="supp-cols"><div class="supp-col"><div class="supp-group">Dzień</div>${portions}${leftHtml}${borHtml}</div><div class="supp-col"><div class="supp-group">Wieczór</div>${rightHtml}</div><div class="supp-col supp-cyc"><div class="supp-group">Cyklicznie</div><div class="supp-week">${weeklyHtml}</div></div></div>
+  <div class="supp-cols"><div class="supp-col"><div class="supp-group">Dzień</div>${leftHtml}${borHtml}</div><div class="supp-col"><div class="supp-group">Wieczór</div>${rightHtml}</div><div class="supp-col supp-cyc"><div class="supp-group">Cyklicznie</div><div class="supp-week">${weeklyHtml}</div></div></div>
   <output role="status"></output></details>`;
 }
 $('vc').addEventListener('click',e=>{
@@ -2447,7 +2457,6 @@ const fullName=n=>/^[ACDEK]$/.test(n.name)?'Witamina '+n.name:n.name;
 const ENOUGH=.95; // tylko kalorie: 95% celu liczy się jako osiągnięty. Minima Wojtka liczą się od 100%.
 const KCAL_GOAL=KCAL||DEFAULT_GOALS.kcal;
 let carbsOpen=false,weekFor='',weekMon='';
-let look=''; // składnik, którego źródła pokazuje lista produktów
 const monday=k=>addDays(k,-((new Date(k+'T12:00:00').getDay()+6)%7));
 const plain=v=>v.toLocaleString('pl-PL',{maximumFractionDigits:1,useGrouping:false});
 // Ładne liczby: od 1000 do setek, od 100 do dziesiątek, mniejsze do całości. Jedną cyfrę po przecinku mają tylko witaminy B, bez B7 i B9 w µg.
@@ -2493,7 +2502,26 @@ function foodList(log,n){
 }
 // Cele dzienne z wybranego dnia: stałe minima Wojtka. „max” to górna granica paska (zielony już od minimum).
 const DAILY=[['Mielone wołowe','mieso',300,'g'],['Wątróbka','watr',20,'g',100],['Żółtka','zoltko',8,'szt.'],['Marchewka','marchew',150,'g'],
-  ['Żelatyna','zel',20,'g'],['Mleko','mleko',1.5,'L'],['Sok pomarańczowy','sokpom',2,'L'],['Woda','woda',1.5,'L'],['Woda z solą','woda_sol',.5,'L']];
+  ['Żelatyna','zel',20,'g'],['Mleko','mleko',1.5,'L'],['Sok pomarańczowy','sokpom',2,'L']];
+const WATER_GOAL=2,SALT_GOAL=15; // płyny to sama woda (także z solą), w litrach; sól w gramach
+const waterOf=log=>(vOf(log,'woda')+vOf(log,'woda_sol'))/1000;
+// Plus dopisuje porcję do wybranego dnia, minus zdejmuje ją z ostatniego takiego wpisu.
+function changeAmount(id,g){
+  if(gSel>TODAY)return;
+  const log=LOG[gSel]||(LOG[gSel]=[]),now=new Date(),m=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+  if(g>0)log.push({id,g,m,t:now.getTime()});
+  else{
+    let left=-g;
+    const ids=id==='woda'?['woda','woda_sol']:[id];
+    for(let i=log.length-1;i>=0&&left>0;i--){
+      const e=log[i];if(e.o||!ids.includes(e.id))continue;
+      const take=Math.min(left,e.g),rest=e.g-take;left-=take;
+      DEL.push(ekey(e));
+      if(rest>0)log[i]={...e,g:rest,t:now.getTime()+i};else log.splice(i,1);
+    }
+  }
+  save();
+}
 const litres=v=>v.toLocaleString('pl-PL',{maximumFractionDigits:2});
 function goalList(log){
   const items=DAILY.map(([name,k,min,unit,max])=>{const L=unit==='L',v=vOf(log,k)/(L?1000:1),top=max||min;
@@ -2505,7 +2533,7 @@ function dayState(k){
   if(k===TODAY)return kcalDay(k).ok?'kcal':''; // dziś tylko pomarańczowy, czerwony i zielony dopiero po północy
   if(!kcalDay(k).ok)return 'miss';
   const log=LOG[k]||[];
-  return TEN.every(n=>!n.goal||measure(log,n).ok)&&DAILY.every(([,id,min,unit])=>vOf(log,id)/(unit==='L'?1000:1)>=min)?'ok':'kcal';
+  return TEN.every(n=>!n.goal||measure(log,n).ok)&&DAILY.every(([,id,min,unit])=>vOf(log,id)/(unit==='L'?1000:1)>=min)&&waterOf(log)>=WATER_GOAL?'ok':'kcal';
 }
 function weekRange(mon){
   const a=new Date(mon+'T12:00:00'),b=new Date(addDays(mon,6)+'T12:00:00');
@@ -2522,23 +2550,25 @@ function weekDays(mon){
 }
 function renderDash(){
   const root=$('vc'),log=LOG[gSel]||[],day=kcalDay(gSel);
-  if(root.dataset.forDate!==gSel)look='';
-  root.dataset.forDate=gSel;
   const m={p:0,f:0,c:0,glu:0,fru:0};
   for(const e of log)if(!e.o&&byId[e.id]){const v=calc(byId[e.id],e.g);for(const k in m)m[k]+=v[k]}
   if(weekFor!==gSel){weekFor=gSel;weekMon=monday(gSel)}
-  const facts=[['Białko',m.p,'g'],['Tłuszcz',m.f,'g'],['Węgle',m.c,'g'],['Płyny',vOf(log,'plyny')/1000,'L']]
+  const facts=[['Białko',m.p,'g'],['Tłuszcz',m.f,'g'],['Węgle',m.c,'g']]
     .map(([name,v,unit])=>{
-      const value=`${unit==='L'?plain(v):plain(Math.round(v))}<small>${unit}</small>`;
+      const value=`${plain(Math.round(v))}<small>${unit}</small>`;
       if(name!=='Węgle')return `<div><dt>${name}</dt><dd>${value}</dd></div>`;
       // Glukoza i fruktoza: po najechaniu albo kliknięciu w węgle.
       return `<div class="carbs"><dt>${name}</dt><dd><button data-carbs aria-expanded="${carbsOpen}">${value}</button></dd><dd class="pop"><span>Glukoza <b>${nice(m.glu)} g</b></span><span>Fruktoza <b>${nice(m.fru)} g</b></span></dd></div>`;
     }).join('');
-  const salt=Math.round(vOf(log,'sol'));
-  const saltFact=`<div class="salt${salt>=15?' ok':''}"><dt>Sól</dt><dd>${salt}<small>/ 15 g</small></dd></div>`;
+  const done=readLocal('nawod-'+gSel,[]),locked=gSel>TODAY?'disabled':'';
+  const portion=(id,n,list)=>`<button type="button" class="portion-tick" data-porcja="${id}" aria-pressed="${done.includes(id)}" ${locked}><b>${n}</b> <small>${list}</small></button>`;
+  // Osobny akapit: woda i sól z plusem i minusem.
+  const stepper=(name,id,size,value,goal,unit,have)=>`<div class="stepper${value>=goal?' ok':''}"><span>${name}</span><button type="button" data-step="${-size}" data-id="${id}" aria-label="${name} minus" ${locked||(have?'':'disabled')}>−</button><p><b>${litres(value)}</b> / ${plain(goal)} ${unit}</p><button type="button" data-step="${size}" data-id="${id}" aria-label="${name} plus" ${locked}>+</button></div>`;
+  const water=waterOf(log),salt=Math.round(vOf(log,'sol')*10)/10;
+  const hydro=`<div class="hydro">${stepper('Płyny','woda',250,water,WATER_GOAL,'L',water>0)}${stepper('Sól','sol',1,salt,SALT_GOAL,'g',salt>0)}<div class="ticks">${portion('p1','1','kreatyna, tauryna, sól')}${portion('p2','2','kreatyna, sól')}</div></div>`;
   const [minPanel,vitPanel]=MAIN.map(([title,list])=>`<div class="panel"><h2>${title}</h2>${list.map(n=>{
     const x=measure(log,n);
-    return `<button class="gauge lead" data-look="${n.name}" aria-pressed="${look===n.name}" aria-label="${fullName(n)}, ${x.value}${n.goal?' z':''} ${x.goal}">${gauge(n.name,x.value,x.goal,x.share,x.ok,x.mark)}</button>`;
+    return `<div class="gauge lead">${gauge(n.name,x.value,x.goal,x.share,x.ok,x.mark)}</div>`;
   }).join('')}${title==='Witaminy'?`<details class="more" data-fold="vits"><summary>Więcej</summary><ul>${MORE_VITS.map(n=>{const x=measure(log,n);return `<li class="gauge">${gauge(fullName(n),x.value,x.goal,x.share,x.ok)}</li>`}).join('')}</ul></details>`:''}</div>`);
   // Odświeżenie nie zamyka zakładek i nie gubi fokusu.
   const open=[...root.querySelectorAll('details[data-fold][open]')].map(x=>x.dataset.fold);
@@ -2547,9 +2577,9 @@ function renderDash(){
   root.innerHTML=`
     <header class="head"><h1>${weekRange(weekMon)}</h1><button class="arrow" data-week="-1" aria-label="Poprzedni tydzień">‹</button><nav class="week-days" aria-label="Dni">${weekDays(weekMon)}</nav><button class="arrow" data-week="1" aria-label="Następny tydzień" ${weekMon>=monday(TODAY)?'disabled':''}>›</button></header>
     <section class="panel now"><p class="energy${day.ok?' ok':''}"><b>${plain(Math.round(day.kcal))}</b> / ${KCAL_GOAL} kcal${day.ok?' <i>✓</i>':''}</p>${meterBar(day.share,day.ok)}
-      <dl class="facts">${facts}${saltFact}</dl></section>
+      <dl class="facts">${facts}</dl>${hydro}</section>
     <div class="counters">${minPanel}${vitPanel}${goalList(log)}</div>
-    <div class="side">${suppPanel()}${foodList(log,TEN.find(n=>n.name===look))}</div>`;
+    <div class="side">${suppPanel()}${foodList(log)}</div>`;
   for(const x of root.querySelectorAll('details[data-fold]'))x.open=open.includes(x.dataset.fold);
   if(active)root.querySelector(active)?.focus({preventScroll:true});
 }
@@ -2559,19 +2589,16 @@ if(!MAMA){
     if(p){
       const key='nawod-'+gSel,set=new Set(readLocal(key,[]));
       set.has(p.dataset.porcja)?set.delete(p.dataset.porcja):set.add(p.dataset.porcja);
-      localStorage.setItem(key,JSON.stringify([...set]));
+      localStorage.setItem(KEY+'-'+key,JSON.stringify([...set]));
       p.setAttribute('aria-pressed',set.has(p.dataset.porcja));
       return;
     }
     const c=e.target.closest('[data-carbs]');
     if(c){carbsOpen=!carbsOpen;c.setAttribute('aria-expanded',carbsOpen);return}
-    const b=e.target.closest('[data-week],[data-look]');
-    if(!b)return;
-    if(b.dataset.week){weekMon=addDays(weekMon,7*Number(b.dataset.week));renderDash();return}
-    look=look===b.dataset.look?'':b.dataset.look;
-    renderDash();
-    // Telefon: paski zostają na ekranie, a lista źródeł wchodzi pod nie. Powrót niczego nie przesuwa.
-    if(look&&$('vc').querySelector('.eaten').getBoundingClientRect().top>innerHeight*.7)$('vc').querySelector('.eaten').scrollIntoView({block:'nearest'});
+    const step=e.target.closest('[data-step]');
+    if(step){changeAmount(step.dataset.id,Number(step.dataset.step));renderDash();return}
+    const b=e.target.closest('[data-week]');
+    if(b){weekMon=addDays(weekMon,7*Number(b.dataset.week));renderDash()}
   });
   // Po północy otwarta strona sama przechodzi na nowy dzień i koloruje wczorajszy.
   setInterval(()=>{const now=dkey(Date.now());if(now!==TODAY){if(gSel===TODAY)gSel=now;TODAY=now;weekFor='';renderDash()}},60000);
@@ -2579,7 +2606,7 @@ if(!MAMA){
   let away=Date.now();
   document.addEventListener('visibilitychange',()=>{
     if(document.visibilityState==='hidden'){away=Date.now();return}
-    if(Date.now()-away>6e5){gSel=TODAY=dkey(Date.now());look='';weekFor='';renderDash();scrollTo(0,0)}
+    if(Date.now()-away>6e5){gSel=TODAY=dkey(Date.now());weekFor='';renderDash();scrollTo(0,0)}
     syncPull();
   });
 }
