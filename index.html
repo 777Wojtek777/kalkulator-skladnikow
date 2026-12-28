@@ -2436,11 +2436,11 @@ const MAIN=[
   ['Minerały',[mineral('Potas',8000,id=>MINERALS[id]?.[0]),mineral('Sód',null,id=>MINERALS[id]?.[1]),mineral('Magnez',420,micro(0)),
     mineral('Wapń',1800,micro(2)),mineral('Cynk',15,id=>ZINC[id]),mineral('Miedź',3000,id=>{const v=micro(1)(id);return v==null?v:v*1000},'µg'),
     added('Sól',15,'sol'),{...added('Kreatyna',10,'kreatyna'),min:5},added('Tauryna',2,'tauryna')]],
-  ['Witaminy',[vitamin('B9')]]
+  ['Witaminy',['A','B1','B2','B6','B9'].map(vitamin)]
 ];
 const TEN=MAIN.flatMap(([,list])=>list);
 const GOALED=TEN.filter(n=>n.goal); // tylko te liczą się do wyniku
-const MORE_VITS=['A','B1','B2','B3','B5','B6','B7','B12','C','D','E','K'].map(vitamin); // schowane w panelu Witaminy
+const MORE_VITS=['B3','B5','B7','B12','C','D','E','K'].map(vitamin); // schowane w panelu Witaminy
 const REST=[mineral('Fosfor',null,micro(3))];
 const fullName=n=>/^[ACDEK]$/.test(n.name)?'Witamina '+n.name:n.name;
 const ENOUGH=.95; // tylko kalorie: 95% celu liczy się jako osiągnięty. Minima Wojtka liczą się od 100%.
