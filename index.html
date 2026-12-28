@@ -533,6 +533,13 @@ html{scroll-padding-top:205px}
 .me #sync{display:block;margin-top:1rem;font-size:.875rem;color:var(--muted)}
 @media(min-width:960px){.me #sync{margin-top:0}}
 .me #sync:empty{display:none}
+/* Trening: osobna strona w ramce (własne style i skrypt), w trakcie ćwiczeń na cały ekran. */
+.me #trening{margin:1rem -1rem 0}
+.me #trening iframe{display:block;width:100%;height:38rem;border:0;color-scheme:dark}
+.me #trening iframe.full{position:fixed;inset:0;z-index:10;height:100%;height:100dvh}
+.me.training{overflow:hidden}
+.me #vc .day-tile{position:relative}
+.me .day-tile.trained:after{content:"";position:absolute;right:1px;bottom:1px;width:.875rem;height:.875rem;filter:drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffca53' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M2 10v4M6 6v12M18 6v12M22 10v4M6 12h12'/%3E%3C/svg%3E") center/contain no-repeat}
 
 /* Komputer: wszystko rośnie razem z ekranem, układ zostaje ten sam. */
 @media(min-width:960px){
@@ -593,6 +600,7 @@ html{scroll-padding-top:205px}
   </details>
   <div id="vz" hidden></div>
   <span class="pt" id="sync" hidden></span>
+  <section id="trening" aria-label="Mój trening" hidden><iframe title="Mój trening" allow="screen-wake-lock"></iframe></section>
 </div>
 <script>
 /* ===========================================================
@@ -2584,10 +2592,12 @@ function weekRange(mon){
   const from=a.getFullYear()===b.getFullYear()?a.toLocaleDateString('pl-PL',{day:'numeric',month:'long'}):full(a);
   return from+' – '+full(b);
 }
+// Ukończone treningi zapisuje trening.html: lista {at, ms} pod kluczem „treningi”.
+function trainedOn(k){try{return JSON.parse(localStorage.getItem('treningi')).some(x=>dkey(x.at)===k)}catch{return false}}
 function weekDays(mon){
   return ['Pn','Wt','Śr','Cz','Pt','Sb','Nd'].map((n,i)=>{
-    const k=addDays(mon,i),nr=Number(k.slice(-2)),s=kcalDay(k),later=k>TODAY,state=later?'':dayState(k);
-    return `<button class="day-tile ${state}" data-day="${k}" aria-pressed="${k===gSel}" ${k===TODAY?'aria-current="date"':''} ${later?'disabled':''} aria-label="${n} ${nr}${later?'':', '+plain(Math.round(s.kcal))+' kcal, '+{miss:'brak kalorii',kcal:'kalorie dobite',ok:'wszystko dobite','':'dzień trwa'}[state]}">${k===TODAY?'Dziś':n}<b>${nr}</b></button>`;
+    const k=addDays(mon,i),nr=Number(k.slice(-2)),s=kcalDay(k),later=k>TODAY,trained=trainedOn(k),state=later?'':dayState(k);
+    return `<button class="day-tile ${state}${trained?' trained':''}" data-day="${k}" aria-pressed="${k===gSel}" ${k===TODAY?'aria-current="date"':''} ${later?'disabled':''} aria-label="${n} ${nr}${later?'':', '+plain(Math.round(s.kcal))+' kcal, '+{miss:'brak kalorii',kcal:'kalorie dobite',ok:'wszystko dobite','':'dzień trwa'}[state]}${trained?', trening':''}">${k===TODAY?'Dziś':n}<b>${nr}</b></button>`;
   }).join('');
 }
 function renderDash(){
@@ -2654,6 +2664,28 @@ if(!MAMA){
     if(Date.now()-away>6e5){gSel=TODAY=dkey(Date.now());weekFor='';renderDash();scrollTo(0,0)}
     syncPull();
   });
+  // Sekcja treningu na dole.
+  const box=$('trening'),frame=box.querySelector('iframe');
+  frame.addEventListener('load',()=>{
+    const doc=frame.contentDocument,guide=doc.getElementById('guide'),timer=doc.getElementById('manual');
+    doc.documentElement.style.background=getComputedStyle(document.body).backgroundColor;
+    const size=()=>{frame.style.height=guide.hidden?doc.body.offsetHeight+'px':''};
+    // Minutnik z planu trzyma się dołu ekranu, nie dołu całej ramki.
+    const place=()=>{timer.style.bottom=guide.hidden?Math.max(0,frame.getBoundingClientRect().bottom-innerHeight)+'px':'0px'};
+    new frame.contentWindow.ResizeObserver(()=>{size();place()}).observe(doc.body);
+    new MutationObserver(()=>{
+      const full=!guide.hidden,was=frame.classList.contains('full');
+      frame.classList.toggle('full',full);document.documentElement.classList.toggle('training',full);
+      size();place();
+      if(was&&!full){renderDash();box.scrollIntoView()}
+    }).observe(guide,{attributeFilter:['hidden']});
+    new MutationObserver(place).observe(timer,{attributeFilter:['hidden']});
+    addEventListener('scroll',place,{passive:true});addEventListener('resize',place);
+    size();
+  });
+  box.hidden=false;frame.src='trening.html';
+  // Hantelek w kalendarzu pojawia się od razu po zapisaniu treningu.
+  addEventListener('storage',e=>{if(e.key==='treningi')renderDash()});
 }
 // Dalej widok celów mamy.
 function renderGoals(){

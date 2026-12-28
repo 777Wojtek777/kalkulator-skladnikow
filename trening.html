@@ -1,0 +1,630 @@
+<!doctype html>
+<html lang="pl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111214">
+<title>Mój trening</title>
+<style>
+:root{color-scheme:dark;--base:#111214;--tile:#1e2024;--ink:#fafafa;--soft:#bbbec7;--line:#36383f;--sun:#ffca53;--tone:var(--sun);background:var(--base);color:var(--ink);font:16px/1.4 system-ui,sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body,h1,h2,p,ul{margin:0}
+main,aside{width:min(100%,520px);margin:auto;padding: max(16px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom))}
+svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+button,summary{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;color:inherit;font:inherit;font-weight:700;background:#2c2f35;border:none;border-radius:16px;padding:8px 15px}
+button:active{transform:scale(.97)}
+:focus-visible{outline:3px solid white;outline-offset:3px}
+.hero{background:var(--sun);color:#161511;position:relative;overflow:hidden;padding:24px 20px;border-radius:28px;isolation:isolate}
+.hero h1{font-size:clamp(1.95rem,8.9vw,2.7rem);line-height:1.08;letter-spacing:-.06em}
+.hero p,.bar,.row,summary,li,nav,.clockline{display:flex;align-items:center}
+.hero p{gap:7px;font-size:1rem;font-weight:650;margin:10px 0 24px}
+.hero p svg{width:19px}
+#start{background:#151619;color:white;font-size:1.13rem;min-height:54px;padding-inline:20px;border-radius:18px}
+#start svg{width:18px;fill:currentColor;stroke:none}
+#runner{position:absolute;height:104%;width:48%;right:0;bottom:-1%;stroke:none;z-index:-1}
+.bar{margin:26px 3px 14px;justify-content:space-between;gap:8px}
+.bar h2{font-size:1.27rem;letter-spacing:-.035em}
+.soft{color:var(--soft)}
+.bar span{font-size:.92rem}
+details{border-radius:23px;background:var(--tile);margin:0 0 12px}
+.strength{--tone:#c7afff}
+.circuit{--tone:#76e5cf}
+summary{gap:12px;padding:15px;list-style:none;border-radius:23px}
+summary::-webkit-details-marker{display:none}
+.badge{width:40px;height:40px;display:grid;place-items:center;flex:none;border-radius:15px;background:color-mix(in srgb,var(--tone) 14%,#1e2024);color:var(--tone)}
+summary b{display:block;font-size:1.22rem;letter-spacing:-.03em}
+small{font-size:.74rem;letter-spacing:.11em;text-transform:uppercase;color:var(--tone);font-weight:750}
+summary small{display:block}
+summary>svg{margin-left:auto;color:var(--soft)}
+details[open] summary>svg{transform:rotate(180deg)}
+.body{padding:0 17px 17px}
+ul{list-style:none;padding:0;counter-reset:idx}
+li{gap:12px;padding:11px 0;border-top:1px solid var(--line);font-weight:550;counter-increment:idx}
+li::before{content:counter(idx,decimal-leading-zero);color:var(--soft);font-size:.82rem;font-weight:600;font-variant-numeric:tabular-nums}
+li strong{white-space:nowrap;margin-left:auto;color:var(--tone)}
+.buttons{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.buttons button{font-size:.94rem;color:var(--tone);flex:auto;padding-inline:10px;border-radius:14px}
+.buttons svg{width:19px}
+.round{padding:12px 0;border-top:1px solid var(--line)}
+.round h2{font-size:1rem;color:var(--tone);margin-bottom:6px}
+.round p{line-height:1.55}
+#guide{
+ --inset:clamp(10px,4vw,18px);
+ width:min(100%,480px);min-height:min(100vh,880px);min-height:min(100dvh,880px);
+ display:flex;flex-direction:column;gap:clamp(10px,1.8vh,16px);
+ padding:max(8px,env(safe-area-inset-top)) var(--inset) max(16px,env(safe-area-inset-bottom));
+ font-variant-numeric:tabular-nums
+}
+.row{justify-content:space-between;gap:8px}
+#guide header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+#guide svg,aside svg{width:19px;height:19px}
+#planBtn{justify-self:start;background:none;padding:0;gap:5px;color:var(--soft)}
+#stage,#sum,.clockline,.mark{display:flex;align-items:center;justify-content:center;gap:6px}
+#stage{color:var(--tone);font-weight:750}
+#sum{justify-self:end;font-weight:650}
+#sum svg{color:var(--soft);width:16px}
+#track{display:flex;gap:5px}
+#track i{height:5px;flex:1;background:var(--line);border-radius:8px}
+#track .lit{background:var(--tone)}
+#focus{
+ flex:1;background:var(--tile);border-radius:24px;
+ background:linear-gradient(160deg,color-mix(in srgb,var(--tone) 9%,var(--tile)),var(--tile) 70%);
+ text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ gap:clamp(12px,2vh,20px);padding:20px 14px
+}
+#pullUpNote,#hint.mini{font-size:.8rem}
+#context{color:var(--tone);font-weight:700;font-size:1.04rem}
+#name{font-size:clamp(1.7rem,7.6vw,2.4rem);line-height:1.12;letter-spacing:-.04em;text-wrap:balance}
+#amount{color:var(--tone);font-size:clamp(2rem,10vw,3rem);font-weight:800;letter-spacing:-.04em;line-height:1.05}
+#clock{font-size:clamp(4rem,20vw,6.1rem);font-weight:720;letter-spacing:-.055em;line-height:1.04}
+#meter{width:85%;max-width:290px;height:7px;border-radius:8px;background:#42454e;overflow:hidden}
+#meter i{display:block;width:100%;height:100%;background:var(--tone);border-radius:8px;transform-origin:left}
+#hint{font-size:1rem;font-weight:550;line-height:1.35;color:var(--soft);text-wrap:balance;max-width:340px}
+#guide.paused #clock{color:var(--soft)}
+#guide.paused #pause{color:#141519;background:var(--tone)}
+#board{display:grid;gap:6px}
+.exercise{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) auto 66px;gap:12px;min-height:clamp(54px,7.65vh,70px);border:1px solid transparent;border-radius:16px;background:var(--tile);padding:6px 12px}
+.exercise b{font-size:1.04rem;line-height:1.2;font-weight:650;letter-spacing:-.015em}
+.exercise small{font-size:.92rem;letter-spacing:0;text-transform:none;font-weight:650;white-space:nowrap;color:var(--soft)}
+.exercise.active{border-color:var(--tone);background:#302940}
+.exercise.active small,.exercise.active b{color:var(--tone)}
+.marks{display:flex;gap:6px}
+.mark{width:30px;height:30px;border-radius:50%;border:1.5px solid #676874;color:#d1d1dc;font-size:.92rem;font-weight:700}
+.mark.done{background:#393148;color:var(--tone);border-color:transparent}
+.mark.done svg{stroke-width:3}
+.mark.current{background:var(--tone);color:#17141b;border-color:transparent}
+nav{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:9px}
+nav button{padding:6px;min-height:50px;gap:5px;font-size:.97rem}
+#next,#finish,#again{grid-column:1/-1;min-height:62px;font-size:1.3rem;color:#101114;background:var(--tone)}
+#next.timed{background:transparent;color:var(--soft);border:1px solid #484950;font-size:1.08rem}
+#guide:not(.paused) #pause.timed{background:var(--tone);color:#101114}
+#guide #medal{width:68px;height:68px;border-radius:50%;padding:14px;color:#161511;background:var(--tone);stroke-width:2.6}
+#finish{grid-column:2/-1}
+#again{background:#2c2f35;color:var(--ink);font-size:1.1rem}
+aside{position:fixed;bottom:0;left:0;right:0;background:var(--tile);border:1px solid #52545b;border-radius:24px 24px 0 0;box-shadow:0 -10px 36px #0007}
+aside .clockline{gap:12px;margin-top:8px}
+#manualClock{font-size:1.75rem;font-weight:700;font-variant-numeric:tabular-nums}
+#manualPause{min-width:94px}
+#manualStatus{color:var(--tone);font-weight:650}
+body.manual #plan{padding-bottom:210px}
+@media(max-width:360px){
+ main{padding-inline:10px}.hero{padding-inline:15px}#runner{width:44%}.body{padding-inline:12px}li{gap:7px}
+ #guide{--inset:10px}#guide header{font-size:.9rem}
+ .exercise{grid-template-columns:minmax(0,1fr) auto 56px;gap:6px;padding-inline:9px}
+ .exercise small{font-size:.825rem}.exercise b{font-size:.95rem}
+ .marks{gap:4px}.mark{width:26px;height:26px;font-size:.84rem}
+ nav{gap:6px}nav button{font-size:.875rem;gap:3px}#guide nav svg{width:16px;height:16px}
+ #focus{padding-inline:9px}#context{font-size:.96rem}
+}
+@media(max-height:740px){
+ #guide{gap:9px;padding-block:max(4px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-bottom))}
+ #focus{padding:12px;gap:10px}#board{gap:4px}
+ .exercise{min-height:52px;padding-block:4px}
+ #clock{font-size:4.3rem}#name{font-size:1.7rem}
+ nav button{min-height:46px}#next{min-height:54px}
+}
+@media(max-height:640px){
+ #guide{gap:6px}#planBtn{min-height:44px}
+ #focus{padding:8px;gap:6px;border-radius:18px}
+ #guide.strength #name{font-size:1.38rem}
+ #guide.strength #clock{font-size:3.35rem}
+ #context{font-size:.93rem}#hint{font-size:.875rem;line-height:1.22}
+ #meter{height:5px}#track i{height:4px}
+ .exercise{min-height:46px;padding-block:3px;border-radius:13px}
+ .exercise b{font-size:.94rem}
+ nav{gap:6px}nav button{min-height:44px}#next{min-height:50px}
+}
+#log{background:var(--tile);border-radius:23px;padding:14px;margin-top:12px;font-variant-numeric:tabular-nums}
+#log h2{font-size:1.1rem;margin-bottom:10px}
+#week{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.day{display:flex;flex-direction:column;align-items:center;padding:6px 0;border-radius:12px;border:1.5px solid #4a4c55;font-size:.8rem;color:var(--soft)}
+.day b{font-size:1rem;color:var(--ink)}
+.day.trained{background:var(--ink);border-color:var(--ink);color:#141519}
+.day.trained b{color:#141519}
+.day.today{outline:3px solid var(--sun);outline-offset:1px}
+#stats{margin-top:12px;font-weight:650}
+#history{margin-top:8px}
+#history li{justify-content:space-between;font-size:.94rem}
+#history li::before{content:none}
+@media(prefers-reduced-motion:reduce){button:active{transform:none}}
+</style>
+<body>
+<svg style="position:absolute;width:0;height:0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<symbol id="warm" viewBox="0 0 24 24"><path d="M12 2c1 6-5 7-3 12 2-1 3-3 4-5 3 2 4 5 4 6 1-1 2-3 2-4 5 9-7 15-13 8C1 13 9 10 12 2Z"/></symbol>
+<symbol id="lift" viewBox="0 0 24 24"><path d="m3 13 8 8m2-18 8 8M7 17 17 7M2 17l5 5M17 2l5 5M6 11l7 7M11 6l7 7"/></symbol>
+<symbol id="bolt" viewBox="0 0 24 24"><path d="M14 2 3 14h8l-1 8 11-13h-8Z"/></symbol>
+<symbol id="right" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+<symbol id="left" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+<symbol id="watch" viewBox="0 0 24 24"><circle cx="12" cy="14" r="8"/><path d="M10 2h4m-2 0v4m6 2 2-2m-8 8 3-4"/></symbol>
+<symbol id="ok" viewBox="0 0 24 24"><path d="m4 12 5 5 11-11"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M4 4Q4 1 7 3L21 11Q23 12 21 13L7 21Q4 23 4 20Z"/></symbol>
+<symbol id="reset" viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.3 8.3 0 1 1 1 7"/></symbol>
+<symbol id="hold" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14M16 5v14"/></symbol>
+</defs>
+</svg>
+<main id="plan">
+<header class="hero">
+<svg id="runner" viewBox="0 0 190 205" aria-hidden="true" preserveAspectRatio="xMaxYMid meet">
+<g transform="skewX(-19)" fill="#ffde87"><path d="M166 0h22v205h-22zM196 0h50v205h-50z"/></g>
+<g fill="#191919">
+<circle cx="142" cy="42" r="15"/>
+<path d="M92 61Q97 54 108 56L125 60Q135 64 129 77L92 120 70 131 55 116Z"/>
+<path d="M105 56 70 59Q66 59 63 63L41 95Q40 102 49 101L73 76 101 78Z"/>
+<path d="M54 116Q48 128 65 134L112 145 95 189 109 193 136 143Q141 132 131 129L89 114Z"/>
+<path d="M54 122 39 153 7 147 4 160 42 174Q50 177 56 169L82 140Q54 136 54 122Z"/>
+<path d="m93 187 16 4 12 11H88ZM4 145l9 1-7 22-6 4Z"/>
+<path stroke="#ffca53" stroke-width="5" d="m112 80 7 30 44-17"/>
+<path d="M105 76 115 109Q117 116 125 113L164 97 174 86Q176 80 169 81L156 86 130 92 128 69Z"/>
+</g>
+<path stroke="#fff4cc" stroke-width="4" d="M15 103h40m-23 13h12m-33 13h21"/>
+</svg>
+<h1>Mój trening</h1>
+<p><svg><use href="#watch"/></svg>ok. 35–45 min</p>
+<button id="start"><svg><use href="#play"/></svg><span>Zacznij</span></button>
+</header>
+<section id="log" aria-label="Moje treningi">
+<h2>Ten tydzień</h2>
+<div id="week"></div>
+<p id="stats"></p>
+<ul id="history"></ul>
+</section>
+<div class="bar"><h2>Plan treningu</h2><span class="soft">3 etapy</span></div>
+  <details name="etap" open>
+    <summary><span class="badge"><svg><use href="#warm"/></svg></span><span><small>Etap 01 · 5:00</small><b>Rozgrzewka</b></span><svg><use href="#down"/></svg></summary>
+    <div class="body">
+      <ul>
+        <li data-duration="30"><span>Seiza + spokojny oddech + rozciąganie boku</span><strong>30 s</strong></li>
+        <li data-duration="60"><span>Biodra 90/90</span><strong>60 s</strong></li>
+        <li data-duration="60"><span>Wspięcia</span><strong>60 s</strong></li>
+        <li data-duration="60"><span>Głęboki przysiad</span><strong>60 s</strong></li>
+        <li data-duration="30"><span>Skłon w przód</span><strong>30 s</strong></li>
+        <li data-duration="30"><span>Krążenie stawów</span><strong>30 s</strong></li>
+        <li data-duration="30"><span>Skręty kręgosłupa</span><strong>30 s</strong></li>
+      </ul>
+      <div class="buttons">
+        <button data-seconds="30" data-label="Seiza, oddech i bok"><svg><use href="#watch"/></svg>30 s · seiza</button>
+        <button data-seconds="60" data-label="Rozgrzewka"><svg><use href="#watch"/></svg>60 s</button>
+      </div>
+    </div>
+  </details>
+  <details name="etap" class="strength">
+    <summary><span class="badge"><svg><use href="#lift"/></svg></span><span><small>Etap 02 · 7 serii</small><b>Siła</b></span><svg><use href="#down"/></svg></summary>
+    <div class="body">
+      <ul>
+        <li class="sets"><span>Pompki</span><strong>2 × maks</strong></li>
+        <li class="sets"><span>Dipy</span><strong>2 × maks</strong></li>
+        <li class="sets"><span>Podciąganie nachwytem</span><strong>2 × maks</strong></li>
+        <li class="sets"><span>Podciąganie podchwytem</span><strong>1 × maks</strong></li>
+      </ul>
+      <p class="soft" id="pullUpNote">Pomiędzy seriami zwis na drążku</p>
+      <div class="round">
+        <h2>7 przerw · 18 min</h2>
+        <p>W trzech pierwszych przerwach 60 s ruchu, potem odpoczynek. W czterech ostatnich sam odpoczynek.</p>
+      </div>
+      <ul id="breaks">
+        <li><span>Po pompkach 1<br><b>Rozciąganie taśm</b></span><strong>2 min</strong></li>
+        <li><span>Po pompkach 2<br><b>Dynamiczna praca łydek</b></span><strong>3 min</strong></li>
+        <li><span>Po dipach 1<br><b>Wykroki</b></span><strong>2 min</strong></li>
+        <li><span>Po dipach 2<br><b>Odpoczynek</b></span><strong>3 min</strong></li>
+        <li><span>Po nachwycie 1<br><b>Odpoczynek</b></span><strong>2 min</strong></li>
+        <li><span>Po nachwycie 2<br><b>Odpoczynek</b></span><strong>3 min</strong></li>
+        <li><span>Po podchwycie<br><b>Odpoczynek</b></span><strong>3 min</strong></li>
+      </ul>
+      <div class="buttons">
+        <button data-seconds="120" data-label="Między seriami"><svg><use href="#watch"/></svg>2 min · między seriami</button>
+        <button data-seconds="180" data-label="Między ćwiczeniami"><svg><use href="#watch"/></svg>3 min · między ćwiczeniami</button>
+        <button data-seconds="180" data-label="Ostatnia przerwa"><svg><use href="#watch"/></svg>3 min · ostatnia przerwa</button>
+      </div>
+    </div>
+  </details>
+  <details name="etap" class="circuit">
+    <summary><span class="badge"><svg><use href="#bolt"/></svg></span><span><small>Etap 03</small><b>Obwód × 5</b></span><svg><use href="#down"/></svg></summary>
+    <div class="body">
+      <div class="round">
+        <h2>Rundy 1–3</h2>
+        <p>30 s walki z cieniem → 5 pompek → 10 przysiadów z wyskokiem → 10 s przerwy.</p>
+      </div>
+      <div class="round">
+        <h2>Runda 4</h2>
+        <p>30 s walki z cieniem → 5 pompek → 10 s przerwy.</p>
+      </div>
+      <div class="round">
+        <h2>Runda 5</h2>
+        <p>30 s walki z cieniem → pompki do upadku.</p>
+      </div>
+      <div class="buttons">
+        <button data-seconds="30" data-label="Walka z cieniem"><svg><use href="#watch"/></svg>30 s · walka</button>
+        <button data-seconds="10" data-label="Przerwa"><svg><use href="#watch"/></svg>10 s · przerwa</button>
+      </div>
+    </div>
+  </details>
+</main>
+<main id="guide" hidden>
+  <header>
+    <button id="planBtn"><svg aria-hidden="true"><use href="#left"/></svg>Plan</button>
+    <span id="stage"></span>
+    <span id="sum" aria-label="Czas treningu"><svg aria-hidden="true"><use href="#watch"/></svg><span id="total" role="timer">0:00</span></span>
+  </header>
+  <div id="track" aria-hidden="true"></div>
+  <section id="focus">
+    <svg id="medal" hidden aria-hidden="true"><use href="#ok"/></svg>
+    <div id="context" aria-live="polite"></div>
+    <h1 id="name" aria-live="polite"></h1>
+    <div id="amount" hidden></div>
+    <div id="clock" role="timer"></div>
+    <div id="meter" aria-hidden="true"><i></i></div>
+    <p id="hint" hidden><span id="hintLabel"></span> <strong id="restClock" role="timer"></strong></p>
+  </section>
+  <section id="board" aria-label="Serie siłowe" hidden></section>
+  <nav aria-label="Sterowanie treningiem">
+    <button id="back"><svg aria-hidden="true"><use href="#left"/></svg>Wstecz</button>
+    <button id="pause"></button>
+    <button id="restart" aria-label="Ponów krok"><svg aria-hidden="true"><use href="#reset"/></svg>Ponów</button>
+    <button id="next"></button>
+    <button id="finish" hidden>Do planu</button>
+    <button id="again" hidden>Powtórz trening</button>
+  </nav>
+</main>
+<aside id="manual" hidden>
+  <div class="row"><b id="label"></b><button id="close" aria-label="Zamknij minutnik">✕</button></div>
+  <div class="clockline">
+    <span id="manualClock" role="timer"></span>
+    <span id="manualStatus" role="status"></span>
+    <button id="manualPause">Pauza</button>
+    <button id="manualRestart" aria-label="Odlicz od początku"><svg aria-hidden="true"><use href="#reset"/></svg></button>
+  </div>
+</aside>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const phases = [...document.querySelectorAll('details')];
+const stageNames = ['Rozgrzewka','Siła','Obwód'];
+const icon = id => '<svg aria-hidden="true"><use href="#'+id+'"/></svg>';
+const warm = [...phases[0].querySelectorAll('li')];
+const lifts = [...document.querySelectorAll('.sets')].map(item => ({
+  title:item.firstElementChild.textContent,
+  count:parseInt(item.lastElementChild.textContent,10)
+}));
+const breaks=[...$('breaks').children].map(item=>({
+  movement:item.querySelector('b').textContent,
+  duration:60*parseInt(item.querySelector('strong').textContent,10)
+}));
+const steps = warm.map((item,i)=>({
+  phase:0, title:item.firstElementChild.textContent, seconds:Number(item.dataset.duration),
+  context:'Ćwiczenie '+(i+1)+'/'+warm.length, position:i
+}));
+let series = 0;
+lifts.forEach(({title,count},lift)=>{
+  for(let n=1;n<=count;n++){
+    const position=series++;
+    const last=lift===lifts.length-1 && n===count;
+    steps.push({phase:1, title, lift, position, context:'Seria '+n+'/'+count+' · Maks'});
+    const {movement,duration}=breaks[position];
+    const context=(last?'Ostatnia przerwa':'Przerwa')+' · po serii '+n+'/'+count;
+    const rest={phase:1,position,context};
+    const moving=movement==='Odpoczynek'?0:60;
+    if(moving) steps.push({...rest,title:movement,seconds:moving,restSeconds:duration});
+    steps.push({...rest,title:'Odpoczynek',seconds:duration-moving,restSeconds:duration-moving});
+  }
+});
+for(let r=1;r<=5;r++){
+  const round = {phase:2, position:r-1, context:'Runda '+r+'/5'};
+  steps.push({...round,title:'Walka z cieniem',seconds:30});
+  steps.push({...round,title:'Pompki',amount:r===5?'Do upadku':'5 powtórzeń'});
+  if(r<=3) steps.push({...round,title:'Przysiady z wyskokiem',amount:'10 powtórzeń'});
+  if(r<5) steps.push({...round,title:'Przerwa',seconds:10});
+}
+
+function drawBoard(step){
+  let number=0;
+  $('board').innerHTML=lifts.map(({title,count},i)=>{
+    let marks='';
+    for(let n=1;n<=count;n++,number++){
+      const done=number<step.position || (number===step.position && step.seconds);
+      const current=!done && number===step.position;
+      const state=done?'ukończona':current?'aktywna':'do wykonania';
+      marks+='<span class="mark '+(done?'done':current?'current':'')+'" role="img" aria-label="Seria '+n+', '+state+'">'+(done?icon('ok'):n)+'</span>';
+    }
+    return '<div class="exercise'+(i===step.lift?' active':'')+'"><b>'+title+'</b><small>'+count+' × maks</small><span class="marks">'+marks+'</span></div>';
+  }).join('');
+}
+
+// Jeden zegar dla treningu i minutników z planu. Pauza zatrzymuje obie miary czasu.
+let session=null, manual=null, interval=null;
+let audio=null, lock=null, requesting=false;
+const running=()=>manual || (session && !$('guide').hidden ? session : null);
+function enableSound(){
+  try{
+    const Audio=window.AudioContext||window.webkitAudioContext;
+    if(!Audio) return;
+    if(!audio) audio=new Audio();
+    if(audio.state!=='running') audio.resume().catch(()=>{});
+  }catch{}
+}
+function signal(){
+  try{navigator.vibrate?.(110)}catch{}
+  try{
+    if(audio?.state!=='running') return;
+    const oscillator=audio.createOscillator(), gain=audio.createGain(), t=audio.currentTime;
+    oscillator.frequency.value=880;
+    gain.gain.setValueAtTime(0,t);
+    gain.gain.linearRampToValueAtTime(.14,t+.012);
+    gain.gain.exponentialRampToValueAtTime(.0001,t+.22);
+    oscillator.connect(gain).connect(audio.destination);
+    oscillator.start(t);
+    oscillator.stop(t+.23);
+  }catch{}
+}
+function needsScreen(){
+  const state=running();
+  return !!state && state.since!==null && !document.hidden;
+}
+async function keepScreen(){
+  if(!needsScreen()){
+    const held=lock;
+    lock=null;
+    if(held) try{await held.release()}catch{}
+    return;
+  }
+  if(!navigator.wakeLock || lock || requesting) return;
+  requesting=true;
+  try{
+    const held=await navigator.wakeLock.request('screen');
+    lock=held;
+    held.addEventListener('release',()=>{if(lock===held) lock=null},{once:true});
+    if(!needsScreen()) await keepScreen();
+  }catch{}finally{requesting=false}
+}
+function schedule(){
+  clearInterval(interval);
+  interval=null;
+  const state=running();
+  if(state && state.since!==null) interval=setInterval(tick,100);
+  keepScreen();
+}
+function time(seconds){
+  return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+}
+function write(id,text){
+  if($(id).textContent!==text) $(id).textContent=text;
+}
+function drawClocks(){
+  if(manual){
+    write('manualClock',time(Math.ceil((manual.duration-manual.elapsed)/1000)));
+    return;
+  }
+  const step=steps[session.index];
+  const total=time(Math.floor(session.total/1000));
+  write('total',total);
+  if(!step){write('clock',total);return}
+  if(step.seconds){
+    const left=step.seconds*1000-session.elapsed;
+    write('clock',time(Math.ceil(left/1000)));
+    if(step.restSeconds) write('restClock',time(Math.ceil((step.restSeconds*1000-session.elapsed)/1000)));
+    $('meter').firstElementChild.style.transform='scaleX('+left/(step.seconds*1000)+')';
+  }else write('clock',time(Math.floor(session.elapsed/1000)));
+}
+// Ukończone treningi zapisują się tylko w tej przeglądarce.
+const STORE='treningi';
+function trainings(){
+  try{
+    const list=JSON.parse(localStorage.getItem(STORE));
+    return Array.isArray(list)?list:[];
+  }catch{return []}
+}
+function saveTraining(ms){
+  try{localStorage.setItem(STORE,JSON.stringify([...trainings(),{at:Date.now(),ms}]))}catch{}
+}
+function drawLog(){
+  const list=trainings(), today=new Date(Date.now());
+  const monday=new Date(today.getFullYear(),today.getMonth(),today.getDate()-(today.getDay()+6)%7);
+  const week=[];
+  $('week').innerHTML=['Pn','Wt','Śr','Cz','Pt','Sb','Nd'].map((label,i)=>{
+    const day=new Date(monday.getFullYear(),monday.getMonth(),monday.getDate()+i);
+    const done=list.filter(item=>new Date(item.at).toDateString()===day.toDateString());
+    week.push(...done);
+    const isToday=day.toDateString()===today.toDateString();
+    return '<div class="day'+(done.length?' trained':'')+(isToday?' today':'')+'" role="img" aria-label="'+label+' '+day.getDate()+(isToday?', dziś':'')+(done.length?', trening':', pusto')+'">'+label+'<b>'+day.getDate()+'</b></div>';
+  }).join('');
+  const minutes=items=>Math.round(items.reduce((sum,item)=>sum+item.ms,0)/60000)+' min';
+  write('stats','Tydzień: '+week.length+' · '+minutes(week)+' | Razem: '+list.length+' · '+minutes(list));
+  $('history').innerHTML=list.slice(-5).reverse().map(item=>{
+    const at=new Date(item.at);
+    return '<li><span>'+at.toLocaleDateString('pl-PL',{weekday:'short',day:'numeric',month:'numeric'})+', '+at.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'})+'</span><strong>'+time(Math.floor(item.ms/1000))+'</strong></li>';
+  }).join('');
+}
+function render(){
+  const step=steps[session.index], done=!step;
+  const phase=done?2:step.phase, paused=!done && session.since===null;
+  if(done && !session.saved){session.saved=true;saveTraining(session.total)}
+  $('guide').className=phases[phase].className;
+  $('guide').classList.toggle('paused',paused);
+  $('stage').innerHTML=icon(done?'ok':['warm','lift','bolt'][phase])+(done?'Gotowe':stageNames[phase]);
+  $('sum').hidden=done;
+  $('track').hidden=done;
+  $('medal').toggleAttribute('hidden',!done);
+  $('board').hidden=phase!==1;
+  if(phase===1) drawBoard(step);
+  if(!done){
+    $('track').innerHTML=Array.from({length:[warm.length,series,5][phase]},(_,i)=>
+      '<i class="'+(i<=step.position?'lit':'')+'"></i>').join('');
+  }
+  write('context',done?steps.length+'/'+steps.length+' kroków':
+    (paused?'Pauza · ':'')+step.context);
+  write('name',done?'Trening ukończony!':step.title);
+  write('amount',step?.amount||'');
+  $('amount').hidden=!step?.amount;
+  $('meter').hidden=!step?.seconds;
+  const pullUp=step?.lift!==undefined && step.title.startsWith('Podciąganie ');
+  write('hintLabel',done?'Czas treningu':pullUp?$('pullUpNote').textContent:'Do końca przerwy');
+  $('hint').classList.toggle('mini',!!pullUp);
+  $('hint').hidden=!done && !pullUp && !step.restSeconds;
+  $('restClock').hidden=!step?.restSeconds;
+  for(const id of ['pause','restart','next']) $(id).hidden=done;
+  $('finish').hidden=$('again').hidden=!done;
+  if(!done){
+    $('clock').setAttribute('aria-label',step.seconds?'Pozostały czas':'Czas kroku');
+    $('pause').innerHTML=paused?icon('play')+'Wznów':icon('hold')+'Pauza';
+    $('pause').classList.toggle('timed',!!step.seconds);
+    $('next').classList.toggle('timed',!!step.seconds);
+    $('next').innerHTML=step.seconds?'Pomiń'+icon('right'):'Gotowe'+icon('ok');
+  }else $('clock').setAttribute('aria-label','Czas treningu');
+  drawClocks();
+}
+function tick(){
+  const state=running();
+  if(!state || state.since===null) return false;
+  const now=Date.now();
+  const delta=Math.max(0,now-state.since);
+  state.since=now;
+  state.elapsed+=delta;
+  if(manual){
+    if(manual.elapsed>=manual.duration){
+      manual.elapsed=manual.duration;
+      manual.since=null;
+      renderManual();
+      schedule();
+      signal();
+    }else drawClocks();
+    return false;
+  }
+  session.total+=delta;
+  // Po uśpieniu zachowaj nadwyżkę czasu, zatrzymaj przechodzenie na pierwszej serii ręcznej.
+  const before=session.index;
+  while(steps[session.index]?.seconds && session.elapsed>=steps[session.index].seconds*1000){
+    session.elapsed-=steps[session.index].seconds*1000;
+    session.index++;
+  }
+  if(before!==session.index){
+    render();
+    signal();
+    return true;
+  }
+  drawClocks();
+  return false;
+}
+function move(index){
+  session.index=index;
+  session.elapsed=0;
+  session.since=index===steps.length?null:Date.now();
+  render();
+  schedule();
+  window.scrollTo(0,0);
+}
+function start(fresh=false){
+  enableSound();
+  closeManual();
+  if(fresh || !session) session={index:0,elapsed:0,total:0};
+  session.since=Date.now();
+  $('plan').hidden=true;
+  $('guide').hidden=false;
+  render();
+  schedule();
+  window.scrollTo(0,0);
+}
+function showPlan(){
+  tick();
+  if(session.index===steps.length) session=null;
+  else{
+    session.since=null;
+    phases[steps[session.index].phase].open=true;
+  }
+  $('guide').hidden=true;
+  $('plan').hidden=false;
+  drawLog();
+  $('start').lastElementChild.textContent=session?'Wznów':'Zacznij';
+  document.querySelector('.bar span').textContent=session?'Krok '+(session.index+1)+' z '+steps.length:'3 etapy';
+  schedule();
+  window.scrollTo(0,0);
+  $('start').focus({preventScroll:true});
+}
+$('start').onclick=()=>start();
+$('again').onclick=()=>start(true);
+$('planBtn').onclick=$('finish').onclick=showPlan;
+$('pause').onclick=()=>{
+  tick();
+  if(session.since===null){enableSound(); session.since=Date.now()}
+  else session.since=null;
+  render();
+  schedule();
+};
+$('back').onclick=()=>{
+  tick();
+  if(session.index) move(session.index-1);
+  else showPlan();
+};
+$('restart').onclick=()=>{tick();move(session.index)};
+$('next').onclick=()=>{
+  if(!tick()) move(session.index+1);
+};
+
+function renderManual(){
+  const done=manual.elapsed===manual.duration;
+  $('manualPause').hidden=done;
+  $('manualPause').textContent=manual.since===null?'Wznów':'Pauza';
+  $('manualStatus').textContent=done?'Koniec':manual.since===null?'Pauza':'';
+  drawClocks();
+}
+function closeManual(){
+  manual=null;
+  $('manual').hidden=true;
+  document.body.classList.remove('manual');
+  schedule();
+}
+$('close').onclick=()=>{
+  const trigger=manual.trigger;
+  closeManual();
+  if(trigger.closest('details').open) trigger.focus({preventScroll:true});
+};
+$('manualPause').onclick=()=>{
+  tick();
+  if(manual.elapsed===manual.duration) return;
+  if(manual.since===null){enableSound();manual.since=Date.now()}
+  else manual.since=null;
+  renderManual();
+  schedule();
+};
+$('manualRestart').onclick=()=>manual.trigger.click();
+document.querySelectorAll('[data-seconds]').forEach(button=>{
+  button.onclick=()=>{
+    enableSound();
+    manual={trigger:button,duration:Number(button.dataset.seconds)*1000,elapsed:0,since:Date.now()};
+    $('label').textContent=button.dataset.label;
+    $('manual').hidden=false;
+    document.body.classList.add('manual');
+    renderManual();
+    schedule();
+    if(button.getBoundingClientRect().bottom>$('manual').getBoundingClientRect().top)
+      button.scrollIntoView({block:'center'});
+  };
+});
+document.addEventListener('visibilitychange',()=>{tick();keepScreen();drawLog()});
+window.addEventListener('pageshow',()=>{tick();keepScreen();drawLog()});
+window.addEventListener('storage',drawLog);
+drawLog();
+</script>
+</body>
+</html>
