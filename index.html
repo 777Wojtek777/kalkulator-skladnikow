@@ -441,6 +441,7 @@ html{scroll-padding-top:205px}
 .me #vc .supp-group{margin:.5rem 0 .25rem;font-size:.875rem;font-weight:400;color:var(--muted);letter-spacing:0}
 .me #vc .supp-cols{align-items:start}
 .me #vc .supp-col .supp-group{margin:0}
+.me .supp-day{margin-left:auto;color:var(--muted);font-weight:400;font-size:.875rem}
 .me #vc .supp-col{gap:.5rem}
 .me #vc .supp-col .supp-wrow{flex-direction:column;align-items:stretch;gap:.5rem;padding:.5rem 0}
 .me #vc .supp-col .supp-wmeta{flex:none}
@@ -2266,9 +2267,9 @@ function suppPanel(){
   }).join('');
   const borOn=dayDone.includes('bor');
   const borHtml=`<div class="supp-wrow"><div class="supp-wmeta"><b>Bor</b><small>2 tygodnie brania, 1 tydzień przerwy</small></div><div class="supp-bor"><div class="supp-phase" role="group" aria-label="Etap cyklu Boru"><button type="button" data-bor-phase="take" aria-pressed="${borPhase==='take'}">Biorę</button><button type="button" data-bor-phase="break" aria-pressed="${borPhase==='break'}">Przerwa</button></div><button type="button" class="supp-bor-day" data-supp-day="bor" aria-pressed="${borOn}" ${locked||borPhase==='break'?'disabled':''}>Dziś</button></div></div>`;
-  return `<details class="fold" data-fold="supp"><summary>Suplementy <span id="supp-count">${suppDailyCount(dayDone)}/${SUPP_DAILY.length}</span></summary>
+  return `<details class="fold" data-fold="supp"><summary>Suplementy <span id="supp-count">${suppDailyCount(dayDone)}/${SUPP_DAILY.length}</span> <span class="supp-day">dzień ${(new Date(gSel+'T12:00:00').getDay()+6)%7+1}/7</span></summary>
   <div class="supp-cols"><div class="supp-col"><div class="supp-group">Dzień</div>${leftHtml}${borHtml}</div><div class="supp-col"><div class="supp-group">Wieczór</div>${rightHtml}</div></div>
-  <div class="supp-group">Cyklicznie</div>
+  <div class="supp-group">Cyklicznie · dzień ${(new Date(gSel+'T12:00:00').getDay()+6)%7+1}/7</div>
   <div class="supp-week">${weeklyHtml}</div>
   <output role="status"></output></details>`;
 }
