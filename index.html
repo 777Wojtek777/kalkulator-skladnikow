@@ -562,6 +562,46 @@ html{scroll-padding-top:205px}
 @media(min-width:1260px){
   .me #vc .rest-list{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+/* Zwarty układ: liczby duże, nazwy małe. */
+@media(max-width:30rem){.me #vc .day-tile[aria-current=date]{font-size:.5625rem}.me .day-tile.trained:after{width:.625rem;height:.625rem}}
+.me #vc .day-tile{height:2.375rem;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;font-size:.625rem}
+.me #vc .day-tile b{font-size:1rem}
+.me #vc .head>.arrow{height:2.375rem;font-size:1.25rem}
+.me #vc h1{font-size:1rem}
+.me #vc .eaten li>span{font-size:.75rem;color:var(--muted)}
+.me #vc .eaten li>span small{font-size:.75rem;color:var(--ink);font-weight:600}
+.me #vc .eaten li b{font-size:1rem}
+@media(min-width:960px){
+  .me #vc{grid-template-columns:20.625rem 13.75rem 20.125rem;justify-content:center;gap:.5rem}
+  .me #vc .head{grid-column:1/-1;justify-self:center;width:31rem;grid-template-columns:1.75rem minmax(0,1fr) 1.75rem;gap:.25rem}
+  .me #vc .week-days{gap:.25rem}
+  .me #vc .main,.me #vc .side{display:contents}
+  .me #vc .now{grid-column:1;grid-row:2/span 2}
+  .me #vc .daily-goals{grid-column:2;grid-row:2/span 2}
+  .me #vc .counters{grid-column:3;grid-row:2;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+  .me #vc #trening{grid-column:1/-1}
+  .me #vc .eaten{grid-column:3;grid-row:3;width:16.875rem}
+  .me #vc .eaten ul{columns:1;min-height:0}
+  .me #vc .counters .panel{padding:.625rem .375rem}
+  .me #vc .counters .gauge{column-gap:.1875rem}
+  .me #vc .counters .gauge>span{white-space:nowrap;overflow-wrap:normal;font-size:.6875rem}
+  .me #vc .counters .gauge b{font-size:1.0625rem}
+  .me #vc .counters .gauge small{font-size:.625rem}
+  .me #vc .tabs{gap:.75rem}
+  .me #vc .tabs button{white-space:nowrap;font-size:.875rem}
+  .me #vc .daily-goals{padding:.625rem}
+  .me #vc .supps .supp-cols{grid-template-columns:minmax(0,1fr);gap:.375rem}
+  .me #vc .supps .supp-col{padding:0;border:0}
+  .me #vc .supps .supp-col+.supp-col{border-top:1px solid var(--track);padding-top:.375rem}
+  .me #vc .supps .supp-col .supp-group{height:1.125rem}
+  .me #vc .supps .supp-col button[data-supp-day],.me #vc .supps .supp-bor-row{height:1.625rem;min-height:1.625rem}
+  .me #vc .supps .supp-week{padding:0}
+  .me #vc .supps .supp-wrow{flex-direction:row;align-items:center;justify-content:space-between;gap:.25rem;padding:0;height:1.625rem}
+  .me #vc .supps .supp-col button[data-supp-day],.me #vc .supps .supp-wmeta b{font-size:.8125rem}
+  .me #vc .supps .supp-col small{font-size:.625rem}
+  .me #vc .supps .supp-dots{gap:.1875rem}
+  .me #vc .supps .supp-dots button{width:.9375rem;height:.9375rem}
+}
 </style>
 <script>if(new URLSearchParams(location.search).get('profil')!=='mama'){document.documentElement.classList.add("me");document.title=document.querySelector("meta[name=apple-mobile-web-app-title]").content="Dashboard";document.querySelector("meta[name=theme-color]").content="#0d0d0e"}</script>
 </head>
