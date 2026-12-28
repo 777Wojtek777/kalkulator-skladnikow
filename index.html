@@ -413,6 +413,20 @@ html{scroll-padding-top:205px}
 .me .facts dt{font-size:.875rem;color:var(--muted)}
 .me #vc .facts dd{font-size:var(--lg);font-weight:600;line-height:1.2;letter-spacing:-.02em;white-space:nowrap}
 .me #vc .facts small{margin-left:.25rem;letter-spacing:0}
+.me .facts .carbs{position:relative}
+.me #vc .facts button{padding:0;border:0;background:none;font:inherit;color:inherit;letter-spacing:inherit}
+.me #vc .facts .pop{display:none;position:absolute;top:100%;left:-.5rem;z-index:3;margin:0;padding:.5rem .75rem;border-radius:.625rem;background:var(--track);font-size:.875rem;font-weight:400;letter-spacing:0;line-height:1.6}
+.me .pop span{display:block}
+.me .pop b{font-weight:700}
+.me #vc .facts .carbs dd:has(button[aria-expanded=true])+.pop{display:block}
+@media(hover:hover){.me #vc .facts .carbs:hover .pop{display:block}}
+.me .ten .more summary{display:flex;align-items:center;justify-content:space-between;min-height:2.75rem;padding:0 .5rem;cursor:pointer;color:var(--muted);list-style:none}
+.me .ten .more summary::-webkit-details-marker{display:none}
+.me .ten .more summary:after{content:'⌄'}
+.me .ten .more[open] summary:after{content:'⌃'}
+.me .ten .more ul{margin:0;padding:0 .5rem .25rem;list-style:none}
+.me .ten .more li.gauge{grid-template-columns:minmax(0,1fr) auto auto;padding:.25rem 0}
+.me .ten .more li>span{grid-column:auto}
 
 .me .ten{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
 .me .ten .panel{padding:.75rem .25rem .25rem}
@@ -443,42 +457,41 @@ html{scroll-padding-top:205px}
 .me #vc .supp-col .supp-group{margin:0}
 .me .supp-day{margin-left:auto;color:var(--muted);font-weight:400;font-size:.875rem}
 .me #vc .supp-col{gap:.5rem}
-.me #vc .supp-col .supp-wrow{flex-direction:column;align-items:stretch;gap:.5rem;padding:.5rem 0}
-.me #vc .supp-col .supp-wmeta{flex:none}
-.me #vc .supp-col .supp-bor{display:flex;flex-direction:column;align-items:stretch;width:100%;gap:.5rem}
-.me #vc .supp-col .supp-phase{display:grid;grid-template-columns:1fr 1fr}
-.me #vc .supp-col .supp-phase button{padding:0 .25rem;text-align:center;white-space:nowrap;font-size:.875rem;background:none}
-.me #vc .supp-col .supp-phase button[aria-pressed=true]{background:var(--done)}
-.me #vc .supp-col .supp-bor-day{text-align:left}
 .me #vc .supp-col:first-child{padding-right:.25rem}
 .me #vc .supp-col:last-child{padding-left:.25rem;border:0}
-.me #vc .supp-col button{min-height:3rem;padding:.5rem .75rem;font-size:1rem;text-wrap:balance;background:var(--track);border-radius:.625rem}
-.me #vc .supp-wrow{flex-wrap:wrap;border:0}
-.me #vc .supp-wmeta{flex:1 1 9rem}
-.me #vc .supp-wmeta b{font-size:1rem}
-.me #vc .supp-wmeta small{font-size:.875rem}
-.me #vc .supp-dots,.me #vc .supp-bor{width:auto}
-.me #vc .supp-dots button{width:2.75rem;height:2.75rem;font-size:1rem;border:0;border-radius:.625rem;background:var(--track);color:var(--ink)}
-.me #vc .supp-phase{border:0;border-radius:.625rem;background:var(--track);padding:0}
-.me #vc .supp-phase button,.me #vc .supp-bor-day{min-height:2.75rem;padding:0 .875rem;border-radius:.625rem;font-size:1rem;color:var(--ink)}
-.me #vc .supp-bor-day{background:var(--track)}
-.me #vc .supp-phase button[aria-pressed=true]{background:var(--muted);color:var(--paper)}
-.me #vc .supp-col button[aria-pressed=true],.me #vc .supp-dots button[aria-pressed=true],.me #vc .supp-bor-day[aria-pressed=true]{background:var(--done);color:var(--ink)}
+.me #vc .supp-col>button{display:flex;align-items:center;gap:.625rem;width:100%;min-height:2.25rem;padding:.125rem 0;border:0;border-radius:.375rem;background:none;color:var(--ink);font-size:1rem;font-weight:400;text-align:left}
+.me #vc .supp-col>button:before{content:'';display:grid;place-items:center;flex:0 0 1.25rem;height:1.25rem;border-radius:.3rem;background:var(--track);font-size:.875rem;font-weight:700}
+.me #vc .supp-col>button[aria-pressed=true]{background:none;color:var(--ink);font-weight:400}
+.me #vc .supp-col>button[aria-pressed=true]:before{content:'✓';background:var(--done)}
+.me .supp-bor-row{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .5rem;padding:.375rem 0}
+.me .supp-bor-row b{font-weight:600}
+.me .supp-bor-count{color:var(--muted);font-size:.875rem}
+.me #vc .supp-phase{display:inline-flex;border:0;border-radius:.375rem;background:var(--track);padding:0}
+.me #vc .supp-phase button{width:auto;min-height:2rem;padding:0 .5rem;border:0;border-radius:.375rem;background:none;color:var(--muted);font-size:.875rem;font-weight:400;white-space:nowrap}
+.me #vc .supp-phase button[aria-pressed=true]{background:var(--done);color:var(--ink)}
+.me #vc .supp-wrow{flex-wrap:wrap;gap:.5rem;padding:.25rem 0;border:0}
+.me #vc .supp-wmeta{flex:1 1 4rem}
+.me #vc .supp-wmeta b{font-size:1rem;font-weight:400}
+.me #vc .supp-dots{width:auto;gap:.375rem}
+.me #vc .supp-dots button{width:2rem;height:2rem;padding:0;border:0;border-radius:.375rem;background:var(--track);color:var(--ink);font-size:.875rem}
+.me #vc .supp-dots button[aria-pressed=true]{background:var(--done);color:var(--ink)}
 .me #sync{display:block;margin-top:1rem;font-size:.875rem;color:var(--muted)}
 .me #sync:empty{display:none}
 
 /* Komputer: wszystko rośnie razem z ekranem, układ zostaje ten sam. */
 @media(min-width:960px){
   .me{scrollbar-gutter:stable both-edges;--xl:3.25rem;--lg:1.75rem;font-size:clamp(16px,min(1.25vw,2vh),24px)}
-  .me .w{max-width:88rem;padding:1.25rem 2rem 1.5rem}
+  .me .w{max-width:88rem;padding:1rem 2rem .75rem}
   .me #vc{grid-template:"head head" auto "now eaten" auto "ten eaten" auto "ten goals" 1fr "supp rest" auto/minmax(0,1.7fr) minmax(0,1fr);gap:1rem}
   .me .head{grid-area:head;grid-template-columns:minmax(0,1fr) auto 27rem auto;margin:0}
   .me .weeks{grid-row:auto;grid-column:auto}
   .me .now{grid-area:now;gap:1rem}
   .me .now .gauge{--goal:5.75rem}
-  .me .ten{grid-area:ten;align-self:start;gap:1rem}
-  .me .ten .panel{padding:.875rem .5rem .5rem}
-  .me .ten .gauge{--goal:5.125rem;grid-template-columns:minmax(0,1fr) auto var(--goal);column-gap:.375rem;padding:.25rem .5rem .3125rem}
+  .me .ten{grid-area:ten;align-self:start;gap:.625rem;grid-template-columns:minmax(0,1fr)}
+  .me .ten .panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:.5rem;align-content:start}
+  .me .ten .panel h2{grid-column:1/-1}
+  .me .ten .panel{padding:.5rem .5rem .25rem}
+  .me .ten .gauge{--goal:5.125rem;grid-template-columns:minmax(0,1fr) auto var(--goal);column-gap:.375rem;padding:.0625rem .5rem .1875rem}
   .me .ten .gauge>span{grid-column:auto}
   .me .lead>span,.me #vc .lead small{font-size:1rem}
   .me .eaten{grid-area:eaten}
@@ -2236,11 +2249,10 @@ const SUPP_DAILY_RIGHT=[
 ];
 const SUPP_DAILY=[...SUPP_DAILY_LEFT,...SUPP_DAILY_RIGHT];
 const SUPP_WEEKLY=[
-  {id:'d3',label:'Witamina D3',note:'2 razy w tygodniu, z K2',slots:2},
-  {id:'e',label:'Witamina E',note:'5 razy w tygodniu, z B5',slots:5},
-  {id:'b5',label:'Witamina B5',note:'5 razy w tygodniu, z E',slots:5},
-  {id:'cynk',label:'Cynk',note:'4 razy w tygodniu, z witaminą C',slots:4},
-  {id:'omega3',label:'Omega 3 lub ryba',note:'2 lub 3 razy w tygodniu',slots:3}
+  {id:'d3',label:'D3',slots:2},
+  {id:'eb5',label:'E i B5',slots:5},
+  {id:'cynk',label:'Cynk',slots:4},
+  {id:'omega3',label:'Omega 3',slots:3}
 ];
 function suppWeekKey(dateStr){
   const idx=(new Date(dateStr+'T12:00:00').getDay()+6)%7;
@@ -2263,12 +2275,15 @@ function suppPanel(){
     const arr=Array.isArray(weekDone[s.id])?weekDone[s.id]:[];
     const dots=Array.from({length:s.slots},(_,i)=>{
       const on=arr.includes(i);
-      return `<button type="button" data-supp-week="${s.id}" data-slot="${i}" aria-pressed="${on}" aria-label="${s.label} raz ${i+1}" ${locked?'disabled':''}>${on?'✓':i+1}</button>`;
+      return `<button type="button" data-supp-week="${s.id}" data-slot="${i}" aria-pressed="${on}" aria-label="${s.label} raz ${i+1}" ${locked?'disabled':''}>${on?'✓':''}</button>`;
     }).join('');
-    return `<div class="supp-wrow"><div class="supp-wmeta"><b>${s.label}</b><small>${s.note}</small></div><div class="supp-dots">${dots}</div></div>`;
+    return `<div class="supp-wrow"><div class="supp-wmeta"><b>${s.label}</b></div><div class="supp-dots">${dots}</div></div>`;
   }).join('');
-  const borOn=dayDone.includes('bor');
-  const borHtml=`<div class="supp-wrow"><div class="supp-wmeta"><b>Bor</b><small>2 tygodnie brania, 1 tydzień przerwy</small></div><div class="supp-bor"><div class="supp-phase" role="group" aria-label="Etap cyklu Boru"><button type="button" data-bor-phase="take" aria-pressed="${borPhase==='take'}">Biorę</button><button type="button" data-bor-phase="break" aria-pressed="${borPhase==='break'}">Przerwa</button></div><button type="button" class="supp-bor-day" data-supp-day="bor" aria-pressed="${borOn}" ${locked||borPhase==='break'?'disabled':''}>Dziś</button></div></div>`;
+  // Bor sam liczy dni od dnia, w którym wybrano „Biorę” albo „Przerwa”.
+  const borStart=readLocal('supp-bor-start',null);
+  const borDays=borStart?Math.round((new Date(gSel+'T12:00:00')-new Date(borStart+'T12:00:00'))/864e5)+1:0;
+  const phaseBtn=(k,name)=>`<button type="button" data-bor-phase="${k}" aria-pressed="${Boolean(borStart)&&borPhase===k}">${name}</button>`;
+  const borHtml=`<div class="supp-bor-row"><b>Bor</b><div class="supp-phase" role="group" aria-label="Etap cyklu Boru">${phaseBtn('take','Biorę')}${phaseBtn('break','Przerwa')}</div><span class="supp-bor-count">${borDays>0?borDays+'/'+(borPhase==='break'?7:14):''}</span></div>`;
   return `<details class="fold" data-fold="supp"><summary>Suplementy <span id="supp-count">${suppDailyCount(dayDone)}/${SUPP_DAILY.length}</span> <span class="supp-day">dzień ${(new Date(gSel+'T12:00:00').getDay()+6)%7+1}/7</span></summary>
   <div class="supp-cols"><div class="supp-col"><div class="supp-group">Dzień</div>${leftHtml}${borHtml}</div><div class="supp-col"><div class="supp-group">Wieczór</div>${rightHtml}</div></div>
   <div class="supp-group">Cyklicznie · dzień ${(new Date(gSel+'T12:00:00').getDay()+6)%7+1}/7</div>
@@ -2312,13 +2327,11 @@ $('vc').addEventListener('click',e=>{
   }
   const phaseBtn=e.target.closest('[data-bor-phase]');
   if(phaseBtn){
-    const panel=phaseBtn.closest('details'),phase=phaseBtn.dataset.borPhase==='break'?'break':'take';
+    const panel=phaseBtn.closest('details'),was=readLocal('supp-bor-phase','take'),phase=phaseBtn.dataset.borPhase==='break'?'break':'take';
     try{
+      if(phase!==was||!readLocal('supp-bor-start',null))localStorage.setItem(KEY+'-supp-bor-start',JSON.stringify(TODAY));
       localStorage.setItem(KEY+'-supp-bor-phase',JSON.stringify(phase));
-      panel.querySelectorAll('[data-bor-phase]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.borPhase===phase)));
-      const borDay=panel.querySelector('.supp-bor-day');
-      if(borDay)borDay.disabled=gSel>TODAY||phase==='break';
-      panel.querySelector('output').textContent='';
+      renderDash();
     }catch{panel.querySelector('output').textContent='Nie udało się zapisać.'}
   }
 });
@@ -2423,15 +2436,18 @@ const vitamin=name=>{
 const added=(name,goal,id)=>mineral(name,goal,x=>x===id?100:0,'g'); // to, co dyktowane w gramach
 const MAIN=[
   ['Minerały',[mineral('Potas',8000,id=>MINERALS[id]?.[0]),mineral('Sód',null,id=>MINERALS[id]?.[1]),mineral('Magnez',420,micro(0)),
-    mineral('Wapń',1800,micro(2)),mineral('Cynk',15,id=>ZINC[id]),mineral('Miedź',3000,id=>{const v=micro(1)(id);return v==null?v:v*1000},'µg')]],
-  ['Do dobicia',[added('Sól',15,'sol'),{...added('Kreatyna',10,'kreatyna'),min:5},added('Tauryna',2,'tauryna'),vitamin('B9')]]
+    mineral('Wapń',1800,micro(2)),mineral('Cynk',15,id=>ZINC[id]),mineral('Miedź',3000,id=>{const v=micro(1)(id);return v==null?v:v*1000},'µg'),
+    added('Sól',15,'sol'),{...added('Kreatyna',10,'kreatyna'),min:5},added('Tauryna',2,'tauryna')]],
+  ['Witaminy',[vitamin('B9')]]
 ];
 const TEN=MAIN.flatMap(([,list])=>list);
 const GOALED=TEN.filter(n=>n.goal); // tylko te liczą się do wyniku
-const REST=[mineral('Fosfor',null,micro(3)),...['A','B1','B2','B3','B5','B6','B7','B12','C','D','E','K'].map(vitamin)];
+const MORE_VITS=['A','B1','B2','B3','B5','B6','B7','B12','C','D','E','K'].map(vitamin); // schowane w panelu Witaminy
+const REST=[mineral('Fosfor',null,micro(3))];
 const fullName=n=>/^[ACDEK]$/.test(n.name)?'Witamina '+n.name:n.name;
 const ENOUGH=.95; // tylko kalorie: 95% celu liczy się jako osiągnięty. Minima Wojtka liczą się od 100%.
 const KCAL_GOAL=KCAL||DEFAULT_GOALS.kcal;
+let carbsOpen=false;
 let look=''; // składnik, którego źródła pokazuje lista produktów
 const monday=k=>addDays(k,-((new Date(k+'T12:00:00').getDay()+6)%7));
 const plain=v=>v.toLocaleString('pl-PL',{maximumFractionDigits:1,useGrouping:false});
@@ -2510,15 +2526,19 @@ function renderDash(){
   for(const e of log)if(!e.o&&byId[e.id]){const v=calc(byId[e.id],e.g);for(const k in m)m[k]+=v[k]}
   const date=new Date(gSel+'T12:00:00').toLocaleDateString('pl-PL',{weekday:'long',day:'numeric',month:'long'}).replace(',','');
   const facts=[['Białko',m.p,'g'],['Tłuszcz',m.f,'g'],['Węgle',m.c,'g'],['Płyny',vOf(log,'plyny')/1000,'L']]
-    .map(([name,v,unit])=>`<div><dt>${name}</dt><dd>${unit==='L'?plain(v):plain(Math.round(v))}<small>${unit}</small></dd></div>`).join('');
+    .map(([name,v,unit])=>{
+      const value=`${unit==='L'?plain(v):plain(Math.round(v))}<small>${unit}</small>`;
+      if(name!=='Węgle')return `<div><dt>${name}</dt><dd>${value}</dd></div>`;
+      // Glukoza i fruktoza: po najechaniu albo kliknięciu w węgle.
+      return `<div class="carbs"><dt>${name}</dt><dd><button data-carbs aria-expanded="${carbsOpen}">${value}</button></dd><dd class="pop"><span>Glukoza <b>${nice(m.glu)} g</b></span><span>Fruktoza <b>${nice(m.fru)} g</b></span></dd></div>`;
+    }).join('');
   const ten=MAIN.map(([title,list])=>`<div class="panel"><h2>${title}</h2>${list.map(n=>{
     const x=measure(log,n);
     return `<button class="gauge lead" data-look="${n.name}" aria-pressed="${look===n.name}" aria-label="${fullName(n)}, ${x.value}${n.goal?' z':''} ${x.goal}">${gauge(n.name,x.value,x.goal,x.share,x.ok,x.mark)}</button>`;
-  }).join('')}</div>`).join('');
-  const rest=REST.map(n=>{const x=measure(log,n);return `<li class="gauge">${gauge(fullName(n),x.value,x.goal,x.share,x.ok)}</li>`}).join('')+
-    [['Glukoza',m.glu],['Fruktoza',m.fru]].map(([name,v])=>`<li class="gauge"><span>${name}</span><b>${nice(v)}</b><small>g</small></li>`).join('');
+  }).join('')}${title==='Witaminy'?`<details class="more" data-fold="vits"><summary>Więcej</summary><ul>${MORE_VITS.map(n=>{const x=measure(log,n);return `<li class="gauge">${gauge(fullName(n),x.value,x.goal,x.share,x.ok)}</li>`}).join('')}</ul></details>`:''}</div>`).join('');
+  const rest=REST.map(n=>{const x=measure(log,n);return `<li class="gauge">${gauge(fullName(n),x.value,x.goal,x.share,x.ok)}</li>`}).join('');
   // Odświeżenie nie zamyka zakładek i nie gubi fokusu.
-  const open=[...root.querySelectorAll('.fold[open]')].map(x=>x.dataset.fold);
+  const open=[...root.querySelectorAll('details[data-fold][open]')].map(x=>x.dataset.fold);
   const active=root.contains(document.activeElement)?[...document.activeElement.attributes].filter(a=>a.name.startsWith('data-')).map(a=>`[${a.name}="${a.value}"]`).join(''):'';
   root.innerHTML=`
     <header class="head"><h1>${date[0].toUpperCase()+date.slice(1)}</h1><button class="arrow" data-week="-1" aria-label="Poprzedni tydzień">‹</button><nav class="weeks" aria-label="Dni">${weekStrip()}</nav><button class="arrow" data-week="1" aria-label="Następny tydzień">›</button></header>
@@ -2529,13 +2549,15 @@ function renderDash(){
     ${foodList(log,TEN.find(n=>n.name===look))}
     ${suppPanel()}
     ${goalList(log)}
-    <details class="fold" data-fold="rest"><summary>Reszta <span>minerały i witaminy</span></summary><ul class="rest-list">${rest}</ul></details>`;
-  for(const x of root.querySelectorAll('.fold'))x.open=open.includes(x.dataset.fold);
+    <details class="fold" data-fold="rest"><summary>Reszta <span>minerały</span></summary><ul class="rest-list">${rest}</ul></details>`;
+  for(const x of root.querySelectorAll('details[data-fold]'))x.open=open.includes(x.dataset.fold);
   showWeek();
   if(active)root.querySelector(active)?.focus({preventScroll:true});
 }
 if(!MAMA){
   $('vc').addEventListener('click',e=>{
+    const c=e.target.closest('[data-carbs]');
+    if(c){carbsOpen=!carbsOpen;c.setAttribute('aria-expanded',carbsOpen);return}
     const b=e.target.closest('[data-week],[data-look]');
     if(!b)return;
     if(b.dataset.week){const w=$('vc').querySelector('.weeks');w.scrollLeft+=Number(b.dataset.week)*w.clientWidth;return}
