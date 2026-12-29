@@ -523,7 +523,7 @@ html{scroll-padding-top:205px}
 .me #vc .journal header{margin-bottom:.75rem;font-size:var(--f3);font-weight:600}
 .me #vc .journal header button,.me #vc .journal .go{background:none;padding:0}
 .me #vc .journal header button{width:2.5rem;color:var(--muted);font-size:var(--f2)}
-.me #vc .journal .go,.me #vc .journal .line{width:100%;min-height:2.5rem;border-top:1px solid var(--line);border-radius:0;text-align:left}
+.me #vc .journal .go,.me #vc .journal .line{width:100%;min-height:2rem;border-top:1px solid var(--line);border-radius:0;text-align:left}
 .me #vc .journal .go span{margin-left:auto;max-width:76%;text-align:right;font-weight:600}
 .me #vc .journal>.go:first-child{border-top:0}
 .me #vc .journal .go:hover,.me #vc .journal .go:focus-visible,.me #vc .journal .line b{color:var(--have)}
@@ -545,7 +545,7 @@ html{scroll-padding-top:205px}
 .me #vc .journal .note:empty{display:none}
 .me #vc .journal .note{margin-top:.75rem}
 .me #vc .journal a.primary{display:block;padding:.625rem;border-radius:.625rem;text-align:center;text-decoration:none}
-.me #vc .journal>.primary{margin-top:.5rem}
+.me #vc .journal>.primary{margin-top:.375rem;min-height:2.25rem;padding:.375rem}
 @media(max-width:420px){
  .me #vc .wakebar{gap:.625rem;padding-inline:.625rem}
  .me #vc .wakebar button{min-height:2.75rem}
@@ -2827,7 +2827,7 @@ const rhythm=MAMA?null:(()=>{
       go('bp',bp?pressure(bp):'')+go('ph',ph?acid(ph):'')+go('bath',week('bath'))+go('wc',since('wc'))+
       go('mood',d.feel||d.dominance||d.drive?'✓':'')+
       go('sleep',d.wake?(d.slept?'Sen '+d.slept+' · ':'')+'Od '+hm(d.wake):'')+go('plan',d.wake?'12 h · '+hm(d.wake+12*hr)+'　16 h · '+hm(d.wake+16*hr):'')+
-      bed+(localStorage.getItem(KEYNAME)?button('phone','<b>Kopiuj link dla telefonu</b>','go')+soft('Wpisy z czatu pojawiają się tu same.'):soft('Zapis tylko w tej przeglądarce.'));
+      bed;
   }
   function sleepNext(){
     const n=read(night());
@@ -2949,11 +2949,6 @@ const rhythm=MAMA?null:(()=>{
     const a=e.target.closest('[data-act]')?.dataset.act;if(!a)return;
     const d=read(day);
     if(a==='close')return hide();
-    if(a==='phone'){
-      navigator.clipboard.writeText(location.origin+location.pathname+'#klucz='+localStorage.getItem(KEYNAME))
-        .then(()=>error('Skopiowane. Otwórz ten link na telefonie.'),()=>error('Nie udało się skopiować.'));
-      return;
-    }
     if(a==='back')return show('home');
     if(a==='bed')return goToBed();
     if(a==='unbed')return stillUp();
