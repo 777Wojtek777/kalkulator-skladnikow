@@ -18,22 +18,11 @@ button:active{transform:scale(.97)}
 ul{list-style:none;padding:0}
 .strength{--tone:#c7afff}
 .circuit{--tone:#76e5cf}
-/* Pasek i plan: te same rozmiary i kolory co dashboard. --fs podaje dashboard, bo ramka nie zna szerokości okna. */
-#plan{--soft:#a3a3ab;--ink:#f1f1f3;font-family:Lexend,system-ui,sans-serif;font-size:var(--fs,16px);line-height:1.25;color:var(--ink);white-space:nowrap}
-#plan button{min-height:2em;padding:0 .7143em;border-radius:.5715em;background:none;color:var(--ink);font-size:.875em;font-weight:400}
-#plan :focus-visible{outline-width:2px;outline-offset:-2px}
-#bar,#stages{background:#18181b;border-radius:.75em}
-#bar{display:flex;align-items:center;gap:.25em;height:2.25em;padding:0 .375em 0 var(--lead,.875em)}
-#bar h1{margin-right:auto;font-size:1.0625em;font-weight:600;letter-spacing:-.01em}
-/* Nazwę i odhaczanie treningu pokazuje dashboard. */
-#bar h1{opacity:0;width:0;overflow:hidden}#plan #undo{display:none}
-#plan :is(#start,#planToggle[aria-expanded=true]){background:#2a2a2f}
-#plan #start{padding-inline:1em;font-weight:600}
-#stages{display:grid;grid-template-columns:4fr 3fr 3fr;gap:.875em;margin-top:.5em;padding:.625em .875em;white-space:normal}
-#stages h2{margin-bottom:.25em;font-size:.875em;font-weight:600}
-#stages li{padding:.1786em 0;font-size:.875em;color:var(--soft)}
-/* .phone ustawia dashboard, bo ramka na komputerze jest równie wąska. */
-.phone #bar{border-radius:0 0 .75em .75em;height:2.875em}.phone.solo #bar{border-radius:.75em}.phone #plan button{min-height:2.875em}.phone #stages{grid-template-columns:1fr;gap:.75em}
+/* Lista etapów: widok w trakcie treningu, zamiast kroku i sterowania. */
+#stages{display:grid;gap:14px;background:var(--tile);border-radius:24px;padding:16px 18px}
+#stages h2{margin-bottom:.25em;font-size:1rem}
+#stages li{padding:.15em 0;color:var(--soft)}
+#guide.reading :is(#focus,#board,nav){display:none}
 #guide{
  --inset:clamp(10px,4vw,18px);
  zoom:var(--zoom,.7);margin:auto;
@@ -44,7 +33,9 @@ ul{list-style:none;padding:0}
 }
 #guide header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
 #guide svg{width:19px;height:19px}
-#planBtn{justify-self:start;background:none;padding:0;gap:5px;color:var(--soft)}
+.tools{justify-self:start;display:flex;align-items:center;gap:4px}
+#planBtn,#planToggle{background:none;padding:0;min-width:40px;color:var(--soft)}
+#planToggle[aria-expanded=true]{color:var(--tone)}
 #stage,#sum,.mark{display:flex;align-items:center;justify-content:center;gap:6px}
 #stage{color:var(--tone);font-weight:750}
 #sum{justify-self:end;font-weight:650}
@@ -103,7 +94,7 @@ nav button{padding:6px;min-height:50px;gap:5px;font-size:.97rem}
  nav button{min-height:46px}#next{min-height:54px}
 }
 @media(max-height:640px){
- #guide{gap:6px}#planBtn{min-height:44px}
+ #guide{gap:6px}#planBtn,#planToggle{min-height:44px}
  #focus{padding:8px;gap:6px;border-radius:18px}
  #guide.strength #name{font-size:1.38rem}
  #guide.strength #clock{font-size:3.35rem}
@@ -132,22 +123,17 @@ nav button{padding:6px;min-height:50px;gap:5px;font-size:.97rem}
 <symbol id="hold" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14M16 5v14"/></symbol>
 </defs>
 </svg>
-<main id="plan">
-<header id="bar">
-<h1>Mój trening</h1>
-<button id="undo" aria-label="Cofnij zaliczony trening" hidden>Cofnij</button>
-<button id="planToggle" aria-expanded="false" aria-controls="stages">Plan</button>
-<button id="start"><span>Zacznij</span></button>
-</header>
-<section id="stages" aria-label="Plan treningu" hidden></section>
-</main>
 <main id="guide" hidden>
   <header>
-    <button id="planBtn"><svg aria-hidden="true"><use href="#left"/></svg>Plan</button>
+    <span class="tools">
+      <button id="planBtn" aria-label="Wyjdź z treningu"><svg aria-hidden="true"><use href="#left"/></svg></button>
+      <button id="planToggle" aria-expanded="false" aria-controls="stages">Plan</button>
+    </span>
     <span id="stage"></span>
     <span id="sum" aria-label="Czas treningu"><svg aria-hidden="true"><use href="#watch"/></svg><span id="total" role="timer">0:00</span></span>
   </header>
   <div id="track" aria-hidden="true"></div>
+  <section id="stages" aria-label="Plan treningu" hidden></section>
   <section id="focus">
     <svg id="medal" hidden aria-hidden="true"><use href="#ok"/></svg>
     <div id="context" aria-live="polite"></div>
@@ -320,24 +306,15 @@ function trainings(){
 function storeTrainings(list){
   try{localStorage.setItem(STORE,JSON.stringify(list))}catch{}
 }
-// Dzień wybrany w kalendarzu: „Cofnij” zdejmuje z niego jeden, ostatni trening.
-let day='';
-const lastOf=list=>list.findLastIndex(x=>(x.day||new Date(x.at).toLocaleDateString('sv'))===day);
-function setDay(k=day){
-  day=k;
-  $('undo').hidden=lastOf(trainings())<0;
-}
-function undoTraining(){
-  const list=trainings(), i=lastOf(list);
-  if(i>=0){list.splice(i,1);storeTrainings(list)}
-  setDay();
-}
 function render(){
   const step=steps[session.index], done=!step;
   const phase=done?2:step.phase, paused=!done && session.since===null;
-  if(done) session.at??=Date.now(); // dzień treningu to chwila ukończenia, nie odpowiedzi
+  if(done&&!session.at){session.at=Date.now();session.day=parent.nowDay?.()} // dzień treningu to chwila ukończenia, nie odpowiedzi
   $('guide').className=stageClass[phase];
   $('guide').classList.toggle('paused',paused);
+  if(done) $('stages').hidden=true;
+  $('planToggle').hidden=done;
+  showStages(!$('stages').hidden);
   $('stage').innerHTML=icon(done?'ok':['warm','lift','bolt'][phase])+(done?'Gotowe':stageNames[phase]);
   $('sum').hidden=done;
   $('track').hidden=done;
@@ -394,47 +371,45 @@ function tick(){
 }
 function move(index){
   session.index=index;
+  if(index<steps.length)session.at=session.day=0;
   session.elapsed=0;
   session.since=index===steps.length?null:Date.now();
   render();
   schedule();
   window.scrollTo(0,0);
 }
+function showStages(open){
+  $('stages').hidden=!open;
+  $('guide').classList.toggle('reading',open);
+  $('planToggle').setAttribute('aria-expanded',open);
+}
+// Dashboard pyta, czy pokazać „Wznów” zamiast „Zacznij”.
+function pending(){return !!session}
 function start(){
   enableSound();
   if(!session) session={index:0,elapsed:0,total:0};
   session.since=Date.now();
-  $('plan').hidden=true;
+  showStages(false);
   $('guide').hidden=false;
   render();
   schedule();
   window.scrollTo(0,0);
 }
-function showPlan(){
+function leave(){
   tick();
   if(session.index===steps.length) session=null;
   else session.since=null;
   $('guide').hidden=true;
-  $('plan').hidden=false;
-  $('start').lastElementChild.textContent=session?'Wznów':'Zacznij';
   schedule();
   window.scrollTo(0,0);
-  $('start').focus({preventScroll:true});
 }
-$('planToggle').onclick=()=>{
-  const open=$('stages').hidden;
-  $('stages').hidden=!open;
-  $('planToggle').setAttribute('aria-expanded',open);
-};
-$('start').onclick=()=>start();
+$('planToggle').onclick=()=>{showStages($('stages').hidden); window.scrollTo(0,0)};
 // Koniec: „Tak” zalicza, „Nie” nie. Oba wychodzą, a następny trening zaczyna się od nowa.
 $('finish').onclick=()=>{
-  storeTrainings([...trainings(),{at:session.at,ms:session.total,...(parent.nowDay?{day:parent.nowDay()}:{})}]);
-  setDay();
-  showPlan();
+  storeTrainings([...trainings(),{at:session.at,ms:session.total,...(session.day?{day:session.day}:{})}]);
+  leave();
 };
-$('again').onclick=$('planBtn').onclick=showPlan;
-$('undo').onclick=undoTraining;
+$('again').onclick=$('planBtn').onclick=leave;
 $('pause').onclick=()=>{
   tick();
   if(session.since===null){enableSound(); session.since=Date.now()}
@@ -445,7 +420,7 @@ $('pause').onclick=()=>{
 $('back').onclick=()=>{
   tick();
   if(session.index) move(session.index-1);
-  else showPlan();
+  else leave();
 };
 $('restart').onclick=()=>{tick();move(session.index)};
 $('next').onclick=()=>{
@@ -453,12 +428,6 @@ $('next').onclick=()=>{
 };
 document.addEventListener('visibilitychange',()=>{tick();keepScreen()});
 window.addEventListener('pageshow',()=>{tick();keepScreen()});
-// Lexend jest wbudowany w dashboard: weź jego regułę, bez kopiowania pliku.
-try{
-  if(parent!==window) for(const sheet of parent.document.styleSheets) for(const rule of sheet.cssRules)
-    if(rule.type===CSSRule.FONT_FACE_RULE && /Lexend/.test(rule.style.getPropertyValue('font-family')))
-      document.styleSheets[0].insertRule(rule.cssText,document.styleSheets[0].cssRules.length);
-}catch{}
 </script>
 </body>
 </html>

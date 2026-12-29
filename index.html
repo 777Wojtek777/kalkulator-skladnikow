@@ -423,11 +423,12 @@ html{scroll-padding-top:205px}
 .me .day-tile.trained.ok:after{filter:brightness(0)}
 
 /* Szczegóły (cele, jednostki, dawki) widać dopiero po kliknięciu nagłówka. */
-.me:not(.full) #vc .dt{display:none}
-.me #vc :is([data-more-info],[data-cycles]){display:flex;align-items:center;gap:.5rem}
-.me #vc :is([data-more-info],[data-cycles]):after,.me #vc .meals>summary:after{content:"";width:.375rem;height:.375rem;margin:0 .125rem .1875rem;border:solid var(--muted);border-width:0 1.5px 1.5px 0;transform:none;rotate:45deg}
+.me #vc .dt{display:none}
+.me #vc .read .all .dt{display:inline}
+.me #vc :is([data-panel]:not(.rest),[data-cycles],[data-tallies]){display:flex;align-items:center;gap:.5rem}
+.me #vc :is([data-panel]:not(.rest),[data-cycles],[data-tallies]):after,.me #vc .meals>summary:after{content:"";width:.375rem;height:.375rem;margin:0 .125rem .1875rem;border:solid var(--muted);border-width:0 1.5px 1.5px 0;transform:none;rotate:45deg}
 .me #vc .meals>summary:before,.me #vc .meals>summary::marker{content:none}
-.me #vc :is([data-more-info][aria-expanded=true],[data-cycles][aria-expanded=true],.meals[open]>summary):after{transform:none;rotate:225deg;margin-bottom:-.125rem}
+.me #vc :is([data-panel]:not(.rest)[aria-expanded=true],[data-cycles][aria-expanded=true],[data-tallies][aria-expanded=true],.meals[open]>summary):after{transform:none;rotate:225deg;margin-bottom:-.125rem}
 
 /* Kalorie i makro */
 .me .hero{display:flex;flex-wrap:wrap;align-items:last baseline;justify-content:space-between;gap:.625rem 1rem;padding:.625rem 0 .5rem}
@@ -495,14 +496,19 @@ html{scroll-padding-top:205px}
 .me #vc .stop>h3.now:before{background:var(--ink);box-shadow:0 0 0 .1875rem var(--track)}
 .me #vc .stop>h3.done:before{background:var(--have);box-shadow:none}
 .me #vc .group{padding-top:.375rem}
-.me #vc .supps{padding-block:.25rem .5rem}
+.me .picks{display:grid;grid-template-columns:1fr 1fr;gap:.25rem}
+.me #vc .picks button{min-height:1.75rem;border-radius:.5rem;color:var(--muted);font-weight:600}
+.me #vc .picks button[aria-expanded=true]{background:var(--tile);color:var(--ink)}
+.me #vc .picks button.wait{color:#d9b168}
+.me #vc .picks button.done{color:var(--have)}
+.me #vc .read .rest{min-height:1.625rem;color:var(--muted)}
 .me #vc .cycles.wait h2 button{color:#d9b168}
 .me .marks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1rem}
 .me #vc .marks button{display:flex;align-items:center;gap:.4375rem;min-height:1.625rem;text-align:left;color:var(--ink)}
 .me #vc .marks small{margin-left:.375rem;color:var(--muted)}
 .me #vc :is(.sq,[data-supp-week]):before{content:"";flex:none;width:.875rem;height:.875rem;box-sizing:border-box;border:1.25px solid var(--muted);border-radius:.3125rem}
 .me #vc .sq.off{color:var(--muted)}
-.me #vc .strip{padding-block:0}
+.me #vc [data-tallies]{min-height:1.625rem;color:var(--muted)}
 .me #vc .marks .tally{justify-content:center;gap:.4375rem;min-height:1.875rem;color:var(--muted);touch-action:manipulation;user-select:none;-webkit-user-select:none}
 .me #vc .tally b{font-weight:400}
 .me #vc .tally span{color:var(--ink);font-weight:600}
@@ -536,7 +542,7 @@ html{scroll-padding-top:205px}
 .me .stat{display:grid;grid-template-columns:minmax(0,1fr) auto auto}
 .me #vc .stat{padding-top:.25rem;line-height:1.125rem}
 .me .stat .aim{display:none}
-.me.full .stat .aim{display:inline}
+.me .all .stat .aim{display:inline}
 .me .stat .bar{grid-column:1/-1;margin-top:.1875rem;background:var(--line);border-radius:0}
 .me :is(.goal,.fluid,.stat) .aim em{margin-left:.0625rem}
 .me .aim .dt{margin-left:.1875rem}
@@ -587,8 +593,10 @@ html{scroll-padding-top:205px}
 .me #sync{display:block;margin-top:.25rem;font-size:var(--f4);color:var(--muted);text-align:center}
 .me #sync:empty{display:none}
 /* Trening: osobna strona w ramce, w trakcie ćwiczeń na cały ekran. */
-.me #trening iframe{display:block;width:100%;height:2.25rem;border:0;color-scheme:dark}
-.me #trening iframe.full{position:fixed;inset:0;z-index:10;height:100%;height:100dvh}
+.me #trening{position:absolute;width:0;height:0}
+.me #trening iframe{display:block;width:0;height:0;border:0;visibility:hidden;color-scheme:dark}
+.me #trening iframe.full{position:fixed;inset:0;z-index:10;width:100%;height:100%;height:100dvh;visibility:visible}
+.me #vc .marks .go{justify-self:start;justify-content:center;padding:0 .875rem;border-radius:.5rem;background:#2a2a2f;font-weight:600}
 .me.training{overflow:hidden}
 
 @media(max-width:699px){
@@ -614,9 +622,8 @@ html{scroll-padding-top:205px}
   .me #vc [data-supp-week]{width:1.8125rem}
   .me #vc .marks{column-gap:.5rem}
   .me .read{gap:1.25rem}
-  .me.full .read{grid-template-columns:1fr;gap:.75rem}
-  .me #vc :is([data-more-info],[data-cycles]){position:relative;min-height:1.75rem}
-  .me #vc :is([data-more-info],[data-cycles]):before{content:"";position:absolute;inset:-.375rem -.75rem -.25rem 0}
+  .me #vc :is([data-panel]:not(.rest),[data-cycles],[data-tallies]){position:relative;min-height:1.75rem}
+  .me #vc :is([data-panel]:not(.rest),[data-cycles],[data-tallies]):before{content:"";position:absolute;inset:-.375rem -.75rem -.25rem 0}
   .me #vc .group h2{height:1.875rem}
   .me #vc .meals:not(.goal-edit)>summary{min-height:2.75rem}
   .me #vc .journal :is(button,input,textarea,select){min-height:2.5rem}
@@ -624,7 +631,6 @@ html{scroll-padding-top:205px}
   .me #vc .journal :is(input,textarea,select){font-size:16px} /* poniżej 16 px iPhone sam powiększa ekran */
   /* Spacer i trening jako jeden panel w dwóch rzędach. */
   .me #vc .endbar>button{min-height:2.75rem}
-  .me #trening iframe{border-radius:0 0 var(--r) var(--r)}
 }
 @media(min-width:700px){
   .me{scrollbar-gutter:stable both-edges;font-size:clamp(13px,min(1vw,1.6vh),19px)}
@@ -2426,9 +2432,15 @@ function suppWeekKey(dateStr){
   return 'supp-week-'+addDays(dateStr,-idx);
 }
 // Odhaczone znikają; przycisk w rogu pokazuje je na ich miejscach i chowa z powrotem.
-// Podgląd całości na czas oglądania przez Wojtka; false: odhaczone i cykliczne startują schowane.
-const SHOW_ALL=true;
-let showDone=SHOW_ALL,cyclesOpen=SHOW_ALL,showRest=false; // showRest: Bor w przerwie pokazuje dopiero klik w oko
+// Oko pokazuje na chwilę wszystko, co znika: odhaczone, Bor w przerwie i pory przed czasem.
+let showDone=false,cyclesOpen=false,talliesOpen=false;
+// Zakładka w Licznikach (food, supp albo żadna) oraz rozwinięte Minerały i Witaminy (min, vit) z resztą pod „więcej”.
+let panels={box:'food',...readLocal('liczniki',{})};
+function setPanel(change){
+  panels={...panels,...change};
+  try{localStorage.setItem(KEY+'-liczniki',JSON.stringify(panels))}catch{}
+  renderDash();
+}
 // Tygodniowe ptaszki; wspólny zapis E i B5 (eb5) sprzed rozdzielenia należy do obu.
 function suppWeek(dateStr){
   const {eb5,...week}=readLocal(suppWeekKey(dateStr),{});
@@ -2464,14 +2476,14 @@ function suppPanel(){
       if(arr.includes(i)&&!showDone)return '';
       return `<button type="button" data-supp-week="${s.id}" class="sq" data-slot="${i}" aria-pressed="${arr.includes(i)}" aria-label="${s.label} raz ${i+1}" ${locked?'disabled':''}></button>`;
     }).join('');
-    return !showDone&&(arr.length>=s.slots||today.includes(s.id))?'':`<div class="cyc${arr.length>=s.slots?' done':''}"><span>${s.label}</span><div class="sup-dots">${dots}</div></div>`;
+    return !showDone&&arr.length>=s.slots?'':`<div class="cyc${arr.length>=s.slots?' done':''}"><span>${s.label}</span><div class="sup-dots">${dots}</div></div>`;
   }).join('');
   // Bor sam liczy dni od dnia, w którym wybrano „Biorę” albo „Przerwa”.
   const {phase:borPhase,days:borDays,rest}=borState(gSel);
   const phaseText=borDays>0?(borPhase==='break'?'przerwa ':'')+borDays+'/'+(borPhase==='break'?7:14):'start';
-  const borHtml=dayDone.includes('bor')&&!showDone||rest&&!showRest?'':`<div class="sup-bor-row">${dayBtn({id:'bor',label:'Bor'})}<button type="button" class="sup-phase" data-bor-phase="${borDays>0&&borPhase==='take'?'break':'take'}" aria-label="Bor: ${phaseText}, zmień etap" ${gSel===TODAY?'':'disabled'}>${phaseText}</button></div>`;
-  const weekLeft=SUPP_WEEKLY.some(s=>(weekDone[s.id]||[]).length<s.slots&&!today.includes(s.id));
-  return {day:Object.fromEntries([...SUPP_DAILY_LEFT.map(s=>[s.id,dayBtn(s)]),['bor',borHtml]]),eve:SUPP_DAILY_RIGHT.map(dayBtn).join(''),week:weeklyHtml,weekLeft};
+  const borHtml=dayDone.includes('bor')&&!showDone||rest&&!showDone?'':`<div class="sup-bor-row">${dayBtn({id:'bor',label:'Bor'})}<button type="button" class="sup-phase" data-bor-phase="${borDays>0&&borPhase==='take'?'break':'take'}" aria-label="Bor: ${phaseText}, zmień etap" ${gSel===TODAY?'':'disabled'}>${phaseText}</button></div>`;
+  const weekLeft=SUPP_WEEKLY.some(s=>(weekDone[s.id]||[]).length<s.slots);
+  return {day:Object.fromEntries([...SUPP_DAILY_LEFT.map(s=>[s.id,dayBtn(s)]),['bor',borHtml]]),eve:SUPP_DAILY_RIGHT.map(dayBtn).join(''),week:weeklyHtml,weekLeft,dayLeft:SUPP_DAILY_LEFT.some(s=>!dayDone.includes(s.id))||!rest&&borDays>0&&!dayDone.includes('bor')};
 }
 $('vc').addEventListener('click',e=>{
   if(MAMA)return;
@@ -2810,16 +2822,20 @@ const rhythm=MAMA?null:(()=>{
       }).join('');
       return '<div class="marks">'+meds+todo(d.sok,'med:sok','Sok z solą','kol0')+press(d,0,'kol0')+todo(d.walk?.length,'walk',NAMES.walk,'kol0')+todo(breakfast(d),'med:sniadanie','Śniadanie','kol0')+
         (fresh(k,d)||showDone||open&&page==='notes'&&day===k?mark('notes','Samopoczucie',felt(d),'kol0',(d.notes||[]).map(e=>sinceWake(e.t,d)).join(' · ')):'')+
-        todo(slept(d),'sen','Sen','kol0')+portionBtn('p1','Kreatyna 1').replace('class="','class="kol0 ')+'</div>';
+        '</div>';
     },
-    day(k,d){return '<div class="marks">'+press(d,1,'kol0')+'</div>'},
+    day(k,d){return '<div class="marks">'+portionBtn('p1','Kreatyna 1').replace('class="','class="kol0 ')+press(d,1,'kol0')+'</div>'},
     // Kreatyna 2 przed treningiem.
     act(k,d){
-      return '<div class="marks">'+portionBtn('p2','Kreatyna 2').replace('class="','class="kol0 ')+(sessions(k).length?todo(true,'train','Trening','kol0'):trainedOn(k)&&!showDone?'':'<button type="button" class="kol0 sq" data-train aria-pressed="'+trainedOn(k)+'"'+(k>TODAY?' disabled':'')+'><span>Trening</span></button>')+'</div>';
+      let row=sessions(k).length?todo(true,'train','Trening','kol0'):trainedOn(k)&&!showDone?'':'<button type="button" class="kol0 sq" data-train aria-pressed="'+trainedOn(k)+'"'+(k>TODAY?' disabled':'')+'><span>Trening</span></button>';
+      // Guzik startu tylko dziś; wstrzymany trening ma go także wtedy, gdy „Trening” już odhaczony.
+      const paused=$('trening').querySelector('iframe').contentWindow?.pending?.();
+      if(k===TODAY&&(row||paused))row=row.replace('kol0','kol1')+'<button type="button" class="kol2 go" data-train-go>'+(paused?'Wznów':'Zacznij')+'</button>';
+      return '<div class="marks">'+portionBtn('p2','Kreatyna 2 (przed treningiem)').replace('class="','class="kol0 ')+row+'</div>';
     },
-    // Prysznic i Kupa: zawsze widoczne liczniki; klik dodaje raz, dwuklik pokazuje razy z tego dnia.
+    // Prysznic i Kupa: zwinięte liczniki na końcu Dnia, dostępne o każdej porze; klik dodaje raz, dwuklik pokazuje razy z tego dnia.
     tally(k,d){
-      return '<div class="marks">'+['bath','wc'].map(id=>'<button type="button" class="tally'+(open&&page===id?' open':'')+'" data-tally="'+id+'" aria-keyshortcuts="ArrowDown"'+(k>TODAY?' disabled':'')+'><b>'+NAMES[id]+'</b><span>'+ago(id)+(d[id]?.length?' · '+d[id].length+'×':'')+'</span></button>').join('')+'</div>';
+      return '<div class="tallies"><button type="button" data-tallies aria-expanded="'+talliesOpen+'">Prysznic i kupa</button>'+(talliesOpen?'<div class="marks">'+['bath','wc'].map(id=>'<button type="button" class="tally'+(open&&page===id?' open':'')+'" data-tally="'+id+'" aria-keyshortcuts="ArrowDown"'+(k>TODAY?' disabled':'')+'><b>'+NAMES[id]+'</b><span>'+ago(id)+(d[id]?.length?' · '+d[id].length+'×':'')+'</span></button>').join('')+'</div>':'')+'</div>';
     },
     bed(k,d){
       return '<div class="marks two">'+suppPanel().eve+press(d,2,'kol2')+'</div>';
@@ -2833,8 +2849,8 @@ const rhythm=MAMA?null:(()=>{
   function ready(i){
     const k=gSel,d=read(k),off=!!read(addDays(k,-1)).klo,eve=suppLeft().eve;
     return !![
-      ()=>(felt(d)||!fresh(k,d))&&d.sok&&d.walk?.length&&breakfast(d)&&readLocal('nawod-'+k,[]).includes('p1')&&slept(d)&&inPora(d,0).length&&MEDS.every(([med,,every])=>d[med]||every===2&&off),
-      ()=>inPora(d,1).length&&readLocal('nawod-'+k,[]).includes('p2'),
+      ()=>(felt(d)||!fresh(k,d))&&d.sok&&d.walk?.length&&breakfast(d)&&inPora(d,0).length&&MEDS.every(([med,,every])=>d[med]||every===2&&off),
+      ()=>inPora(d,1).length&&['p1','p2'].every(p=>readLocal('nawod-'+k,[]).includes(p)),
       ()=>inPora(d,2).length&&eve[0]>=eve[1]
     ][i]();
   }
@@ -2849,13 +2865,13 @@ const rhythm=MAMA?null:(()=>{
   // Przystanek: biała kropka, gdy trwa, zielony, gdy wszystko gotowe.
   function stopHead(i){
     const k=gSel,d=read(k),h=hours(k,d),now=h==null?(gSel===today()&&!d.wake?0:-1):h>=15?2:h>=3?1:0;
-    return '<h3 data-stop="'+i+'" class="'+(ready(i)?'done':'')+(now===i?' now':'')+(due(i)?'':' later')+'"'+(now===i?' aria-current="step"':'')+'>'+(due(i)?STOPS[i]:'<button type="button" data-later="'+i+'" aria-expanded="'+early.has(k+i)+'">'+STOPS[i]+'</button>')+'</h3>';
+    return '<h3 data-stop="'+i+'" class="'+(ready(i)?'done':'')+(now===i?' now':'')+(due(i)?'':' later')+'"'+(now===i?' aria-current="step"':'')+'>'+(due(i)?STOPS[i]:'<button type="button" data-later="'+i+'" aria-expanded="'+(showDone||early.has(k+i))+'">'+STOPS[i]+'</button>')+'</h3>';
   }
   // Pusta grupa znika razem z nagłówkiem; sam szary lek w dzień przerwy jej nie trzyma.
   const alive=html=>(html.match(/class="[^"]*\bsq\b[^"]*"/g)||[]).some(c=>!/\boff\b/.test(c));
   const stops=bodies=>{
     shown=dueNow();
-    const list=bodies.map((b,i)=>[i,b]).filter(([,b])=>alive(b)).map(([i,b])=>[i,due(i)||early.has(gSel+i)?b:'']);
+    const list=bodies.map((b,i)=>[i,b]).filter(([i,b])=>i===1||alive(b)).map(([i,b])=>[i,due(i)||showDone||early.has(gSel+i)?b:i===1?part('tally'):'']);
     return list.map(([i,b],n)=>'<section class="stop'+(n?'':' first')+(n===list.length-1?' last':'')+'">'+stopHead(i)+b+'</section>').join('');
   };
   const panel=document.createElement('section');
@@ -3061,12 +3077,12 @@ const rhythm=MAMA?null:(()=>{
       return form('<div class="pair trio">'+n('Górne','sys')+n('Dolne','dia')+n('Puls','pulse','')+'</div>'+(!active()||late||i===4?hour(late?hm(expected(d,i)):active()?hm(Date.now()):''):''));
     }
     if(kind==='ph')return form(field('pH','ph','number','','required min="4" max="9.5" step="0.1" inputmode="decimal"')+(active()?'':hour()));
-    if(kind==='sen')return form('<div class="pair">'+field('Do łóżka','bed','time',d.bed?hm(d.bed):'')+field('Ile snu','slept','text','','required placeholder="7:30" inputmode="text"')+'</div>'+note('Noc','night','')+note('Rano','morning',''));
+    if(kind==='sen')return form('<div class="pair">'+field('Do łóżka','bed','time',d.bed?hm(d.bed):'')+field('Ile snu','slept','text',d.slept||'','required placeholder="7:30" inputmode="text"')+'</div>'+note('Noc','night',d.night||'')+note('Rano','morning',d.morning||''));
     if(kind==='notes')return noteForm(d);
     if(isTally(kind)||kind==='walk')return form(hour());
     if(kind==='bed')return tonight()?form(field('Pobudka','wake','time',hm(Math.ceil((Date.now()+8.25*hr)/300000)*300000),'required')):form(hour(gSel===today()?hm(Date.now()):''));
     if(kind==='alarm')return '<a class="primary" href="shortcuts://run-shortcut?name=Dobranoc&input=text&text='+encodeURIComponent(hm(read(night()).wake))+'">Budzik</a>';
-    if(kind==='wake')return form(field('Pobudka','wake','time',d.wake?hm(d.wake):'','required'))+(pending(d)?button('up','Wstałem'):'')+thresholds(d)+(d.wake?button('plan','Plan','quiet'):'')+(d.wake&&d.wake<=Date.now()?'<button type="button" class="quiet" data-act="undo" data-id="wake">Odznacz</button>':'');
+    if(kind==='wake')return form(field('Pobudka','wake','time',d.wake?hm(d.wake):'','required'))+(pending(d)?button('up','Wstałem'):'')+thresholds(d)+(d.slept?line('Sen',d.slept.replace(/:0?/,' h ')+' min'):d.bed&&d.wake?line('Sen',elapsed(d.wake-d.bed)):'')+(d.wake?button('plan','Plan','quiet'):'')+button('sen','Sen','quiet')+(d.wake&&d.wake<=Date.now()?'<button type="button" class="quiet" data-act="undo" data-id="wake">Odznacz</button>':'');
     return plan(d);
   }
   // Wieczorem ustawia też pobudkę; za dzień miniony zapisuje samą godzinę.
@@ -3078,8 +3094,8 @@ const rhythm=MAMA?null:(()=>{
   }
   // Okienko stoi w liście zaraz pod swoim rzędem.
   function mount(focused){
-    const id=page==='alarm'?'bed':page==='plan'?'wake':page;
-    const row=document.querySelector('#vc :is(.path,.endbar,.strip) :is([data-rhythm="'+id+'"],[data-tally="'+id+'"])');
+    const id=page==='alarm'?'bed':page==='plan'||page==='sen'?'wake':page;
+    const row=document.querySelector('#vc :is(.path,.endbar) :is([data-rhythm="'+id+'"],[data-tally="'+id+'"])');
     if(!open||gSel!==day||!row||seen&&!filled(page)){open=false;return panel.remove()}
     const list=row.closest('.marks');
     if(list?.matches('.two'))list.append(panel);
@@ -3090,7 +3106,7 @@ const rhythm=MAMA?null:(()=>{
   }
   const focused=()=>panel.contains(document.activeElement)?document.activeElement:null;
   function show(id,add=false){
-    page=id;open=true;adding=add;seen=!add&&filled(id);panel.innerHTML=content();panel.setAttribute('aria-label',NAMES[id.split(':')[0]]||'Plan');
+    page=id;open=true;adding=add;seen=!add&&id!=='sen'&&filled(id);panel.innerHTML=content();panel.setAttribute('aria-label',NAMES[id.split(':')[0]]||'Plan');
     refresh();mount();
     if(!seen)panel.querySelector('input,textarea')?.focus({preventScroll:true});
     else if(id==='notes'&&active())panel.querySelector('textarea').focus({preventScroll:true});
@@ -3101,9 +3117,9 @@ const rhythm=MAMA?null:(()=>{
   // Godzina z okienka należy do wybranego dnia jawy, także po północy.
   function moment(d,v){
     if(!v)return Date.now();
-    const t=at(day,v);
+    const date=d.wake?dkey(d.wake):day,t=at(date,v);
     // Pobudka ma sekundy, pole nie: ta sama minuta to jeszcze ten dzień.
-    return !d.wake||t>=d.wake?t:t+60000>d.wake?d.wake:at(addDays(day,1),v);
+    return !d.wake||t>=d.wake?t:t+60000>d.wake?d.wake:at(addDays(date,1),v);
   }
   panel.addEventListener('keydown',e=>{
     if(e.key!=='Enter'||e.shiftKey||e.isComposing||page!=='notes'||e.target.name!=='text'||!matchMedia('(pointer:fine)').matches)return;
@@ -3117,11 +3133,12 @@ const rhythm=MAMA?null:(()=>{
     if(kind==='sen'){
       const m=v.slept.trim().match(/^([01]?\d|2[0-3])(?:[:.,]([0-5]\d))?$/);
       if(!m)return error('Np. 7:30');
-      const bed=v.bed?at(v.bed>(d.wake?hm(d.wake):'12:00')?addDays(day,-1):day,v.bed):null;
+      const date=d.wake?dkey(d.wake):day,bed=v.bed?at(v.bed>(d.wake?hm(d.wake):'12:00')?addDays(date,-1):date,v.bed):null;
       if(bed&&d.wake&&(+m[1]*60+ +(m[2]||0))*60000>d.wake-bed)return error('Dłużej niż w łóżku.');
       ok=write(day,{...without(d,FIELDS.sen),slept:+m[1]+':'+(m[2]||'00'),...only({bed,night:v.night,morning:v.morning},FIELDS.sen)});
     }else if(kind==='wake'){
-      const wake=at(day,v.wake);
+      // Poprawka pobudki: najbliższa dotychczasowej, także przez północ.
+      const wake=!d.wake?at(day,v.wake):[-1,0,1].map(n=>at(addDays(dkey(d.wake),n),v.wake)).sort((a,b)=>Math.abs(a-d.wake)-Math.abs(b-d.wake))[0];
       if(wake>Date.now()&&!d.planned||d.end&&wake>d.end)return error('Zła godzina.');
       ok=write(day,{...d,wake,planned:wake>Date.now()});
     }else if(kind==='bed'){
@@ -3265,7 +3282,7 @@ const rhythm=MAMA?null:(()=>{
     const a=e.target.closest('[data-rhythm]')?.dataset.rhythm;if(!a)return;
     day=gSel;
     const b=e.target.closest('[data-rhythm]');
-    if(open&&(page===a||a==='wake'&&page==='plan'||a==='bed'&&page==='alarm'))return hide(); // rozmyślił się
+    if(open&&(page===a||a==='wake'&&(page==='plan'||page==='sen')||a==='bed'&&page==='alarm'))return hide(); // rozmyślił się
     if(open)hide();
     if(a==='start'||a==='new'){
       // Nowa pobudka należy do dzisiejszej daty, a gdy ta jest już zajęta, do następnej.
@@ -3291,7 +3308,7 @@ const rhythm=MAMA?null:(()=>{
     if(laterTap.id!==id||now-laterTap.t>DOUBLE)return laterTap={id,t:now};
     laterTap={};if(!early.delete(id))early.add(id);renderDash();
   });
-  return {part,stops,alive,mount,focused,archive,again,trainings,ready:()=>[0,1,2].every(ready)};
+  return {part,stops,alive,mount,focused,fold:()=>early.clear(),archive,again,trainings,ready:()=>[0,1,2].every(ready)};
 })();
 function toggleSupp(id){
   const key='supp-day-'+gSel,set=new Set(readLocal(key,[]));
@@ -3367,28 +3384,28 @@ function paintDash(){
     const btn=(dir,sign,word,off)=>`<button type="button" data-step="${dir*size}" data-id="${id}" aria-label="${name} ${word}" ${locked||(off?'disabled':'')}>${sign}</button>`;
     return `<div class="fluid"><span>${name}</span>${btn(-1,'−','minus',!value)}${figures(litres(value),goal+' '+unit,value>=goal)}${btn(1,'+','plus')}</div>`};
   const fluids=`<div class="fluids">${fluid('Płyny','woda',250,water,WATER_GOAL,'L')}${fluid('Sól','sol',1,salt,SALT_GOAL,'g')}</div>`;
-  // Nagłówek z „⌄” pokazuje i chowa szczegóły: cele, jednostki i resztę witamin.
-  const more=(title,ok)=>`<h2${doneClass(ok)}><button type="button" data-more-info aria-expanded="${document.documentElement.classList.contains('full')}">${title}</button></h2>`;
   const stat=n=>{const x=measure(log,n);return `<li class="stat"><span>${n.name}</span>${figures(x.value,x.goal,x.ok)}${n.goal?meterBar(x.share||0,x.ok):''}</li>`};
   // Lewa kolumna: B1, K2, Selen i jod, Izotek. Prawa: B2 i B6, Wit. C, na samym dole Bor. Kreatyny i Magnez stoją w „Do odhaczenia”.
-  const supplements=()=>{
-    const supp=suppPanel(),left=suppLeft().day,side=(ids,c)=>ids.map(id=>supp.day[id].replace('class="','class="'+c+' ')).join('');
-    const daily=side(['b1b6','k2mk4','selen','izotek'],'kol1')+side(['b2','c','bor'],'kol2');
-    return `<section class="blk supps">${daily?`<div class="group"><h2${doneClass(left[0]>=left[1])}>Suplementy</h2><div class="marks two">${daily}</div></div>`:''}
-    <div class="group cycles${supp.weekLeft?' wait':''}"><h2><button type="button" data-cycles aria-expanded="${cyclesOpen}">Tydzień</button></h2>${cyclesOpen?supp.week:''}</div><output role="status"></output></section>`;
+  const supplements=supp=>{
+    const side=(ids,c)=>ids.map(id=>supp.day[id].replace('class="','class="'+c+' ')).join('');
+    return `<div class="supps"><div class="marks two">${side(['b1b6','k2mk4','selen','izotek'],'kol1')+side(['b2','c','bor'],'kol2')}</div>
+    ${supp.week?`<div class="group cycles${supp.weekLeft?' wait':''}"><h2><button type="button" data-cycles aria-expanded="${cyclesOpen}">Tydzień</button></h2>${cyclesOpen?supp.week:''}</div>`:''}<output role="status"></output></div>`;
   };
   const counters=()=>{
-    const [minPanel,vitPanel]=MAIN.map(([title,list],i)=>`<section>${more(title,list.every(n=>!n.goal||measure(log,n).ok))}<ul>${list.map(stat).join('')}</ul>${i?`<ul class="dt">${MORE_VITS.map(stat).join('')}</ul>`:''}</section>`);
+    const supp=suppPanel(),pick=(id,name,cls)=>`<button type="button" data-box="${id}" aria-expanded="${panels.box===id}"${cls?` class="${cls}"`:''}>${name}</button>`;
+    const [minPanel,vitPanel]=MAIN.map(([title,list],i)=>{
+      const id=i?'vit':'min',on=!!panels[id],all=on&&!!panels[id+'More'];
+      return `<section${all?' class="all"':''}><h2${doneClass(list.every(n=>!n.goal||measure(log,n).ok))}><button type="button" data-panel="${id}" aria-expanded="${on}">${title}</button></h2>${on?`<ul>${list.concat(all&&i?MORE_VITS:[]).map(stat).join('')}</ul><button type="button" class="rest" data-panel="${id}More" aria-expanded="${all}">${all?'mniej':'więcej'}</button>`:''}</section>`;
+    });
     return `<section class="hero"><p class="energy"><b${day.ok?' class="ok"':''}>${plain(Math.round(day.kcal))}</b> <em>/${KCAL_GOAL}</em> kcal</p><dl class="macros">${facts}</dl>${meterBar(day.share,day.ok)}</section>
-    <section class="blk food">${goalList(log)}${fluids}</section>
-    ${supplements()}
+    <section class="blk food"><div class="picks">${pick('food','Jedzenie','')}${pick('supp','Suplementy',supp.dayLeft||supp.weekLeft?'wait':'done')}</div>${panels.box==='food'?goalList(log)+fluids:panels.box==='supp'?supplements(supp):''}</section>
     <div class="read">${minPanel}${vitPanel}</div>
     ${foodList(log)}`;
   };
   const todo=()=>{
     return `<div class="blk path">
       ${rhythm.part('top')}
-      ${rhythm.stops([rhythm.part('rise'),rhythm.part('day')+rhythm.part('act'),rhythm.part('bed')])}
+      ${rhythm.stops([rhythm.part('rise'),rhythm.part('day')+rhythm.part('act')+rhythm.part('tally'),rhythm.part('bed')])}
     </div>
     ${rhythm.part('end')}`;
   };
@@ -3400,7 +3417,6 @@ function paintDash(){
     <div class="dash">
     <header class="cal"><button class="arrow" data-week="-1" aria-label="Poprzedni tydzień">‹</button><h1>${weekRange(weekMon)}</h1><button class="arrow" data-week="1" aria-label="Następny tydzień" ${weekMon>=monday(TODAY)?'disabled':''}>›</button><button type="button" class="undo" data-done aria-label="Pokaż odhaczone" aria-pressed="${showDone}"></button><nav class="week-days" aria-label="Dni">${weekDays(weekMon)}</nav></header>
     <div class="tabs" role="tablist"><button type="button" role="tab" data-tab="num">Liczniki</button><button type="button" role="tab" data-tab="do">Do odhaczenia</button></div>
-    <section class="blk strip" aria-label="Prysznic i Kupa">${rhythm.part('tally')}</section>
     ${view==='num'?counters():todo()}
     </div>`;
   document.documentElement.dataset.view=view;
@@ -3411,9 +3427,6 @@ function paintDash(){
   root.replaceChildren(...next.childNodes);
   rhythm.mount(typing);
   if(active)root.querySelector(active)?.focus({preventScroll:true});
-  const frame=$('trening').querySelector('iframe');
-  frame.contentWindow?.setDay?.(gSel);
-  frame.contentDocument?.documentElement.classList.add('solo');
 }
 // W trakcie ciągnięcia trzymana kreska zostaje tym samym elementem, a reszta strony liczy się na żywo.
 function keepRow(root,next){
@@ -3422,7 +3435,7 @@ function keepRow(root,next){
   row.querySelector('[data-more]')?.remove();
   row.firstElementChild.after(...now.querySelectorAll('[data-more]'));
   row.querySelector('.val').replaceWith(now.querySelector('.val'));
-  for(const part of ['.cal','.hero','.tabs','.fluids','.read','.meals'])root.querySelector(part).replaceWith(next.querySelector(part));
+  for(const part of ['.cal','.hero','.tabs','.picks','.fluids','.read','.meals'])root.querySelector(part).replaceWith(next.querySelector(part));
 }
 if(!MAMA){
   let autoHide;
@@ -3454,14 +3467,19 @@ if(!MAMA){
     const t=e.target.closest('[data-tab]');
     if(t){view=t.dataset.tab;try{localStorage.setItem(KEY+'-widok',JSON.stringify(view))}catch{}renderDash();dispatchEvent(new Event('resize'));return} // pasek treningu od razu bierze swoją wysokość
     if(e.target.closest('[data-done]')){
-      showRest=showDone=!showDone;      renderDash();return;
+      showDone=!showDone;if(!showDone)rhythm.fold();renderDash();return;
     }
     if(e.target.closest('[data-cycles]')){cyclesOpen=!cyclesOpen;renderDash();return}
-    if(e.target.closest('[data-more-info]')){
-      const on=document.documentElement.classList.toggle('full');
-      document.querySelectorAll('[data-more-info]').forEach(b=>b.setAttribute('aria-expanded',on));return
-    }
+    const p1=e.target.closest('[data-panel]');
+    if(p1)return setPanel({[p1.dataset.panel]:!panels[p1.dataset.panel]});
+    const box=e.target.closest('[data-box]');
+    if(box)return setPanel({box:panels.box===box.dataset.box?'':box.dataset.box});
+    if(e.target.closest('[data-tallies]')){talliesOpen=!talliesOpen;renderDash();return}
     if(e.target.closest('[data-train]'))return toggleTrain();
+    if(e.target.closest('[data-train-go]')){
+      const f=$('trening').querySelector('iframe'),go=()=>f.contentWindow?.start?.();
+      return f.contentWindow?.start?go():f.addEventListener('load',go,{once:true});
+    }
     const more=e.target.closest('[data-more]');
     if(more){const k=more.dataset.more;setAmount(k,totalOf(LOG[gSel],k)+MORE_STEP[k]);renderDash();return}
     const step=e.target.closest('[data-step]');
@@ -3518,27 +3536,16 @@ if(!MAMA){
   frame.addEventListener('load',()=>{
     const doc=frame.contentDocument,guide=doc.getElementById('guide');
     doc.documentElement.style.background=getComputedStyle(document.body).backgroundColor;
-    const size=()=>{
-      if(!frame.offsetWidth)return; // schowany w drugiej zakładce
-      doc.documentElement.style.setProperty('--fs',getComputedStyle(document.documentElement).fontSize); // to samo pismo co dashboard
-      doc.documentElement.classList.toggle('phone',innerWidth<700);
-      frame.style.height=guide.hidden?Math.ceil(doc.body.getBoundingClientRect().height)+'px':'';
-    };
-    new frame.contentWindow.ResizeObserver(size).observe(doc.body);
-    addEventListener('resize',size);
-    new ResizeObserver(()=>requestAnimationFrame(size)).observe(box);
-    // Otwarty plan od razu widać w całości.
-    const stages=doc.getElementById('stages');
-    new MutationObserver(()=>{if(!stages.hidden){size();box.scrollIntoView({block:'nearest'})}}).observe(stages,{attributeFilter:['hidden']});
     new MutationObserver(()=>{
-      const full=!guide.hidden,was=frame.classList.contains('full');
+      const full=!guide.hidden;
       frame.classList.toggle('full',full);document.documentElement.classList.toggle('training',full);
-      size();
-      if(was&&!full){renderDash();box.scrollIntoView()}
+      if(full)return;
+      renderDash();
+      const go=document.querySelector('[data-train-go]');
+      go?.scrollIntoView({block:'nearest'});go?.focus({preventScroll:true});
     }).observe(guide,{attributeFilter:['hidden']});
-    size();frame.contentWindow.setDay(gSel);
   });
-  box.hidden=false;frame.src='trening.html?v=2026-12-29e'; // przy zmianie trening.html podbij v, inaczej przeglądarka trzyma starą do 10 min
+  box.hidden=false;frame.src='trening.html?v=2026-12-29f'; // przy zmianie trening.html podbij v, inaczej przeglądarka trzyma starą do 10 min
   // Hantelek w kalendarzu pojawia się od razu po zapisaniu treningu.
   addEventListener('storage',e=>{if(e.key==='treningi')renderDash()});
 }
@@ -3648,19 +3655,21 @@ if(!MAMA){
   // Otwarta strona może pochodzić z pamięci przeglądarki, więc liczy się data wczytanego pliku.
   let version;
   const loaded=Date.parse(document.lastModified);
-  // Tuż po publikacji serwer potrafi jeszcze oddać starą stronę: ten sam plik próbuje się wczytać raz na 10 min.
-  const reload=file=>{
-    const [was,at]=JSON.parse(sessionStorage.getItem('przeladowane')||'[]');
-    if(was===file&&Date.now()-at<6e5)return;
-    sessionStorage.setItem('przeladowane',JSON.stringify([file,Date.now()]));
+  // Tuż po publikacji serwer potrafi jeszcze oddać starą stronę: dlatego najwyżej jedno przeładowanie na 10 min.
+  // Trening, także wstrzymany, suwak i otwarte pole nie mogą zniknąć przez odświeżenie.
+  const busy=()=>document.hidden||fill||document.documentElement.classList.contains('training')||$('trening').querySelector('iframe').contentWindow?.pending?.()||document.activeElement?.closest('.journal');
+  const reload=()=>{
+    if(busy()||Date.now()-Number(sessionStorage.getItem('przeladowane'))<6e5)return;
+    sessionStorage.setItem('przeladowane',Date.now());
     location.reload();
   };
   const fresh=async()=>{
-    if(document.hidden||fill||document.documentElement.classList.contains('training')||document.activeElement?.closest('.journal'))return; // trwającego treningu nic nie przerywa
+    if(busy())return;
     try{
-      const h=(await fetch(location.pathname,{method:'HEAD',cache:'no-store'})).headers,tag=h.get('etag');
-      if(version&&tag&&tag!==version||Date.parse(h.get('last-modified'))>loaded)reload(tag||h.get('last-modified'));
+      const r=await fetch(location.pathname,{method:'HEAD',cache:'no-store'}),h=r.headers,tag=h.get('etag');
+      if(!r.ok)return;
       version=version||tag;
+      if(tag!==version||Date.parse(h.get('last-modified'))>loaded)reload();
     }catch{}
   };
   fresh();setInterval(fresh,60000);
