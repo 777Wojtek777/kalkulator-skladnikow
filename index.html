@@ -2427,7 +2427,7 @@ function suppPanel(){
   const phaseText=borDays>0?(borPhase==='break'?'przerwa ':'')+borDays+'/'+(borPhase==='break'?7:14):'start';
   const borHtml=`<div class="sup-bor-row">${dayBtn({id:'bor',label:'Bor'})}<button type="button" class="sup-phase" data-bor-phase="${borDays>0&&borPhase==='take'?'break':'take'}" aria-label="Bor: ${phaseText}, zmień etap">${phaseText}</button></div>`;
   const weekly=SUPP_WEEKLY.every(s=>(weekDone[s.id]||[]).length>=s.slots);
-  return {day:SUPP_DAILY_LEFT.map(dayBtn).join('')+borHtml,eve:SUPP_DAILY_RIGHT.map(dayBtn).join(''),week:weeklyHtml+'<output role="status"></output>',weekly};
+  return {day:Object.fromEntries([...SUPP_DAILY_LEFT.map(s=>[s.id,dayBtn(s)]),['bor',borHtml]]),eve:SUPP_DAILY_RIGHT.map(dayBtn).join(''),week:weeklyHtml+'<output role="status"></output>',weekly};
 }
 $('vc').addEventListener('click',e=>{
   if(MAMA)return;
@@ -3187,10 +3187,13 @@ function paintDash(){
     const done=readLocal('nawod-'+gSel,[]),supp=suppPanel(),left=suppLeft().day;
     // Ptaszek dolicza 250 ml i 7,5 g soli.
     const portion=(id,name,list)=>`<button type="button" class="sq" data-porcja="${id}" aria-pressed="${done.includes(id)}" ${locked}><span>${name}<small class="dt">${list}</small></span></button>`;
+    // Lewa kolumna: B1, K2, Selen i jod, Izotek, Kreatyna 1. Reszta po prawej.
+    const all={...supp.day,p1:portion('p1','Kreatyna 1','tauryna, sól'),p2:portion('p2','Kreatyna 2','sól')},left5=['b1b6','k2mk4','selen','izotek','p1'],right=Object.keys(all).filter(id=>!left5.includes(id));
+    const daily=left5.flatMap((id,i)=>[all[id],all[right[i]]||'']);
     return `<div class="blk path">
       ${rhythm.part('top')}
       ${rhythm.stop(0,rhythm.part('rise'))}
-      ${rhythm.stop(1,rhythm.part('day')+`<div class="group">${more('Suplementy',left[0]>=left[1]&&done.includes('p1')&&done.includes('p2'))}<div class="marks">${supp.day}${portion('p1','Kreatyna 1','tauryna, sól')}${portion('p2','Kreatyna 2','sól')}</div></div>`)}
+      ${rhythm.stop(1,rhythm.part('day')+`<div class="group">${more('Suplementy',left[0]>=left[1]&&done.includes('p1')&&done.includes('p2'))}<div class="marks">${daily.join('')}</div></div>`)}
       ${rhythm.stop(2,rhythm.part('bed'))}
       <div class="group cycles">${more('Tydzień',supp.weekly)}${supp.week}</div>
     </div>
