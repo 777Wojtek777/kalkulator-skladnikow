@@ -503,7 +503,7 @@ html{scroll-padding-top:205px}
 .me #vc .marks button{display:flex;align-items:center;gap:.4375rem;min-height:1.625rem;text-align:left;color:var(--ink)}
 .me #vc .marks small{margin-left:.375rem;color:var(--muted)}
 .me #vc :is(.sq,[data-supp-week]):before{content:"";flex:none;width:.875rem;height:.875rem;box-sizing:border-box;border:1.25px solid var(--muted);border-radius:.3125rem}
-.me #vc .sq.off{color:var(--muted)}
+.me #vc :is(.sq.off,.sq.opt){color:var(--muted)}
 .me #vc .sq.due{color:#e0645f}
 .me #vc .sq.due:before{border-color:#e0645f}
 .me #vc .sq[aria-pressed=true]{color:var(--have)}
@@ -2450,20 +2450,21 @@ function suppPanel(){
   // Dawka jest schowana, pokazuje ją klik w nagłówek grupy.
   const dose=l=>l.replace(/(?<![A-Za-z\d])(\d[\d\s]*(?:mg|IU|g)\b)/g,'<small class="dt">$1</small>');
   const dayBtn=s=>dayDone.includes(s.id)?'':`<button type="button" class="sq" data-supp-day="${s.id}" aria-pressed="${dayDone.includes(s.id)}" ${locked?'disabled':''}><span>${dose(s.label)}</span></button>`;
+  const today=readLocal('cykl-'+gSel,[]);
   const weeklyHtml=SUPP_WEEKLY.map(s=>{
     const arr=Array.isArray(weekDone[s.id])?weekDone[s.id]:[];
     const dots=Array.from({length:s.slots},(_,i)=>{
       if(arr.includes(i))return '';
       return `<button type="button" data-supp-week="${s.id}" class="sq" data-slot="${i}" aria-pressed="false" aria-label="${s.label} raz ${i+1}" ${locked?'disabled':''}></button>`;
     }).join('');
-    return arr.length>=s.slots?'':`<div class="cyc"><span>${dose(s.label)}</span><div class="sup-dots">${dots}</div></div>`;
+    return arr.length>=s.slots||today.includes(s.id)?'':`<div class="cyc"><span>${dose(s.label)}</span><div class="sup-dots">${dots}</div></div>`;
   }).join('');
   // Bor sam liczy dni od dnia, w którym wybrano „Biorę” albo „Przerwa”.
   const borStart=readLocal('supp-bor-start',null);
   const borDays=borStart?Math.round((new Date(gSel+'T12:00:00')-new Date(borStart+'T12:00:00'))/864e5)+1:0;
   const phaseText=borDays>0?(borPhase==='break'?'przerwa ':'')+borDays+'/'+(borPhase==='break'?7:14):'start';
   const borHtml=dayDone.includes('bor')?'':`<div class="sup-bor-row">${dayBtn({id:'bor',label:'Bor'})}<button type="button" class="sup-phase" data-bor-phase="${borDays>0&&borPhase==='take'?'break':'take'}" aria-label="Bor: ${phaseText}, zmień etap">${phaseText}</button></div>`;
-  const weekly=SUPP_WEEKLY.every(s=>(weekDone[s.id]||[]).length>=s.slots);
+  const weekly=!weeklyHtml;
   return {day:Object.fromEntries([...SUPP_DAILY_LEFT.map(s=>[s.id,dayBtn(s)]),['bor',borHtml]]),eve:SUPP_DAILY_RIGHT.map(dayBtn).join(''),week:weeklyHtml+'<output role="status"></output>',weekly};
 }
 $('vc').addEventListener('click',e=>{
@@ -2775,6 +2776,8 @@ const rhythm=MAMA?null:(()=>{
   const hours=(k,d)=>gSel===today()&&d.wake&&!d.end&&d.wake<=Date.now()?(Date.now()-d.wake)/hr:null;
   // Jedna pozycja listy: szary czeka, zielony zrobiony, biała ramka ma otwarte okienko.
   const mark=(id,name,on,cls='',sub='')=>'<button type="button" class="'+(cls==='kol2'?'kol2 ':'')+'sq'+(cls&&cls!=='kol2'?' '+cls:'')+(open&&page===id?' open':'')+'" data-rhythm="'+id+'" aria-pressed="'+!!on+'"'+(gSel>TODAY?' disabled':'')+'><span>'+name+(sub?'<small>'+sub+'</small>':'')+'</span></button>';
+  // Prysznic jest nieobowiązkowy: szary, z samymi godzinami od ostatniego razu.
+  const ago=(kind,k)=>{const last=Math.max(0,...times(kind,k));return last?Math.floor((clock(k)-last)/hr)+' h':''};
   const short=t=>t.match(/^\d+ \S+/)?.[0]||'';
   // Załatwiona pozycja znika z listy; cofa się ją z listy załatwionych.
   const todo=(on,...a)=>on?'':mark(a[0],a[1],false,a[2],a[3]);
@@ -2795,7 +2798,7 @@ const rhythm=MAMA?null:(()=>{
       }).join('')+'</div>';
     },
     day(k,d){
-      return '<div class="marks">'+press(d,1)+todo(d.ph?.length,'ph','pH moczu')+todo(d.bath?.length,'bath','Prysznic','',short(since('bath',k)))+todo(d.wc?.length,'wc','Kupa','',short(since('wc',k)))+todo(feels(d),'mood','Samopoczucie')+'</div>';
+      return '<div class="marks">'+press(d,1)+todo(d.ph?.length,'ph','pH moczu')+todo(d.bath?.length,'bath','Prysznic','opt',ago('bath',k))+todo(d.wc?.length,'wc','Kupa','',short(since('wc',k)))+todo(feels(d),'mood','Samopoczucie')+'</div>';
     },
     bed(k,d){
       return '<div class="marks two">'+suppPanel().eve+press(d,2,'kol2')+'</div>';
@@ -2812,7 +2815,7 @@ const rhythm=MAMA?null:(()=>{
     const k=gSel,d=read(k),off=!!read(addDays(k,-1)).klo,eve=suppLeft().eve;
     return !![
       ()=>slept(d)&&inPora(d,0).length&&MEDS.every(([med,,every])=>d[med]||every===2&&off),
-      ()=>inPora(d,1).length&&d.ph?.length&&d.bath?.length&&d.wc?.length&&feels(d),
+      ()=>inPora(d,1).length&&d.ph?.length&&d.wc?.length&&feels(d),
       ()=>inPora(d,2).length&&eve[0]>=eve[1]
     ][i]();
   }
@@ -2985,7 +2988,7 @@ const rhythm=MAMA?null:(()=>{
       many('ph'),many('bath'),many('wc'),feels(d)?entry(NAMES.mood,say('mood',d),'undo','mood'):'',
       ...[...SUPP_DAILY_LEFT,{id:'bor',label:'Bor'}].filter(x=>supp.includes(x.id)).map(x=>entry(x.label,'','undo','supp:'+x.id)),
       ...['p1','p2'].filter(p=>ticks.includes(p)).map(p=>entry(NAMES[p],'','undo',p)),...SUPP_DAILY_RIGHT.filter(x=>supp.includes(x.id)).map(x=>entry(plain(x.label),'','undo','supp:'+x.id)),
-      ...SUPP_WEEKLY.filter(x=>week[x.id]?.length).map(x=>entry(plain(x.label),week[x.id].length+'/'+x.slots,'undo','week:'+x.id)),
+      ...SUPP_WEEKLY.filter(x=>week[x.id]?.length).map(x=>entry(plain(x.label),week[x.id].length+'/'+x.slots,'undo','week:'+x.id,week[x.id].length<x.slots?'week:'+x.id:'')),
       many('walk'),trainedOn(day)?entry(NAMES.train,'','undo','train'):'',bedded(d)?entry(NAMES.bed,say('bed',bedParts(day)),'undo','bed'):''].join('');
   }
   function entries(){
@@ -3098,6 +3101,10 @@ const rhythm=MAMA?null:(()=>{
     const b=e.target.closest('[data-act]'),a=b?.dataset.act;if(!a)return;
     if(a==='back')return restore(b.dataset.id);
     if(a==='more')return b.classList.toggle('all');
+    if(a==='add'&&b.dataset.id.startsWith('week:')){
+      const id=b.dataset.id.slice(5),have=readLocal(suppWeekKey(day),{})[id]||[];let i=0;while(have.includes(i))i++;
+      toggleWeek(id,i);return show('log');
+    }
     if(a==='add')return (b.dataset.id==='bath'||b.dataset.id==='walk')&&active()?(write(day,{...read(day),[b.dataset.id]:(read(day)[b.dataset.id]||[]).concat({t:Date.now(),text:''})}),show('log')):show(b.dataset.id,true);
     if(a==='undo'){untick(b.dataset.id);day=gSel;return show('log')}
     if(a==='up'){write(day,{...read(day),wake:Date.now(),planned:false});return hide()}
@@ -3137,9 +3144,10 @@ const rhythm=MAMA?null:(()=>{
       else if(o.op==='supp')tick('supp-day-'+o.day,o.id,o.on);
       else if(o.op==='porcja')tick('nawod-'+o.day,o.id,o.on);
       else if(o.op==='week'){
-        const k=suppWeekKey(o.day),week=readLocal(k,{}),set=new Set(week[o.id]||[]),max=SUPP_WEEKLY.find(x=>x.id===o.id)?.slots||0;
-        if(o.on===false)set.delete(Math.max(...set));
-        else{let i=0;while(set.has(i))i++;if(i<max)set.add(i)}
+        const k=suppWeekKey(o.day),week=readLocal(k,{}),set=new Set(week[o.id]||[]),max=SUPP_WEEKLY.find(x=>x.id===o.id)?.slots||0,on=readLocal('cykl-'+o.day,[]);
+        if(o.on===false){set.delete(Math.max(...set));if(on.includes(o.id))on.splice(on.indexOf(o.id),1)}
+        else{let i=0;while(set.has(i))i++;if(i<max){set.add(i);on.push(o.id)}}
+        put('cykl-'+o.day,on);
         put(k,{...week,[o.id]:[...set].sort((x,y)=>x-y)});
       }
       else if(o.op==='bor'){put('supp-bor-phase',o.phase);put('supp-bor-start',o.day)}
@@ -3204,9 +3212,11 @@ function toggleSupp(id){
 }
 // Bez numeru zdejmuje ostatni kwadracik tygodnia.
 function toggleWeek(id,slot){
-  const key=suppWeekKey(gSel),data=readLocal(key,{}),set=new Set(Array.isArray(data[id])?data[id]:[]);
+  const key=suppWeekKey(gSel),data=readLocal(key,{}),set=new Set(Array.isArray(data[id])?data[id]:[]),today=readLocal('cykl-'+gSel,[]);
   slot??=Math.max(...set);
-  if(!set.delete(slot))set.add(slot);
+  if(!set.delete(slot)){set.add(slot);today.push(id)}
+  else if(today.includes(id))today.splice(today.indexOf(id),1);
+  localStorage.setItem(KEY+'-cykl-'+gSel,JSON.stringify(today)); // zaznaczone dziś znika do następnego dnia
   localStorage.setItem(KEY+'-'+key,JSON.stringify({...data,[id]:[...set].sort((a,b)=>a-b)}));renderDash();
 }
 // Kreatyna dolicza 250 ml do płynów i 7,5 g soli, cofnięcie zdejmuje to, co dodała.
