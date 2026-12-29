@@ -596,6 +596,7 @@ html{scroll-padding-top:205px}
 .me #trening{position:absolute;width:0;height:0}
 .me #trening iframe{display:block;width:0;height:0;border:0;visibility:hidden;color-scheme:dark}
 .me #trening iframe.full{position:fixed;inset:0;z-index:10;width:100%;height:100%;height:100dvh;visibility:visible}
+.me #vc .train{display:flex;align-items:center;gap:.5rem}
 .me #vc .marks .go{justify-self:start;justify-content:center;padding:0 .875rem;border-radius:.5rem;background:#2a2a2f;font-weight:600}
 .me.training{overflow:hidden}
 
@@ -2833,9 +2834,9 @@ const rhythm=MAMA?null:(()=>{
     // Kreatyna 2 przed treningiem.
     act(k,d){
       let row=sessions(k).length?todo(true,'train','Trening','kol0'):trainedOn(k)&&!showDone?'':'<button type="button" class="kol0 sq" data-train aria-pressed="'+trainedOn(k)+'"'+(k>TODAY?' disabled':'')+'><span>Trening</span></button>';
-      // Dziś zamiast ptaszka jest sam guzik startu; wstrzymany trening ma go także po odhaczeniu.
+      // Dziś nazwa przy ptaszku jest guzikiem startu; ptaszek zaznacza się ręcznie albo sam po skończonym treningu.
       const paused=resting();
-      if(k===TODAY&&(paused||!trainedOn(k)))row=(trainedOn(k)?row:'')+'<button type="button" class="kol0 go" data-train-go>'+(paused?'Wznów trening':'Trening')+'</button>';
+      if(k===TODAY&&(paused||!trainedOn(k)))row=(trainedOn(k)?row:'')+'<div class="kol0 train">'+(trainedOn(k)?'':'<button type="button" class="sq" data-train aria-pressed="false" aria-label="Trening zrobiony"></button>')+'<button type="button" class="go" data-train-go>'+(paused?'Wznów trening':'Trening')+'</button></div>';
       // Przed porą Dnia stoi tu tylko wstrzymany trening.
       if(!due(1)&&!showDone&&!early.has(k+1))return '<div class="marks">'+(paused?row:'')+'</div>';
       return '<div class="marks">'+portionBtn('p2','Kreatyna 2').replace('class="','class="kol0 ')+row+'</div>';
