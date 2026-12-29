@@ -433,7 +433,7 @@ html{scroll-padding-top:205px}
 .me #vc .pop b{color:var(--ink);font-weight:600}
 .me .pop span{display:flex;justify-content:space-between;gap:1rem}
 .me #vc .macros dd:has([aria-expanded=true])+.pop{display:block}
-@media(hover:hover){.me #vc .carbs:hover .pop{display:block}}
+.me #vc .macros .pop{pointer-events:none;white-space:nowrap}
 .me .hero>.bar{flex:none;width:100%}
 
 /* Do klikania: jedzenie, suplementy, płyny, sól */
@@ -451,10 +451,14 @@ html{scroll-padding-top:205px}
 .me [data-fill] .bar{cursor:ew-resize;touch-action:pan-y}
 .me [data-fill] .bar i{position:absolute;inset:-.3125rem 0 -.5rem}
 .me.filling,.me.filling *{cursor:ew-resize!important;user-select:none}
-.me .fluids{display:grid;gap:.25rem}
-.me .fluid{height:1.75rem}
-.me #vc .fluid [data-step]{height:1.75rem}
-.me #vc .portion-tick{height:1.625rem}
+.me .fluids{display:grid;gap:0;padding-block:.3125rem}
+.me #vc .fluid h2,.me #vc .fluid [data-step]{font-size:var(--f4);line-height:1.125rem}
+.me #vc .fluid [data-step]{font-size:1.125rem;font-weight:400}
+.me #vc .portion-tick:before{width:.8125rem;height:.8125rem;border-radius:.2rem;border-width:1px}
+.me #vc .portion-tick small{color:var(--muted)}
+.me .fluid{height:1.5rem}
+.me #vc .fluid [data-step]{height:1.5rem}
+.me #vc .portion-tick{height:1.375rem}
 .me #vc .portion-tick b{font-weight:600}
 .me #vc :is(.portion-tick,[data-supp-day]){display:flex;align-items:center;gap:.5rem;text-align:left;color:var(--ink)}
 .me #vc :is(.portion-tick,[data-supp-day],[data-supp-week]):before{content:"";flex:none;width:1.125rem;height:1.125rem;border:1.5px solid var(--muted);border-radius:.3125rem}
@@ -515,8 +519,7 @@ html{scroll-padding-top:205px}
   .me #vc .goal>[data-more]{position:relative;z-index:1;height:2.75rem;margin:-.625rem 0 -.125rem;padding-top:.5rem}
   .me .goal>[data-fill]{margin:.125rem 0 .625rem}
   .me [data-fill] .bar i{inset:-.875rem 0 -1rem}
-  .me .fluid,.me #vc .fluid [data-step],.me #vc .portion-tick{height:2.75rem}
-  .me .fluids{gap:0}
+  .me .fluid,.me #vc .fluid [data-step],.me #vc .portion-tick{height:2rem}
   .me #vc .supps :is(.cyc,[data-supp-day]){height:2.5rem}
   .me #vc [data-supp-week]{width:1.75rem;height:2.5rem}
   .me #vc .supps h3{height:2rem}
@@ -745,6 +748,8 @@ const DANE = [
   {id:'camembert', n:'Ser camembert', kcal:300, p:19.8, f:24.26, c:0.46, rez:1},
   // USDA FDC 173418, Cheese, cream
   {id:'serek_kanap', n:'Serek śmietankowy', kcal:350, p:6.15, f:34.44, c:5.52, lac:3.76, starch:0.35, rez:1},
+  // Savoiardi: szacunek wg Vicenzovo 200 g (siSpesa 449039), sól 0,21 g. 8 g/szt. jak w tiramisu, podział cukrów przybliżony.
+  {id:'savoiardi',n:'Biszkopty podłużne',kcal:379,p:7.8,f:3.8,c:77.5,suc:42,starch:35.5,pcs:{name:'szt. (~8 g)',g:8},rez:1},
   // Makro i sól z etykiety Piątnica Mascarpone 250 g (piatnica.com.pl/produkt/mascarpone). Minerały i witaminy Matvaretabellen 01.263, miedź, B5, B7 i tryptofan MEXT 13055, K FDC 170859 (śmietanka)
   {id:'mascarpone', n:'Mascarpone sklepowe', kcal:394, p:3.5, f:40, c:5.1, lac:5, rez:1},
   // USDA FDC 171284, Yogurt, plain, whole milk
@@ -977,7 +982,7 @@ function calc(d,g){
     glu:v('glu')+v('suc')/2+v('lac')/2+v('starch')+v('glyc'),
     fru:v('fru')+v('suc')/2};
 }
-const STEP={tauryna:1,kreatyna:5,woda_sol:250,cynamon:0.5,wat_wol:50,wat_dr:50,mie10:50,mie20:50,mlek4:500,mlek32:500,mlekS:100,maslo:5,ghee:5,ogkis:50,cukier:10,miod:15,jajko:1,zoltko:1,sm30:50,sm36:50,sokpom:500,kak_n:5,kak_a:5,ziem_g:50,ziem_s:50,banan:50,arbuz:100,kiwi:50,borowki:50,dakt:10,zel:5,woda:250,marchew:50,dzem_mal:10,dzem_tr:10,dzem_wis100:10,dzem_wis40:10,pow_sl:10,sol:1,jablko:50,galareta:100,parowka:50,torcik:30,barszcz:250,pepsi:250,tiramisu:50,mleczko_kak:1,lindt_mik:10,kurczak_piers:100,kurczak_udo:50,kurczak_udko:50,kurczak_skrz:50,nuggets:50,indyk_piers:100,schab:50,poledwiczka:50,lopatka:50,mielone_wp:50,wol_duszona:50,szynka:20,boczek:10,kielbasa:50,salami:10,pasztet:20,smalec:5,losos:50,losos_wedz:20,dorsz:50,mintaj:50,makrela:50,sledz:50,sardynki:50,tunczyk:50,krewetki:50,serek_wiejski:50,gouda:20,mozzarella:50,feta:20,parmezan:10,camembert:20,serek_kanap:20,mascarpone:50,jogurt:50,jogurt_gr:50,kefir:250,maslanka:250,smietana18:20,bialko_jaja:1,odzywka:10,chleb_psz:30,chleb_zyt:30,chleb_razowy:30,bulka:1,croissant:1,ciasto_fr:10,ryz:50,makaron:50,kasza_gr:50,kasza_jecz:50,kasza_jagl:50,platki_ows:10,platki_kuk:10,maka:10,fasola:50,soczewica:50,ciecierzyca:50,groszek:50,pomidor:50,ogorek:50,papryka:50,cebula:50,kapusta:50,kapusta_kisz:50,buraki:50,brokul:50,jarmuz:50,kalafior:50,salata:20,szpinak:20,kukurydza:50,pieczarki:50,frytki:50,ziem_pure:50,truskawki:50,maliny:50,winogrona:50,pomarancza:50,mandarynka:50,gruszka:50,sliwki:50,ananas:50,rodzynki:10,orz_wloskie:10,migdaly:10,orz_laskowe:10,orz_ziemne:10,maslo_orz:10,slonecznik:10,oliwa:5,olej:5,majonez:5,ketchup:10,czek_gorzka:10,krem_orz:10,lody:50,kajmak:10,sernik:50,paczek:1,ciastka:10,zelki:10,chipsy:10,cola:250,pepsi_zw:250,sok_jabl:250,sok_pomid:250,piwo:500,wino:50,kawa:250,herbata:250,herbata_z:250,rosol:250,pizza:50,hamburger:1,schabowy:1,pierogi:1,nalesniki:1,bigos:50,spaghetti:50,makowiec:50,jajecznica:50,twarog:50,skorupka:1,muszynianka:250,zywiec:250};
+const STEP={tauryna:1,kreatyna:5,woda_sol:250,cynamon:0.5,wat_wol:50,wat_dr:50,mie10:50,mie20:50,mlek4:500,mlek32:500,mlekS:100,maslo:5,ghee:5,ogkis:50,cukier:10,miod:15,jajko:1,zoltko:1,sm30:50,sm36:50,sokpom:500,kak_n:5,kak_a:5,ziem_g:50,ziem_s:50,banan:50,arbuz:100,kiwi:50,borowki:50,dakt:10,zel:5,woda:250,marchew:50,dzem_mal:10,dzem_tr:10,dzem_wis100:10,dzem_wis40:10,pow_sl:10,sol:1,jablko:50,galareta:100,parowka:50,torcik:30,barszcz:250,pepsi:250,tiramisu:50,mleczko_kak:1,lindt_mik:10,kurczak_piers:100,kurczak_udo:50,kurczak_udko:50,kurczak_skrz:50,nuggets:50,indyk_piers:100,schab:50,poledwiczka:50,lopatka:50,mielone_wp:50,wol_duszona:50,szynka:20,boczek:10,kielbasa:50,salami:10,pasztet:20,smalec:5,losos:50,losos_wedz:20,dorsz:50,mintaj:50,makrela:50,sledz:50,sardynki:50,tunczyk:50,krewetki:50,serek_wiejski:50,gouda:20,mozzarella:50,feta:20,parmezan:10,camembert:20,serek_kanap:20,mascarpone:50,savoiardi:1,jogurt:50,jogurt_gr:50,kefir:250,maslanka:250,smietana18:20,bialko_jaja:1,odzywka:10,chleb_psz:30,chleb_zyt:30,chleb_razowy:30,bulka:1,croissant:1,ciasto_fr:10,ryz:50,makaron:50,kasza_gr:50,kasza_jecz:50,kasza_jagl:50,platki_ows:10,platki_kuk:10,maka:10,fasola:50,soczewica:50,ciecierzyca:50,groszek:50,pomidor:50,ogorek:50,papryka:50,cebula:50,kapusta:50,kapusta_kisz:50,buraki:50,brokul:50,jarmuz:50,kalafior:50,salata:20,szpinak:20,kukurydza:50,pieczarki:50,frytki:50,ziem_pure:50,truskawki:50,maliny:50,winogrona:50,pomarancza:50,mandarynka:50,gruszka:50,sliwki:50,ananas:50,rodzynki:10,orz_wloskie:10,migdaly:10,orz_laskowe:10,orz_ziemne:10,maslo_orz:10,slonecznik:10,oliwa:5,olej:5,majonez:5,ketchup:10,czek_gorzka:10,krem_orz:10,lody:50,kajmak:10,sernik:50,paczek:1,ciastka:10,zelki:10,chipsy:10,cola:250,pepsi_zw:250,sok_jabl:250,sok_pomid:250,piwo:500,wino:50,kawa:250,herbata:250,herbata_z:250,rosol:250,pizza:50,hamburger:1,schabowy:1,pierogi:1,nalesniki:1,bigos:50,spaghetti:50,makowiec:50,jajecznica:50,twarog:50,skorupka:1,muszynianka:250,zywiec:250};
 const fac=d=>d.pcs?d.pcs.g:(d.dens||1);
 const nu=d=>d.pcs?'szt.':d.dens?'ml':'g';
 function bump(id,dir){
@@ -1008,7 +1013,7 @@ if(MAMA){
   manual.innerHTML='<summary>Dodaj pojedyncze produkty</summary>';
   $('rows').before(manual);manual.append($('rows'));
 }else $('svo').onclick=()=>saveMeal(1);
-const SHORT={tauryna:'Tauryna',kreatyna:'Kreatyna',woda_sol:'Ciepła woda z solą',cynamon:'Cynamon',wat_wol:'Wątróbka wołowa',wat_dr:'Wątróbka drobiowa',mie10:'Mielone 10%',mie20:'Mielone 20%',mlek4:'Mleko 4%',mlek32:'Mleko 3,2%',mlekS:'Mleko surowe',maslo:'Masło',ghee:'Masło klarowane',ogkis:'Ogórki kiszone',cukier:'Cukier',miod:'Miód',jajko:'Jajko',zoltko:'Żółtko',sm30:'Śmietanka 30%',sm36:'Śmietanka 36%',sokpom:'Sok pomarańczowy',kak_n:'Kakao',kak_a:'Kakao alkalizowane',ziem_g:'Ziemniaki gotowane',ziem_s:'Ziemniaki surowe',banan:'Banan',arbuz:'Arbuz',kiwi:'Kiwi',borowki:'Borówki',dakt:'Daktyle suszone',zel:'Żelatyna',woda:'Woda',mlek4:'Mleko 4%',marchew:'Marchewka',dzem_mal:'Dżem malinowy',dzem_tr:'Dżem truskawkowy',dzem_wis100:'Dżem wiśnia 100%',dzem_wis40:'Dżem wiśnia 40%',pow_sl:'Powidła śliwkowe',sol:'Sól dodana',jablko:'Jabłko',galareta:'Galareta z szyjek',parowka:'Parówka',torcik:'Torcik piernikowy',barszcz:'Barszcz',pepsi:'Pepsi',tiramisu:'Tiramisu',mleczko_kak:'Mleczko kakaowe',lindt_mik:'Mikołaj Lindt',kurczak_piers:'Kurczak pierś',kurczak_udo:'Kurczak udo',kurczak_udko:'Kurczak udko',kurczak_skrz:'Skrzydełka',nuggets:'Nuggetsy',indyk_piers:'Indyk pierś',schab:'Schab',poledwiczka:'Polędwiczka',lopatka:'Łopatka',mielone_wp:'Mielone wieprzowe',wol_duszona:'Wołowina duszona',szynka:'Szynka',boczek:'Boczek',kielbasa:'Kiełbasa',salami:'Salami',pasztet:'Pasztet',smalec:'Smalec',losos:'Łosoś',losos_wedz:'Łosoś wędzony',dorsz:'Dorsz',mintaj:'Mintaj',makrela:'Makrela',sledz:'Śledź',sardynki:'Sardynki',tunczyk:'Tuńczyk',krewetki:'Krewetki',serek_wiejski:'Serek wiejski',gouda:'Ser gouda',mozzarella:'Mozzarella',feta:'Ser feta',parmezan:'Parmezan',camembert:'Ser camembert',serek_kanap:'Serek śmietankowy',mascarpone:'Mascarpone',jogurt:'Jogurt naturalny',jogurt_gr:'Jogurt grecki',kefir:'Kefir',maslanka:'Maślanka',smietana18:'Śmietana',bialko_jaja:'Białko jaja',odzywka:'Odżywka białkowa',chleb_psz:'Chleb pszenny',chleb_zyt:'Chleb żytni',chleb_razowy:'Chleb razowy',bulka:'Bułka',croissant:'Croissant',ciasto_fr:'Ciasto francuskie',ryz:'Ryż',makaron:'Makaron',kasza_gr:'Kasza gryczana',kasza_jecz:'Kasza jęczmienna',kasza_jagl:'Kasza jaglana',platki_ows:'Płatki owsiane',platki_kuk:'Płatki kukurydziane',maka:'Mąka',fasola:'Fasola',soczewica:'Soczewica',ciecierzyca:'Ciecierzyca',groszek:'Groszek',pomidor:'Pomidor',ogorek:'Ogórek',papryka:'Papryka czerwona',cebula:'Cebula',kapusta:'Kapusta',kapusta_kisz:'Kapusta kiszona',buraki:'Buraki',brokul:'Brokuł',jarmuz:'Jarmuż',kalafior:'Kalafior',salata:'Sałata',szpinak:'Szpinak',kukurydza:'Kukurydza',pieczarki:'Pieczarki',frytki:'Frytki',ziem_pure:'Puree',truskawki:'Truskawki',maliny:'Maliny',winogrona:'Winogrona',pomarancza:'Pomarańcza',mandarynka:'Mandarynki',gruszka:'Gruszka',sliwki:'Śliwki',ananas:'Ananas',rodzynki:'Rodzynki',orz_wloskie:'Orzechy włoskie',migdaly:'Migdały',orz_laskowe:'Orzechy laskowe',orz_ziemne:'Orzeszki ziemne',maslo_orz:'Masło orzechowe',slonecznik:'Słonecznik',oliwa:'Oliwa',olej:'Olej',majonez:'Majonez',ketchup:'Ketchup',czek_gorzka:'Gorzka czekolada',krem_orz:'Krem orzechowy',lody:'Lody',kajmak:'Kajmak',sernik:'Sernik',paczek:'Pączek',ciastka:'Ciastka maślane',zelki:'Żelki',chipsy:'Chipsy',cola:'Cola',pepsi_zw:'Pepsi klasyczna',sok_jabl:'Sok jabłkowy',sok_pomid:'Sok pomidorowy',piwo:'Piwo',wino:'Wino czerwone',kawa:'Kawa',herbata:'Herbata',herbata_z:'Herbata zielona',rosol:'Rosół',pizza:'Pizza',hamburger:'Hamburger',schabowy:'Schabowy',pierogi:'Pierogi ruskie',nalesniki:'Naleśniki',bigos:'Bigos',spaghetti:'Spaghetti',makowiec:'Makowiec',jajecznica:'Jajecznica',twarog:'Twaróg',skorupka:'Skorupka jajka',muszynianka:'Muszynianka',zywiec:'Żywiec Zdrój'};
+const SHORT={tauryna:'Tauryna',kreatyna:'Kreatyna',woda_sol:'Ciepła woda z solą',cynamon:'Cynamon',wat_wol:'Wątróbka wołowa',wat_dr:'Wątróbka drobiowa',mie10:'Mielone 10%',mie20:'Mielone 20%',mlek4:'Mleko 4%',mlek32:'Mleko 3,2%',mlekS:'Mleko surowe',maslo:'Masło',ghee:'Masło klarowane',ogkis:'Ogórki kiszone',cukier:'Cukier',miod:'Miód',jajko:'Jajko',zoltko:'Żółtko',sm30:'Śmietanka 30%',sm36:'Śmietanka 36%',sokpom:'Sok pomarańczowy',kak_n:'Kakao',kak_a:'Kakao alkalizowane',ziem_g:'Ziemniaki gotowane',ziem_s:'Ziemniaki surowe',banan:'Banan',arbuz:'Arbuz',kiwi:'Kiwi',borowki:'Borówki',dakt:'Daktyle suszone',zel:'Żelatyna',woda:'Woda',mlek4:'Mleko 4%',marchew:'Marchewka',dzem_mal:'Dżem malinowy',dzem_tr:'Dżem truskawkowy',dzem_wis100:'Dżem wiśnia 100%',dzem_wis40:'Dżem wiśnia 40%',pow_sl:'Powidła śliwkowe',sol:'Sól dodana',jablko:'Jabłko',galareta:'Galareta z szyjek',parowka:'Parówka',torcik:'Torcik piernikowy',barszcz:'Barszcz',pepsi:'Pepsi',tiramisu:'Tiramisu',mleczko_kak:'Mleczko kakaowe',lindt_mik:'Mikołaj Lindt',kurczak_piers:'Kurczak pierś',kurczak_udo:'Kurczak udo',kurczak_udko:'Kurczak udko',kurczak_skrz:'Skrzydełka',nuggets:'Nuggetsy',indyk_piers:'Indyk pierś',schab:'Schab',poledwiczka:'Polędwiczka',lopatka:'Łopatka',mielone_wp:'Mielone wieprzowe',wol_duszona:'Wołowina duszona',szynka:'Szynka',boczek:'Boczek',kielbasa:'Kiełbasa',salami:'Salami',pasztet:'Pasztet',smalec:'Smalec',losos:'Łosoś',losos_wedz:'Łosoś wędzony',dorsz:'Dorsz',mintaj:'Mintaj',makrela:'Makrela',sledz:'Śledź',sardynki:'Sardynki',tunczyk:'Tuńczyk',krewetki:'Krewetki',serek_wiejski:'Serek wiejski',gouda:'Ser gouda',mozzarella:'Mozzarella',feta:'Ser feta',parmezan:'Parmezan',camembert:'Ser camembert',serek_kanap:'Serek śmietankowy',mascarpone:'Mascarpone',savoiardi:'Biszkopty',jogurt:'Jogurt naturalny',jogurt_gr:'Jogurt grecki',kefir:'Kefir',maslanka:'Maślanka',smietana18:'Śmietana',bialko_jaja:'Białko jaja',odzywka:'Odżywka białkowa',chleb_psz:'Chleb pszenny',chleb_zyt:'Chleb żytni',chleb_razowy:'Chleb razowy',bulka:'Bułka',croissant:'Croissant',ciasto_fr:'Ciasto francuskie',ryz:'Ryż',makaron:'Makaron',kasza_gr:'Kasza gryczana',kasza_jecz:'Kasza jęczmienna',kasza_jagl:'Kasza jaglana',platki_ows:'Płatki owsiane',platki_kuk:'Płatki kukurydziane',maka:'Mąka',fasola:'Fasola',soczewica:'Soczewica',ciecierzyca:'Ciecierzyca',groszek:'Groszek',pomidor:'Pomidor',ogorek:'Ogórek',papryka:'Papryka czerwona',cebula:'Cebula',kapusta:'Kapusta',kapusta_kisz:'Kapusta kiszona',buraki:'Buraki',brokul:'Brokuł',jarmuz:'Jarmuż',kalafior:'Kalafior',salata:'Sałata',szpinak:'Szpinak',kukurydza:'Kukurydza',pieczarki:'Pieczarki',frytki:'Frytki',ziem_pure:'Puree',truskawki:'Truskawki',maliny:'Maliny',winogrona:'Winogrona',pomarancza:'Pomarańcza',mandarynka:'Mandarynki',gruszka:'Gruszka',sliwki:'Śliwki',ananas:'Ananas',rodzynki:'Rodzynki',orz_wloskie:'Orzechy włoskie',migdaly:'Migdały',orz_laskowe:'Orzechy laskowe',orz_ziemne:'Orzeszki ziemne',maslo_orz:'Masło orzechowe',slonecznik:'Słonecznik',oliwa:'Oliwa',olej:'Olej',majonez:'Majonez',ketchup:'Ketchup',czek_gorzka:'Gorzka czekolada',krem_orz:'Krem orzechowy',lody:'Lody',kajmak:'Kajmak',sernik:'Sernik',paczek:'Pączek',ciastka:'Ciastka maślane',zelki:'Żelki',chipsy:'Chipsy',cola:'Cola',pepsi_zw:'Pepsi klasyczna',sok_jabl:'Sok jabłkowy',sok_pomid:'Sok pomidorowy',piwo:'Piwo',wino:'Wino czerwone',kawa:'Kawa',herbata:'Herbata',herbata_z:'Herbata zielona',rosol:'Rosół',pizza:'Pizza',hamburger:'Hamburger',schabowy:'Schabowy',pierogi:'Pierogi ruskie',nalesniki:'Naleśniki',bigos:'Bigos',spaghetti:'Spaghetti',makowiec:'Makowiec',jajecznica:'Jajecznica',twarog:'Twaróg',skorupka:'Skorupka jajka',muszynianka:'Muszynianka',zywiec:'Żywiec Zdrój'};
 const VAR={mleko:{n:'Mleko',ids:MAMA?['mlek4','mlek32']:['mlek4','mlek32','mlekS'],labels:MAMA?['4%','3,2%']:['4%','3,2%','pełne surowe']},maslo:{n:'Masło',ids:['maslo','ghee'],labels:['zwykłe','klarowane']},mieso:{n:'Wołowina mielona',ids:['mie10','mie20'],labels:['10%','20%']},watr:{n:'Wątróbka',ids:['wat_dr','wat_wol'],labels:['drobiowa','wołowa']}};
 const selV={};
 const MILK_IDS=['mlek4','mlek32','mlekS'];
@@ -1078,7 +1083,7 @@ try{
   }
 }catch(e){}
 let {kcal:KCAL,weekly:WEEKLY,targets:TARGET}=goals;
-const GROUPS=[['Baza',['g:mieso','g:watr','zoltko','jajko']],['Owoce i warzywa · g',['banan','marchew','dakt','borowki','kiwi','arbuz','jablko','ziem_s']],['Napoje',['sokpom']],['Dodatki',['g:mleko','kak_n','ogkis','sm36']],['Do dobicia kcal',['g:maslo','cukier','miod','dzem_mal','dzem_tr',...(MAMA?[]:['dzem_wis100','dzem_wis40']),'pow_sl','cynamon','zel']],...(MAMA?[]:[['Gotowe',['galareta','parowka','torcik','barszcz','pepsi','tiramisu','mleczko_kak','lindt_mik']]])];
+const GROUPS=[['Baza',['g:mieso','g:watr','zoltko','jajko']],['Owoce i warzywa · g',['banan','marchew','dakt','borowki','kiwi','arbuz','jablko','ziem_s']],['Napoje',['sokpom']],['Dodatki',['g:mleko','kak_n','ogkis','sm36']],['Do dobicia kcal',['g:maslo','cukier','miod','dzem_mal','dzem_tr',...(MAMA?[]:['dzem_wis100','dzem_wis40']),'pow_sl','cynamon','zel']],...(MAMA?[]:[['Gotowe',['galareta','parowka','torcik','barszcz','pepsi','tiramisu','savoiardi','mleczko_kak','lindt_mik']]])];
 if(MAMA){
   const shown=GROUPS.flatMap(g=>g[1]).flatMap(id=>id.startsWith('g:')?VAR[id.slice(2)].ids:[id]);
   GROUPS.push(['Pozostałe produkty',DANE.filter(d=>!shown.includes(d.id)&&!['woda','sol','dzem_wis100','dzem_wis40'].includes(d.id)).map(d=>d.id)]);
@@ -1625,7 +1630,7 @@ const PRAL={
   lopatka:13.68,mielone_wp:12.44,wol_duszona:16.76,szynka:6.88,boczek:19.55,kielbasa:6.29,salami:10.86,pasztet:11.20,
   smalec:0.00,losos:11.11,losos_wedz:10.74,dorsz:9.89,mintaj:9.31,makrela:8.42,sledz:7.59,sardynki:15.88,
   tunczyk:10.09,krewetki:16.77,serek_wiejski:7.86,gouda:20.03,mozzarella:15.28,feta:11.23,parmezan:24.73,camembert:13.05,
-  serek_kanap:2.71,mascarpone:0.75,jogurt:0.08,jogurt_gr:4.86,kefir:0.30,maslanka:-0.05,smietana18:-0.19,bialko_jaja:2.10,odzywka:65.49,
+  serek_kanap:2.71,mascarpone:0.75,savoiardi:6.93,jogurt:0.08,jogurt_gr:4.86,kefir:0.30,maslanka:-0.05,smietana18:-0.19,bialko_jaja:2.10,odzywka:65.49,
   chleb_psz:2.85,chleb_zyt:3.31,chleb_razowy:4.57,bulka:4.35,croissant:4.53,ciasto_fr:4.00,ryz:1.73,makaron:3.50,
   kasza_gr:0.98,kasza_jecz:0.44,kasza_jagl:2.93,platki_ows:9.75,platki_kuk:1.66,maka:6.04,fasola:-4.88,soczewica:2.15,
   ciecierzyca:2.56,groszek:-0.10,pomidor:-4.07,ogorek:-2.43,papryka:-3.39,cebula:-2.01,kapusta:-2.81,kapusta_kisz:-3.11,
@@ -1778,6 +1783,7 @@ const MINERALS={
   parmezan:[92,1175], // 170848
   camembert:[187,842], // 172178 / 13034
   serek_kanap:[132,314], // 173418
+  savoiardi:[113,84], // USDA 172821, sód z etykiety Vicenzovo
   mascarpone:[137,40], // Matvaretabellen 01.263 / MEXT 13055, jak w DANE
   jogurt:[155,46], // 171284 / 13025
   jogurt_gr:[141,35], // 171304
@@ -1957,6 +1963,7 @@ const MICRO={
   parmezan:[44,0.032,1184,694,0.039,0.332,0.271,0.453,0.091,null,7,1.2,207,0,0.5,0.22,1.7,0.482,201], // 170848
   camembert:[20,0.021,388,347,0.028,0.488,0.63,1.364,0.227,6.3,62,1.3,241,0,0.4,0.21,2,0.307,240], // 172178 / 13034
   serek_kanap:[9,0.018,97,107,0.023,0.23,0.091,0.517,0.056,null,9,0.22,308,0,0,0.86,2.1,0.069,303], // 173418
+  savoiardi:[12,0.095,47,173,0.28,0.43,2.1,1.12,0.12,null,37,0.75,167,0,null,null,null,0.13,167], // USDA 172821, foliany z żywności, brak B7/D/E/K
   mascarpone:[11,0.01,161,116,0.04,0.22,0.1,0.31,0.04,2,11,0.6,394,0,0.3,1.1,3.2,0.06,376], // Matvaretabellen 01.263 / MEXT 13055, jak w DANE
   jogurt:[12,0.009,121,95,0.029,0.142,0.075,0.389,0.032,2.5,7,0.37,27,0.5,0.1,0.06,0.2,0.02,27], // 171284 / 13025
   jogurt_gr:[11,0.017,100,135,0.023,0.278,0.208,0.331,0.063,null,5,0.75,2,0,0,0.01,0,null,1], // 171304
@@ -2132,6 +2139,7 @@ const ZINC={
   parmezan:2.75, // 170848
   camembert:2.38, // 172178 / 13034
   serek_kanap:0.5, // 173418
+  savoiardi:1.14, // USDA 172821
   mascarpone:0.7, // Matvaretabellen 01.263 / MEXT 13055, jak w DANE
   jogurt:0.59, // 171284 / 13025
   jogurt_gr:0.52, // 171304
@@ -2476,7 +2484,7 @@ const MORE_VITS=['B3','B5','B7','B12','C','D','E','K'].map(vitamin); // schowane
 const fullName=n=>/^[ACDEK]$/.test(n.name)?'Witamina '+n.name:n.name;
 const ENOUGH=.95; // tylko kalorie: 95% celu liczy się jako osiągnięty. Minima Wojtka liczą się od 100%.
 const KCAL_GOAL=KCAL||DEFAULT_GOALS.kcal;
-let carbsOpen=false,weekFor='',weekMon='';
+let weekFor='',weekMon='';
 const monday=k=>addDays(k,-((new Date(k+'T12:00:00').getDay()+6)%7));
 const plain=v=>v.toLocaleString('pl-PL',{maximumFractionDigits:1,useGrouping:false});
 // Ładne liczby: od 1000 do setek, od 100 do dziesiątek, mniejsze do całości. Jedną cyfrę po przecinku mają tylko miedź i witaminy B, bez B7 i B9 w µg.
@@ -2636,7 +2644,7 @@ function paintDash(){
     const value=`${plain(Math.round(v))}<small>g</small>`;
     if(name!=='Węgle')return `<div><dt>${name}</dt><dd>${value}</dd></div>`;
     // Glukoza i fruktoza: po najechaniu albo kliknięciu w węgle.
-    return `<div class="carbs"><dt>${name}</dt><dd><button data-carbs aria-label="Węgle, glukoza i fruktoza" aria-expanded="${carbsOpen}">${value}</button></dd><dd class="pop"><span>Glukoza <b>${nice(m.glu)} g</b></span><span>Fruktoza <b>${nice(m.fru)} g</b></span></dd></div>`;
+    return `<div class="carbs"><dt>${name}</dt><dd><button data-carbs aria-label="Węgle, glukoza i fruktoza" aria-expanded="false">${value}</button></dd><dd class="pop"><span>Glukoza <b>${nice(m.glu)} g</b></span><span>Fruktoza <b>${nice(m.fru)} g</b></span></dd></div>`;
   }).join('');
   const done=readLocal('nawod-'+gSel,[]),locked=gSel>TODAY?'disabled':'';
   const portion=(id,n,list)=>`<button type="button" class="portion-tick" data-porcja="${id}" aria-pressed="${done.includes(id)}" ${locked}><b>${n}</b> <small>${list}</small></button>`;
@@ -2678,6 +2686,23 @@ function keepRow(root,next){
   for(const part of ['.cal','.hero','.tabs','.read','.meals'])root.querySelector(part).replaceWith(next.querySelector(part));
 }
 if(!MAMA){
+  let pinned=false,autoHide;
+  function hideCarbs(){
+    clearTimeout(autoHide);pinned=false;
+    document.querySelector('[data-carbs]')?.setAttribute('aria-expanded','false');
+  }
+  $('vc').addEventListener('pointerover',e=>{
+    if(e.pointerType==='mouse'&&e.target.closest('.carbs')&&!e.target.closest('.carbs').contains(e.relatedTarget))
+      document.querySelector('[data-carbs]').setAttribute('aria-expanded','true');
+  });
+  $('vc').addEventListener('pointerout',e=>{
+    const box=e.target.closest('.carbs');
+    if(box&&e.pointerType==='mouse'&&!box.contains(e.relatedTarget))hideCarbs();
+  });
+  document.addEventListener('click',e=>{if(!e.target.closest('[data-carbs]'))hideCarbs()},true);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')hideCarbs()});
+  for(const name of ['scroll','blur','resize'])addEventListener(name,hideCarbs);
+  $('vc').addEventListener('focusout',e=>{if(e.target.closest('[data-carbs]'))hideCarbs()});
   $('vc').addEventListener('click',e=>{
     const p=e.target.closest('[data-porcja]');
     if(p){
@@ -2697,7 +2722,11 @@ if(!MAMA){
       return;
     }
     const c=e.target.closest('[data-carbs]');
-    if(c){carbsOpen=!carbsOpen;c.setAttribute('aria-expanded',carbsOpen);return}
+    if(c){
+      if(pinned)hideCarbs();
+      else{pinned=true;c.setAttribute('aria-expanded','true');autoHide=setTimeout(hideCarbs,4000)}
+      return
+    }
     const t=e.target.closest('[data-tab]');
     if(t){dayTab=t.dataset.tab;renderDash();return}
     const more=e.target.closest('[data-more]');
