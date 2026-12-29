@@ -559,6 +559,9 @@ html{scroll-padding-top:205px}
 .me #vc .journal a.primary{display:block;padding:.625rem;border-radius:.625rem;text-align:center;text-decoration:none}
 .me #vc .journal .quiet{min-height:2rem;margin-left:.75rem;padding:0;background:none;color:var(--muted);font-weight:400;font-size:var(--f4)}
 /* Wpisy i archiwum: cicho, na samym dole. */
+.me .endbar{order:3}
+.me #vc .endbar>button{width:100%;min-height:2.25rem;border-radius:var(--r);background:var(--tile);color:var(--ink);font-weight:600}
+.me #vc .endbar>button[aria-pressed=true]{background:none;box-shadow:inset 0 0 0 1.5px var(--have);color:var(--have)}
 .me .logbar{order:3;text-align:center}
 .me .logbar .journal{text-align:left}
 .me #vc .logbar>button{min-height:1.75rem;padding:0 1rem;color:var(--muted)}
@@ -615,6 +618,7 @@ html{scroll-padding-top:205px}
   .me #vc .journal .quiet{min-height:2.5rem}
   .me #vc .journal :is(input,textarea,select){font-size:16px} /* poniżej 16 px iPhone sam powiększa ekran */
   /* Spacer i trening jako jeden panel w dwóch rzędach. */
+  .me #vc .endbar>button{min-height:2.75rem}
   .me #vc .walk .marks button{min-height:2.5rem}
   .me #vc .walk{margin-bottom:calc(-1 * var(--gap));border-radius:var(--r) var(--r) 0 0}
   .me #trening iframe{border-radius:0 0 var(--r) var(--r)}
@@ -2778,8 +2782,10 @@ const rhythm=MAMA?null:(()=>{
       return '<div class="marks">'+press(d,1)+mark('ph','pH moczu',d.ph?.length)+mark('bath','Prysznic',d.bath?.length,'',short(since('bath',k)))+mark('wc','Kupa',d.wc?.length,'',short(since('wc',k)))+mark('mood','Samopoczucie',feels(d))+'</div>';
     },
     bed(k,d){
-      return '<div class="marks">'+suppPanel().eve+press(d,2)+mark('bed','Idę spać',bedded(d))+'</div>';
+      return '<div class="marks">'+suppPanel().eve+press(d,2)+'</div>';
     },
+    // Zakończenie dnia: osobny przycisk pod całą listą, drugi klik cofa wszystko, co ustawił.
+    end(k,d){return '<div class="endbar"><button type="button" data-rhythm="bed" aria-pressed="'+!!bedded(d)+'" aria-expanded="'+(open&&/^(bed|alarm)$/.test(page))+'"'+(gSel>TODAY?' disabled':'')+'>Idę spać</button></div>'},
     log(){return '<div class="logbar"><button type="button" data-rhythm="log" aria-expanded="'+(open&&page==='log')+'">Wpisy</button></div>'},
     walk(k,d){return '<div class="marks">'+mark('walk','Spacer',d.walk?.length)+'<button type="button" class="sq" data-train aria-pressed="'+trainedOn(gSel)+'"'+(gSel>TODAY?' disabled':'')+'><span>Trening</span></button></div>'}
   };
@@ -2791,7 +2797,7 @@ const rhythm=MAMA?null:(()=>{
     return !![
       ()=>slept(d)&&inPora(d,0).length&&MEDS.every(([med,,every])=>d[med]||every===2&&off),
       ()=>inPora(d,1).length&&d.ph?.length&&d.bath?.length&&d.wc?.length&&feels(d),
-      ()=>inPora(d,2).length&&eve[0]>=eve[1]&&bedded(d)
+      ()=>inPora(d,2).length&&eve[0]>=eve[1]
     ][i]();
   }
   // Przystanek: biała kropka, gdy trwa, zielony, gdy wszystko gotowe.
@@ -3198,6 +3204,7 @@ function paintDash(){
       <div class="group cycles">${more('Tydzień',supp.weekly)}${supp.week}</div>
     </div>
     ${rhythm.part('log')}
+    ${rhythm.part('end')}
     <section class="blk walk" aria-label="Ruch">${rhythm.part('walk')}</section>`;
   };
   // Odświeżenie nie zamyka zakładek i nie gubi fokusu.
