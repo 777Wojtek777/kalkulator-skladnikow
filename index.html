@@ -448,7 +448,7 @@ html{scroll-padding-top:205px}
 .me .hero>.bar{flex:none;width:100%}
 
 /* Dwie zakładki */
-.me .tabs{display:grid;grid-template-columns:1fr 1fr;gap:.25rem;padding:.1875rem;border-radius:var(--r);background:var(--card)}
+.me .tabs{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:.25rem;padding:.1875rem;border-radius:var(--r);background:var(--card)}
 .me #vc .tabs button{height:1.875rem;border-radius:.5625rem;color:var(--muted)}
 .me #vc .tabs button[aria-selected=true]{background:var(--tile);color:var(--ink)}
 .me #vc .tabs button.done{color:var(--have)}
@@ -456,7 +456,9 @@ html{scroll-padding-top:205px}
 .me :is(#vc,.dash){display:contents}
 .me #trening{order:2}
 .me #sync{order:3}
-.me[data-view=num] #trening{display:none}
+.me:not([data-view=do]) #trening{display:none}
+.me .jobs{padding-block:.625rem}
+.me #vc .jobs p{color:var(--muted)}
 
 /* Liczniki: jedzenie z suwakami, płyny i sól */
 .me .food{display:grid;gap:.5rem;padding-block:.625rem .5rem}
@@ -2704,10 +2706,12 @@ const FILL_STEP={mieso:10,watr:10,zoltko:1,marchew:10,zel:1,mleko:50,sokpom:50};
 const MORE_STEP={...FILL_STEP,zel:5};
 function goalList(log){
   const off=gSel>TODAY?'disabled':'';
-  return `<ul class="goals">${DAILY.map(([name,k,min,unit,max])=>{
+  const rows=DAILY.map(([name,k,min,unit,max])=>{
     const top=max||min,v=got(log,k,unit),ok=v>=min,text=unit==='L'?litres(v):plain(v);
+    if(ok&&!showDone&&fill?.k!==k)return '';
     const more=v>=top?`<button type="button" data-more="${k}" aria-label="${name} plus ${MORE_STEP[k]} ${unit==='L'?'ml':unit}" ${off}>+</button>`:'';
-    return `<li class="goal"><span>${name}</span>${more}${figures(text,(max?min+'–':'')+plain(top)+' '+unit,ok)}<div data-fill="${k}" tabindex="0" role="slider" aria-label="${name}" aria-valuemin="0" aria-valuemax="${top}" aria-valuenow="${Math.min(v,top)}" aria-valuetext="${text} ${unit}" ${off&&'aria-disabled="true"'}>${meterBar(v/top,ok,max?100*min/max:0)}</div></li>`}).join('')}</ul>`;
+    return `<li class="goal"><span>${name}</span>${more}${figures(text,(max?min+'–':'')+plain(top)+' '+unit,ok)}<div data-fill="${k}" tabindex="0" role="slider" aria-label="${name}" aria-valuemin="0" aria-valuemax="${top}" aria-valuenow="${Math.min(v,top)}" aria-valuetext="${text} ${unit}" ${off&&'aria-disabled="true"'}>${meterBar(v/top,ok,max?100*min/max:0)}</div></li>`}).join('');
+  return rows?`<ul class="goals">${rows}</ul>`:'';
 }
 // Wariant (np. mleko surowe) taki, jaki był wpisany ostatnio.
 function fillId(k){
@@ -2742,7 +2746,7 @@ function setAmount(k,want){
   save();
 }
 let fill=null; // fill: właśnie ciągnięta kreska
-let view=readLocal('widok','num')==='do'?'do':'num'; // ostatnio otwarta zakładka: liczniki albo odhaczanie
+let view=(v=>v==='do'||v==='zad'?v:'num')(readLocal('widok','num')); // ostatnio otwarta zakładka: liczniki albo odhaczanie
 const goalMet=(log,[,k,min,unit])=>got(log,k,unit)>=min;
 // Jeden tydzień na górze. Czerwony: brak kalorii. Pomarańczowy: kalorie dobite. Zielony: kalorie, wszystkie paski i cele dzienne.
 function dayState(k){
@@ -2786,6 +2790,7 @@ const rhythm=MAMA?null:(()=>{
   };
   // klucz zapisu, nazwa, co ile dni (brak = bez przypominania)
   const MEDS=[['bup','Bupropion',1],['klo','Klomifen',2],['elv','Elvanse',1]];
+  const TEETH='2026-12-29'; // od tego dnia są Zęby rano (zeby) i wieczorem (zeby2)
   // Śniadanie to jeden ptaszek (jajka lub mięso, mleko); jedzenie wpisuje się osobno.
   const breakfast=d=>d.sniadanie??!!(d.jajka&&d.mleko);
   // Wieczór zaczyna się z czerwonym światłem: red to jego godzina zapisana z czatu, bez niej 15 h po wstaniu.
@@ -2826,7 +2831,7 @@ const rhythm=MAMA?null:(()=>{
         const off=every===2&&!!read(addDays(k,-1))[med],due=!off&&k>='2026-12-29';
         return todo(d[med],'med:'+med,name,d[med]?'kol0':due?'kol0 due':off?'kol0 off':'kol0');
       }).join('');
-      return '<div class="marks">'+meds+todo(d.sok,'med:sok','Sok z solą','kol0')+press(d,0,'kol0')+todo(d.walk?.length,'walk',NAMES.walk,'kol0')+todo(breakfast(d),'med:sniadanie','Śniadanie','kol0')+
+      return '<div class="marks">'+meds+todo(d.sok,'med:sok','Sok z solą','kol0')+press(d,0,'kol0')+todo(d.walk?.length,'walk',NAMES.walk,'kol0')+(k>=TEETH?todo(d.zeby,'med:zeby','Zęby','kol0'):'')+todo(breakfast(d),'med:sniadanie','Śniadanie','kol0')+
         (fresh(k,d)||showDone||open&&page==='notes'&&day===k?mark('notes','Samopoczucie',felt(d),'kol0',(d.notes||[]).map(e=>sinceWake(e.t,d)).join(' · ')):'')+
         '</div>';
     },
@@ -2846,7 +2851,7 @@ const rhythm=MAMA?null:(()=>{
       return '<div class="tallies"><button type="button" data-tallies aria-expanded="'+talliesOpen+'">Łazienka</button>'+(talliesOpen?'<div class="marks">'+['bath','wc'].map(id=>'<button type="button" class="tally'+(open&&page===id?' open':'')+'" data-tally="'+id+'" aria-keyshortcuts="ArrowDown"'+(k>TODAY?' disabled':'')+'><b>'+NAMES[id]+'</b><span>'+ago(id)+(d[id]?.length?' · '+d[id].length+'×':'')+'</span></button>').join('')+'</div>':'')+'</div>';
     },
     bed(k,d){
-      return '<div class="marks two">'+suppPanel().eve+press(d,2,'kol2')+'</div>';
+      return '<div class="marks two">'+suppPanel().eve+press(d,2,'kol2')+(k>=TEETH?todo(d.zeby2,'med:zeby2','Zęby','kol1'):'')+'</div>';
     },
     // Zakończenie dnia: osobny przycisk pod całą listą, drugi klik cofa wszystko, co ustawił.
     end(k,d){return '<div class="endbar"><button type="button" data-rhythm="bed" aria-pressed="'+!!bedded(d)+'" aria-expanded="'+(open&&/^(bed|alarm)$/.test(page))+'"'+(gSel>TODAY?' disabled':'')+'>Idę spać</button></div>'},
@@ -2858,9 +2863,9 @@ const rhythm=MAMA?null:(()=>{
   function ready(i){
     const k=gSel,d=read(k),off=!!read(addDays(k,-1)).klo,eve=suppLeft().eve;
     return !![
-      ()=>(felt(d)||!fresh(k,d))&&d.sok&&d.walk?.length&&breakfast(d)&&inPora(d,0).length&&MEDS.every(([med,,every])=>d[med]||every===2&&off),
+      ()=>(felt(d)||!fresh(k,d))&&d.sok&&d.walk?.length&&(d.zeby||k<TEETH)&&breakfast(d)&&inPora(d,0).length&&MEDS.every(([med,,every])=>d[med]||every===2&&off),
       ()=>inPora(d,1).length&&['p1','p2'].every(p=>readLocal('nawod-'+k,[]).includes(p)),
-      ()=>inPora(d,2).length&&eve[0]>=eve[1]
+      ()=>inPora(d,2).length&&(d.zeby2||k<TEETH)&&eve[0]>=eve[1]
     ][i]();
   }
   // Od kiedy widać porę: Dzień 3 h po wstaniu, Wieczór razem z czerwonym światłem. Dni minione widać w całości.
@@ -3317,7 +3322,17 @@ const rhythm=MAMA?null:(()=>{
     if(laterTap.id!==id||now-laterTap.t>DOUBLE)return laterTap={id,t:now};
     laterTap={};if(!early.delete(id))early.add(id);renderDash();
   });
-  return {part,stops,alive,mount,focused,fold:()=>early.clear(),archive,again,trainings,ready:()=>[0,1,2].every(ready)};
+  // Zadania dnia wpisane z czatu: lista zadania {t, text, done}; odhaczone znikają, oko je pokazuje.
+  const jobs=k=>read(k).zadania||[];
+  function tasks(){
+    const all=jobs(gSel),list=all.filter(x=>showDone||!x.done);
+    return '<div class="blk jobs">'+(list.length?'<div class="marks">'+list.map(x=>'<button type="button" class="kol0 sq" data-job="'+x.t+'" aria-pressed="'+!!x.done+'"><span>'+clean(x.text)+'</span></button>').join('')+'</div>':'<p>'+(all.length?'Zrobione':'Brak zadań')+'</p>')+'</div>';
+  }
+  $('vc').addEventListener('click',e=>{
+    const b=e.target.closest('[data-job]');if(!b)return;
+    const d=read(gSel);write(gSel,{...d,zadania:jobs(gSel).map(x=>x.t===+b.dataset.job?{...x,done:!x.done}:x)});
+  });
+  return {tasks,tasksDone:()=>jobs(gSel).length>0&&jobs(gSel).every(x=>x.done),part,stops,alive,mount,focused,fold:()=>early.clear(),archive,again,trainings,ready:()=>[0,1,2].every(ready)};
 })();
 function toggleSupp(id){
   const key='supp-day-'+gSel,set=new Set(readLocal(key,[]));
@@ -3373,7 +3388,7 @@ function restorePortion(id,k,data){
 function paintTabs(root=$('vc')){
   const log=LOG[gSel]||[],supp=suppLeft().day;
   const ready={num:supp[0]>=supp[1]&&kcalDay(gSel).ok&&TEN.every(n=>!n.goal||measure(log,n).ok)&&DAILY.every(x=>goalMet(log,x))&&waterOf(log)>=WATER_GOAL&&vOf(log,'sol')>=SALT_GOAL,
-    do:rhythm.ready()};
+    do:rhythm.ready(),zad:rhythm.tasksDone()};
   for(const b of root.querySelectorAll('[data-tab]')){b.classList.toggle('done',ready[b.dataset.tab]);b.setAttribute('aria-selected',b.dataset.tab===view)}
 }
 function paintDash(){
@@ -3392,7 +3407,8 @@ function paintDash(){
   const fluid=(name,id,size,value,goal,unit)=>{
     const btn=(dir,sign,word,off)=>`<button type="button" data-step="${dir*size}" data-id="${id}" aria-label="${name} ${word}" ${locked||(off?'disabled':'')}>${sign}</button>`;
     return `<div class="fluid"><span>${name}</span>${btn(-1,'−','minus',!value)}${figures(litres(value),goal+' '+unit,value>=goal)}${btn(1,'+','plus')}</div>`};
-  const fluids=`<div class="fluids">${fluid('Płyny','woda',250,water,WATER_GOAL,'L')}${fluid('Sól','sol',1,salt,SALT_GOAL,'g')}</div>`;
+  const fluidRows=(water>=WATER_GOAL&&!showDone?'':fluid('Płyny','woda',250,water,WATER_GOAL,'L'))+(salt>=SALT_GOAL&&!showDone?'':fluid('Sól','sol',1,salt,SALT_GOAL,'g'));
+  const fluids=fluidRows?`<div class="fluids">${fluidRows}</div>`:'';
   const stat=n=>{const x=measure(log,n);return `<li class="stat"><span>${n.name}</span>${figures(x.value,x.goal,x.ok)}${n.goal?meterBar(x.share||0,x.ok):''}</li>`};
   // Lewa kolumna: B1, K2, Selen i jod, Izotek. Prawa: B2 i B6, Wit. C, na samym dole Bor. Kreatyny i Magnez stoją w „Do odhaczenia”.
   const supplements=supp=>{
@@ -3401,13 +3417,13 @@ function paintDash(){
     ${supp.week?`<div class="group cycles${supp.weekLeft?' wait':''}"><h2><button type="button" data-cycles aria-expanded="${cyclesOpen}">Tydzień</button></h2>${cyclesOpen?supp.week:''}</div>`:''}<output role="status"></output></div>`;
   };
   const counters=()=>{
-    const supp=suppPanel(),pick=(id,name,cls)=>`<button type="button" data-box="${id}" aria-expanded="${panels.box===id}"${cls?` class="${cls}"`:''}>${name}</button>`;
+    const supp=suppPanel(),foodLeft=DAILY.some(([,k,min,unit])=>got(log,k,unit)<min)||water<WATER_GOAL||salt<SALT_GOAL,pick=(id,name,cls)=>`<button type="button" data-box="${id}" aria-expanded="${panels.box===id}"${cls?` class="${cls}"`:''}>${name}</button>`;
     const [minPanel,vitPanel]=MAIN.map(([title,list],i)=>{
       const id=i?'vit':'min',on=!!panels[id],all=on&&!!panels[id+'More'];
       return `<section${all?' class="all"':''}><h2${doneClass(list.every(n=>!n.goal||measure(log,n).ok))}><button type="button" data-panel="${id}" aria-expanded="${on}">${title}</button></h2>${on?`<ul>${list.concat(all&&i?MORE_VITS:[]).map(stat).join('')}</ul><button type="button" class="rest" data-panel="${id}More" aria-expanded="${all}">${all?'mniej':'więcej'}</button>`:''}</section>`;
     });
     return `<section class="hero"><p class="energy"><b${day.ok?' class="ok"':''}>${plain(Math.round(day.kcal))}</b> <em>/${KCAL_GOAL}</em> kcal</p><dl class="macros">${facts}</dl>${meterBar(day.share,day.ok)}</section>
-    <section class="blk food"><div class="picks">${pick('food','Jedzenie','')}${pick('supp','Suplementy',supp.dayLeft||supp.weekLeft?'wait':'done')}</div>${panels.box==='food'?goalList(log)+fluids:panels.box==='supp'?supplements(supp):''}</section>
+    <section class="blk food"><div class="picks">${pick('food','Jedzenie',foodLeft?'wait':'done')}${pick('supp','Suplementy',supp.dayLeft||supp.weekLeft?'wait':'done')}</div>${panels.box==='food'?goalList(log)+fluids:panels.box==='supp'?supplements(supp):''}</section>
     <div class="read">${minPanel}${vitPanel}</div>
     ${foodList(log)}`;
   };
@@ -3425,8 +3441,8 @@ function paintDash(){
   next.innerHTML=`
     <div class="dash">
     <header class="cal"><button class="arrow" data-week="-1" aria-label="Poprzedni tydzień">‹</button><h1>${weekRange(weekMon)}</h1><button class="arrow" data-week="1" aria-label="Następny tydzień" ${weekMon>=monday(TODAY)?'disabled':''}>›</button><button type="button" class="undo" data-done aria-label="Pokaż odhaczone" aria-pressed="${showDone}"></button><nav class="week-days" aria-label="Dni">${weekDays(weekMon)}</nav></header>
-    <div class="tabs" role="tablist"><button type="button" role="tab" data-tab="num">Liczniki</button><button type="button" role="tab" data-tab="do">Do odhaczenia</button></div>
-    ${view==='num'?counters():todo()}
+    <div class="tabs" role="tablist"><button type="button" role="tab" data-tab="num">Liczniki</button><button type="button" role="tab" data-tab="do">Do odhaczenia</button><button type="button" role="tab" data-tab="zad">Zadania</button></div>
+    ${view==='num'?counters():view==='zad'?rhythm.tasks():todo()}
     </div>`;
   document.documentElement.dataset.view=view;
   paintTabs(next);
@@ -3444,7 +3460,7 @@ function keepRow(root,next){
   row.querySelector('[data-more]')?.remove();
   row.firstElementChild.after(...now.querySelectorAll('[data-more]'));
   row.querySelector('.val').replaceWith(now.querySelector('.val'));
-  for(const part of ['.cal','.hero','.tabs','.picks','.fluids','.read','.meals'])root.querySelector(part).replaceWith(next.querySelector(part));
+  for(const part of ['.cal','.hero','.tabs','.picks','.fluids','.read','.meals']){const a=root.querySelector(part),b=next.querySelector(part);if(a&&b)a.replaceWith(b)}
 }
 if(!MAMA){
   let autoHide;
