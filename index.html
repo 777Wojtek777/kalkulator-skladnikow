@@ -509,7 +509,7 @@ html{scroll-padding-top:205px}
 .me #vc .journal header button,.me #vc .journal .go{background:none;padding:0}
 .me #vc .journal header button{width:2.5rem;color:var(--muted);font-size:var(--f2)}
 .me #vc .journal .go,.me #vc .journal .line{width:100%;min-height:2.5rem;border-top:1px solid var(--line);border-radius:0;text-align:left}
-.me #vc .journal .go span{margin-left:auto;max-width:66%;text-align:right;font-weight:600}
+.me #vc .journal .go span{margin-left:auto;max-width:76%;text-align:right;font-weight:600}
 .me #vc .journal>.go:first-child{border-top:0}
 .me #vc .journal .go:hover,.me #vc .journal .go:focus-visible,.me #vc .journal .line b{color:var(--have)}
 .me #vc .journal .go b{font-weight:500}
@@ -2747,7 +2747,7 @@ const rhythm=MAMA?null:(()=>{
   }
   function week(kind){
     const from=at(monday(day),'00:00'),n=times(kind).filter(t=>t>=from).length,last=since(kind);
-    return n+'× w tygodniu'+(last?' · '+last:'');
+    return n+'× w tyg.'+(last?' · '+last:'');
   }
   function since(kind){
     const last=times(kind).reduce((a,b)=>Math.max(a,b),0);
@@ -2782,7 +2782,7 @@ const rhythm=MAMA?null:(()=>{
       go('bp',bp?pressure(bp):'')+go('ph',ph?acid(ph):'')+go('bath',week('bath'))+go('wc',since('wc'))+
       go('mood',d.feel||d.dominance||d.drive?'✓':'')+
       go('sleep',d.wake?(d.slept?'Sen '+d.slept+' · ':'')+'Od '+hm(d.wake):'')+go('plan',d.wake?'12 h · '+hm(d.wake+12*hr)+'　16 h · '+hm(d.wake+16*hr):'')+
-      bed+soft('Zapis tylko w tej przeglądarce.');
+      bed+(localStorage.getItem(KEYNAME)?button('phone','<b>Kopiuj link dla telefonu</b>','go')+soft('Wpisy z czatu pojawiają się tu same.'):soft('Zapis tylko w tej przeglądarce.'));
   }
   function sleepNext(){
     const n=read(night());
@@ -2904,6 +2904,11 @@ const rhythm=MAMA?null:(()=>{
     const a=e.target.closest('[data-act]')?.dataset.act;if(!a)return;
     const d=read(day);
     if(a==='close')return hide();
+    if(a==='phone'){
+      navigator.clipboard.writeText(location.origin+location.pathname+'#klucz='+localStorage.getItem(KEYNAME))
+        .then(()=>error('Skopiowane. Otwórz ten link na telefonie.'),()=>error('Nie udało się skopiować.'));
+      return;
+    }
     if(a==='back')return show('home');
     if(a==='bed')return goToBed();
     if(a==='unbed')return stillUp();
@@ -2915,26 +2920,68 @@ const rhythm=MAMA?null:(()=>{
     if(a==='remove'){if(confirm('Usunąć ten wpis?')){d[page].splice(idx,1);storeDay(d,page)}return}
     show(a);
   });
-  // Wpis podyktowany w czacie: przychodzi po znaku # w linku, więc nie trafia na serwer.
+  // Wpisy z czatu leżą w repo w wpisy.enc, zaszyfrowane, bo repo jest publiczne. Klucz zna tylko to urządzenie.
+  const KEYNAME=KEY+'-klucz', DONE=KEY+'-ops';
+  const bytes=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
   function take(){
-    if(!location.hash.startsWith('#rytm='))return;
-    let p;
-    try{p=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(location.hash.slice(6).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))))}catch{return}
+    const m=location.hash.match(/^#klucz=([\w-]{43})$/);
+    if(!m)return;
+    localStorage.setItem(KEYNAME,m[1]);
     history.replaceState(null,'',location.pathname+location.search);
-    if(!/^\d{4}-\d\d-\d\d$/.test(p?.day))return;
-    const d=read(p.day),time=v=>/^([01]\d|2[0-3]):[0-5]\d$/.test(v)?at(p.day,v):0,num=(v,min,max)=>Number.isInteger(v)&&v>=min&&v<=max;
-    const wake=time(p.wake);
-    if(wake&&wake<=Date.now()){d.wake=wake;d.planned=false;if(d.end<wake)d.end=null}
-    for(const e of Array.isArray(p.bp)?p.bp:[]){
-      const t=time(e.at);
-      if(t&&t<=Date.now()&&num(e.sys,50,300)&&num(e.dia,30,200)&&!(d.bp??=[]).some(x=>x.t===t))
-        d.bp.push({t,slot:[0,1,2,3,4].includes(e.slot)?e.slot:4,sys:e.sys,dia:e.dia,pulse:num(e.pulse,30,220)?e.pulse:null,note:String(e.note||'').slice(0,1200)});
+  }
+  function apply(ops){
+    const done=Number(localStorage.getItem(DONE))||0,list=ops.filter(o=>o.n>done).sort((x,y)=>x.n-y.n);
+    if(!list.length)return;
+    const put=(k,v)=>localStorage.setItem(KEY+'-'+k,JSON.stringify(v));
+    const tick=(k,id,on)=>{const set=new Set(readLocal(k,[]));set[on===false?'delete':'add'](id);put(k,[...set])};
+    for(const o of list){
+      const d=read(o.day);
+      if(o.op==='set')put(prefix+o.day,{...d,...o.v});
+      else if(o.op==='add')put(prefix+o.day,{...d,[o.list]:(d[o.list]||[]).filter(e=>e.t!==o.item.t).concat(o.item).sort((x,y)=>x.t-y.t)});
+      else if(o.op==='remove')put(prefix+o.day,{...d,[o.list]:(d[o.list]||[]).filter(e=>e.t!==o.t)});
+      else if(o.op==='supp')tick('supp-day-'+o.day,o.id,o.on);
+      else if(o.op==='porcja')tick('nawod-'+o.day,o.id,o.on);
+      else if(o.op==='week'){
+        const k=suppWeekKey(o.day),week=readLocal(k,{}),set=new Set(week[o.id]||[]),max=SUPP_WEEKLY.find(x=>x.id===o.id)?.slots||0;
+        if(o.on===false)set.delete(Math.max(...set));
+        else{let i=0;while(set.has(i))i++;if(i<max)set.add(i)}
+        put(k,{...week,[o.id]:[...set].sort((x,y)=>x-y)});
+      }
+      else if(o.op==='bor'){put('supp-bor-phase',o.phase);put('supp-bor-start',o.day)}
+      else if(o.op==='train'){
+        let all;try{all=JSON.parse(localStorage.getItem('treningi'))}catch{}
+        all=Array.isArray(all)?all:[];
+        if(o.on===false){const i=all.findLastIndex(x=>dkey(x.at)===o.day);if(i>=0)all.splice(i,1)}
+        else if(!all.some(x=>x.at===o.t))all.push({at:o.t,ms:0});
+        localStorage.setItem('treningi',JSON.stringify(all));
+      }
     }
-    d.bp?.sort((a,b)=>a.t-b.t);
-    if(write(p.day,d)){open=true;day=null}
+    localStorage.setItem(DONE,list.at(-1).n);
+    renderDash();
+    if(open&&page==='home')draw('home');
+  }
+  // fresh: od razu z API GitHuba; co minutę z opublikowanego pliku, który nie ma limitu zapytań.
+  async function inbox(fresh){
+    const secret=localStorage.getItem(KEYNAME);
+    if(!secret)return;
+    try{
+      let text;
+      if(fresh){
+        const r=await fetch(API.replace('dane.json','wpisy.enc')+'?ts='+Date.now(),{headers:tok()?{Authorization:'Bearer '+tok()}:{},cache:'no-store'}).catch(()=>null);
+        if(r?.ok)text=atob((await r.json()).content.replace(/\n/g,''));
+      }
+      if(!text){const f=await fetch('wpisy.enc?ts='+Date.now(),{cache:'no-store'});if(!f.ok)return;text=await f.text()}
+      const raw=bytes(text.trim()),ck=await crypto.subtle.importKey('raw',bytes(secret),'AES-GCM',false,['decrypt']);
+      const data=await crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(0,12)},ck,raw.slice(12));
+      apply(JSON.parse(new TextDecoder().decode(data)).ops);
+      document.title='Dashboard · połączony';
+    }catch(e){console.warn('wpisy.enc',e)}
   }
   take();
-  addEventListener('hashchange',()=>{take();mount()});
+  addEventListener('hashchange',()=>{take();inbox(true)});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)inbox(true)});
+  setTimeout(()=>inbox(true));
+  setInterval(()=>{if(!document.hidden)inbox(false)},60000);
   $('vc').addEventListener('click',e=>{
     const a=e.target.closest('[data-rhythm]')?.dataset.rhythm;if(!a)return;
     day=awake(gSel);
@@ -3222,7 +3269,19 @@ function renderStock(){
   const rowsHtml=info.map(i=>`<div class="st"><div class="n">${SHORT[i.id]||i.d.n}<small>${i.left==null?'stan nieustawiony':'zostało '+u(i.d,i.left)+(i.days!=null?' · ~'+fmt(i.days,1)+' dni':'')}</small></div><input type="number" min="0" step="any" inputmode="decimal" data-sin="${i.id}" placeholder="${nu(i.d)}"><button data-set="${i.id}">ustaw</button></div>`).join('');
   $('vz').innerHTML=`<div class="card"><div class="lbl">Do dokupienia (zapas &lt; ${DNI_ZAPASU} dni)</div>${buyHtml}</div><div class="card"><div class="lbl">Stan w domu – wpisz ile masz i „ustaw"</div>${rowsHtml}</div>`}
 $('vz').addEventListener('click',e=>{const b=e.target.closest('[data-set]');if(!b)return;const id=b.dataset.set,inp=$('vz').querySelector(`[data-sin="${id}"]`),v=parseFloat(inp.value);if(isNaN(v))return;STOCK[id]={g:Math.round(v*fac(byId[id])*100)/100,t:Date.now()};save();renderStock()});
-if(!MAMA)syncPull();
+if(!MAMA){
+  syncPull();
+  // Jedzenie dopisane w czacie pojawia się bez odświeżania.
+  setInterval(async()=>{
+    if(document.hidden)return;
+    try{
+      const f=await fetch('dane.json?ts='+Date.now(),{cache:'no-store'});
+      if(!f.ok)return;
+      merge(await f.json());save();
+      if(!$('vc').hidden&&!$('vc').querySelector('.goal-edit[open]'))renderGoals();
+    }catch{}
+  },60000);
+}
 $('vc').addEventListener('click',async e=>{
   if(!e.target.closest('[data-copy-settings]'))return;
   const panel=e.target.closest('.settings-share'),area=panel.querySelector('textarea'),status=panel.querySelector('output');
