@@ -464,6 +464,22 @@ html{scroll-padding-top:205px}
 .me #vc :is(.portion-tick,[data-supp-day],[data-supp-week])[aria-pressed=true]:before{border-color:var(--have);background:var(--have) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2306120b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8.5l2.75 2.75L12 5.5'/%3E%3C/svg%3E") center/100% no-repeat}
 .me #vc :is(.portion-tick,[data-supp-day])[aria-pressed=true]{color:var(--have)}
 
+/* Jeden panel do zaznaczania: pasek dnia, kwadraciki, jedzenie i płyny, rozdzielone kreską. */
+.me #vc .wakebar{border-radius:var(--r) var(--r) 0 0}
+.me #vc .wakebar .inside[data-done]{color:var(--have)}
+.me #vc .wakebar .meds small{grid-column:1/-1;color:var(--muted);font-size:.75rem;line-height:1rem}
+.me #vc .wakebar+.journal{margin-top:calc(-1 * var(--gap));border-top:1px solid var(--line);border-radius:0}
+.me #vc .touch{margin-top:calc(-1 * var(--gap));gap:0}
+.me #vc .touch>.blk{border-top:1px solid var(--line);border-radius:0}
+.me #vc .touch>.blk:last-child{border-radius:0 0 var(--r) var(--r)}
+.me #vc .walk{border-radius:var(--r) var(--r) 0 0}
+.me #vc .walk+*,.me #trening{margin-top:0}
+@media(min-width:700px){
+  .me #vc .fluids{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:1.25rem}
+  .me #vc .fluid{grid-template-columns:minmax(0,1fr) 1.25rem 1.25rem auto auto;grid-row:1}
+  .me #vc .fluid:first-child{grid-column:1}
+  .me #vc .fluid:last-child{grid-column:2}
+}
 /* Sekcje dnia; płyny i sól jako mały liczniczek. */
 .me #vc h2.zone{margin-top:.375rem;color:var(--muted);font-size:var(--f4);font-weight:400}
 .me #vc .walk button{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:2.75rem;color:var(--ink)}
@@ -2743,15 +2759,17 @@ const rhythm=MAMA?null:(()=>{
   }
   // klucz zapisu, nazwa, co ile dni (brak = bez przypominania)
   const MEDS=[['bup','Bupropion',1],['klo','Klomifen',2],['elv','Elvanse',1]];
+  // Ile z sześciu kwadracików dnia jest już kompletnych.
+  const filled=d=>[new Set((d.bp||[]).filter(e=>[0,1,3].includes(e.slot)).map(e=>e.slot)).size>=3,d.ph?.length,d.bath?.length,d.wc?.length,d.feel||d.dominance||d.drive,d.slept].filter(Boolean).length;
   function bar(){
     const k=awake(gSel),d=read(k),now=gSel===today(),live=d.wake&&!d.end&&now&&d.wake<=Date.now();
     const time=d.wake?(live?elapsed(Date.now()-d.wake):d.end?elapsed(d.end-d.wake):hm(d.wake)):now?'Start':'Ustaw';
     return '<section class="blk wakebar"><button class="wake" data-rhythm="'+(k!==gSel?'home':!d.wake&&now?'start':'sleep')+'"><span>'+(!live&&d.wake&&!d.end?'Pobudka':'Jawa')+'</span><strong class="'+(!d.wake?'start':'')+'">'+time+'</strong></button>'+
-      '<div class="meds">'+MEDS.map(([med,name,every])=>{
+      '<div class="meds"><small>Po wstaniu</small>'+MEDS.map(([med,name,every])=>{
         // Co drugi dzień: nie trzeba, gdy wzięte wczoraj. Przed 29.12.2026 nic nie świeci na czerwono.
         const off=every===2&&!!read(addDays(k,-1))[med],due=!!every&&!off&&k>='2026-12-29';
         return '<button class="med'+(due?' due':off?' off':'')+'" data-rhythm="med" data-med="'+med+'" aria-pressed="'+!!d[med]+'">'+name+'</button>';
-      }).join('')+'</div><button class="inside" data-rhythm="home" aria-expanded="'+open+'">Dzień</button></section>';
+      }).join('')+'</div><button class="inside" data-rhythm="home" aria-expanded="'+open+'"'+(filled(d)===6?' data-done':'')+'>Dzień '+filled(d)+'/6</button></section>';
   }
   const panel=document.createElement('section');
   panel.className='blk journal';panel.setAttribute('aria-label','Dzień');
