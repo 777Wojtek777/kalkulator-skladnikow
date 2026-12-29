@@ -502,10 +502,10 @@ html{scroll-padding-top:205px}
 .me #vc .marks small{margin-left:.375rem;color:var(--muted)}
 .me #vc :is(.sq,[data-supp-week]):before{content:"";flex:none;width:.875rem;height:.875rem;box-sizing:border-box;border:1.25px solid var(--muted);border-radius:.3125rem}
 .me #vc .sq.off{color:var(--muted)}
-.me #vc .marks .tally{display:grid;justify-items:start;gap:0;padding:.25rem 0;line-height:1.25rem;touch-action:manipulation;user-select:none;-webkit-user-select:none}
-.me #vc .tally b{margin-left:.4375rem;font-weight:600}
-.me #vc .tally small{margin:0}
-.me #vc .tally:active b,.me #vc .tally.open small{color:var(--have)}
+.me #vc .marks .tally{display:grid;place-content:center;justify-items:center;gap:0;margin:.25rem 0;padding:.3125rem .25rem;border-radius:.625rem;background:var(--tile);line-height:1.25rem;text-align:center;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.me #vc .tally b{font-weight:600}
+.me #vc .tally span{color:var(--muted)}
+.me #vc .tally:active span,.me #vc .tally.open span{color:var(--have)}
 .me #vc .sq.due{color:#e0645f}
 .me #vc .sq.due:before{border-color:#e0645f}
 .me #vc .sq[aria-pressed=true]{color:var(--have)}
@@ -2440,7 +2440,8 @@ const doneClass=ok=>ok?' class="done"':'';
 function suppLeft(){
   const set=new Set(readLocal('supp-day-'+gSel,[])),start=readLocal('supp-bor-start',null),count=list=>list.filter(s=>set.has(s.id)).length;
   const bor=start&&start<=gSel&&readLocal('supp-bor-phase','take')!=='break'?1:0;
-  const day=[count(SUPP_DAILY_LEFT)+(bor&&set.has('bor')?1:0),SUPP_DAILY_LEFT.length+bor],eve=[count(SUPP_DAILY_RIGHT),SUPP_DAILY_RIGHT.length];
+  const list=SUPP_DAILY_LEFT.filter(s=>s.id!=='b1b6'); // B1 stoi w Rano
+  const day=[count(list)+(bor&&set.has('bor')?1:0),list.length+bor],eve=[count(SUPP_DAILY_RIGHT),SUPP_DAILY_RIGHT.length];
   return {day,eve};
 }
 function suppPanel(){
@@ -2764,6 +2765,8 @@ const rhythm=MAMA?null:(()=>{
   };
   // klucz zapisu, nazwa, co ile dni (brak = bez przypominania)
   const MEDS=[['bup','Bupropion',1],['klo','Klomifen',2],['elv','Elvanse',1]];
+  // Poranna rutyna: same ptaszki, jedzenie wpisuje się osobno.
+  const MORNING=[['jajka','Jajka lub mięso'],['mleko','Mleko']];
   // Pory ciśnienia, które się liczą: na czczo, 3 h i 15–17 h po wstaniu.
   const TIMES=[[0,'Na czczo',0],[1,'Po 3 h',3],[3,'15–17 h',15]];
   // Do której pory należy pomiar: dodatkowe (po 8 h albo o innej godzinie) według godzin jawy.
@@ -2781,8 +2784,8 @@ const rhythm=MAMA?null:(()=>{
   const hours=(k,d)=>gSel===today()&&d.wake&&!d.end&&d.wake<=Date.now()?(Date.now()-d.wake)/hr:null;
   // Jedna pozycja listy: szary czeka, zielony zrobiony, biała ramka ma otwarte okienko.
   const mark=(id,name,on,cls='',sub='')=>'<button type="button" class="'+(cls==='kol2'?'kol2 ':'')+'sq'+(cls&&cls!=='kol2'?' '+cls:'')+(open&&page===id?' open':'')+'" data-rhythm="'+id+'" aria-pressed="'+!!on+'"'+(gSel>TODAY?' disabled':'')+'><span>'+name+(sub?'<small>'+sub+'</small>':'')+'</span></button>';
-  // Same godziny od ostatniego razu, bez dni.
-  const ago=(kind,k)=>{const last=Math.max(0,...times(kind,k));return last?Math.floor((clock(k)-last)/hr)+' h':''};
+  // Same godziny od ostatniego razu, bez dni; licznik nie zależy od wybranego dnia i nie zeruje się z nowym.
+  const ago=kind=>{const last=Math.max(0,...times(kind));return last?Math.floor((Date.now()-last)/hr)+' h':'—'};
   // Odhaczona pozycja znika, chyba że przycisk w rogu pokazuje odhaczone.
   const todo=(on,id,name,cls='',sub='')=>on&&!showDone?'':mark(id,name,on,on&&!/^kol/.test(cls)?'':cls,sub);
   const press=(d,i,cls)=>todo(inPora(d,i).length,'bp:'+TIMES[i][0],'Ciśnienie',cls);
@@ -2795,7 +2798,7 @@ const rhythm=MAMA?null:(()=>{
         (now&&d.wake&&(d.end||dkey(Date.now())>k&&Date.now()-d.wake>=15*hr)?'<button class="fresh" data-rhythm="new">Nowy dzień</button>':'')+'</div>';
     },
     rise(k,d){
-      return '<div class="marks">'+(fresh(k,d)||showDone||open&&page==='notes'&&day===k?mark('notes','Samopoczucie',felt(d)):'')+todo(d.walk?.length,'walk','Spacer')+todo(slept(d),'sen','Sen')+press(d,0)+MEDS.map(([med,name,every])=>{
+      return '<div class="marks">'+(fresh(k,d)||showDone||open&&page==='notes'&&day===k?mark('notes','Samopoczucie',felt(d)):'')+todo(d.sok,'med:sok','Sok z solą')+todo(d.walk?.length,'walk',NAMES.walk)+MORNING.map(([id,name])=>todo(d[id],'med:'+id,name)).join('')+suppPanel().day.b1b6+todo(slept(d),'sen','Sen')+press(d,0)+MEDS.map(([med,name,every])=>{
         // Co drugi dzień: nie trzeba, gdy wzięte wczoraj. Przed 29.12.2026 nic nie świeci na czerwono.
         const off=every===2&&!!read(addDays(k,-1))[med],due=!off&&k>='2026-12-29';
         return todo(d[med],'med:'+med,name,due?'due':off?'off':'');
@@ -2806,7 +2809,7 @@ const rhythm=MAMA?null:(()=>{
     },
     // Prysznic i Kupa: zawsze widoczne liczniki; klik dodaje raz, dwuklik pokazuje razy z tego dnia.
     tally(k,d){
-      return '<div class="marks">'+['bath','wc'].map(id=>'<button type="button" class="tally'+(open&&page===id?' open':'')+'" data-tally="'+id+'" aria-keyshortcuts="ArrowDown"'+(k>TODAY?' disabled':'')+'><span>'+NAMES[id]+'<b>'+(ago(id,k)||'—')+'</b></span><small>'+(d[id]||[]).length+'×</small></button>').join('')+'</div>';
+      return '<div class="marks">'+['bath','wc'].map(id=>'<button type="button" class="tally'+(open&&page===id?' open':'')+'" data-tally="'+id+'" aria-keyshortcuts="ArrowDown"'+(k>TODAY?' disabled':'')+'><b>'+NAMES[id]+'</b><span>'+ago(id)+(d[id]?.length?' · '+d[id].length+'×':'')+'</span></button>').join('')+'</div>';
     },
     bed(k,d){
       return '<div class="marks two">'+suppPanel().eve+press(d,2,'kol2')+'</div>';
@@ -2821,7 +2824,7 @@ const rhythm=MAMA?null:(()=>{
   function ready(i){
     const k=gSel,d=read(k),off=!!read(addDays(k,-1)).klo,eve=suppLeft().eve;
     return !![
-      ()=>(felt(d)||!fresh(k,d))&&d.walk?.length&&slept(d)&&inPora(d,0).length&&MEDS.every(([med,,every])=>d[med]||every===2&&off),
+      ()=>(felt(d)||!fresh(k,d))&&d.sok&&d.walk?.length&&MORNING.every(([id])=>d[id])&&readLocal('supp-day-'+k,[]).includes('b1b6')&&slept(d)&&inPora(d,0).length&&MEDS.every(([med,,every])=>d[med]||every===2&&off),
       ()=>inPora(d,1).length&&d.ph?.length,
       ()=>inPora(d,2).length&&eve[0]>=eve[1]
     ][i]();
@@ -2875,14 +2878,8 @@ const rhythm=MAMA?null:(()=>{
   const button=(act,txt,cls='')=>'<button type="button" class="'+cls+'" data-act="'+act+'">'+txt+'</button>';
   const line=(a,b)=>'<div class="line"><span>'+a+'</span><b>'+b+'</b></div>';
   const form=(s,title='Zapisz')=>'<form class="stack" autocomplete="off">'+s+'<button class="primary">'+title+'</button><div role="status" class="note"></div></form>';
-  function times(kind,k0=day){
-    const all=[];
-    for(const name of Object.keys(localStorage))if(name.startsWith(key(''))){
-      const k=name.slice(key('').length);
-      if(k<=k0)for(const e of read(k)[kind]||[])if(e.t<=clock(k0))all.push(e.t);
-    }
-    return all;
-  }
+  // Wszystkie razy ze wszystkich dni.
+  const times=kind=>Object.keys(localStorage).filter(n=>n.startsWith(key(''))).flatMap(n=>(read(n.slice(key('').length))[kind]||[]).map(e=>e.t)).filter(t=>t<=Date.now());
   function thresholds(d){
     if(!d.wake)return '';
     const t=h=>dated(d.wake+h*hr,day);
@@ -2899,7 +2896,7 @@ const rhythm=MAMA?null:(()=>{
   const acid=e=>e.ph.toLocaleString('pl-PL');
 
   /* ----- Archiwum: odznaczony wpis znika z dnia, ale nigdy nie przepada. ----- */
-  const NAMES={bp:'Ciśnienie',ph:'pH',bath:'Prysznic',wc:'Kupa',walk:'Spacer',sen:'Sen',notes:'Samopoczucie',mood:'Samopoczucie',bed:'Idę spać',wake:'Pobudka',train:'Trening',p1:'Kreatyna 1',p2:'Kreatyna 2'};
+  const NAMES={bp:'Ciśnienie',ph:'pH',bath:'Prysznic',wc:'Kupa',walk:'Spacer 10 min',sen:'Sen',notes:'Samopoczucie',mood:'Samopoczucie',bed:'Idę spać',wake:'Pobudka',train:'Trening',p1:'Kreatyna 1',p2:'Kreatyna 2'};
   const FIELDS={sen:['slept','bed','night','morning'],mood:['feel','drive','dominance'],wake:['wake','planned']};
   const LISTS=['bp','ph','bath','wc','walk','notes'];
   const archived=()=>{const a=readLocal('archiwum',[]);return Array.isArray(a)?a:[]};
@@ -3338,9 +3335,9 @@ function paintDash(){
     const done=readLocal('nawod-'+gSel,[]),supp=suppPanel(),left=suppLeft().day;
     // Ptaszek dolicza 250 ml i 7,5 g soli.
     const portion=(id,name)=>done.includes(id)&&!showDone?'':`<button type="button" class="sq" data-porcja="${id}" aria-pressed="${done.includes(id)}" ${locked}><span>${name}</span></button>`;
-    // Lewa kolumna: B1, K2, Selen i jod, Izotek, Kreatyna 1. Reszta po prawej, Bor na samym dole.
-    const all={...supp.day,p1:portion('p1','Kreatyna 1'),p2:portion('p2','Kreatyna 2')},left5=['b1b6','k2mk4','selen','izotek','p1'],right=Object.keys(all).filter(id=>!left5.includes(id)&&id!=='bor').concat('bor');
-    const side=(ids,c)=>ids.map(id=>all[id].replace('class="','class="'+c+' ')).join(''),daily=side(left5,'kol1')+side(right,'kol2'),walk=rhythm.part('walk');
+    // Lewa kolumna: K2, Selen i jod, Izotek, Kreatyna 1; B1 stoi w Rano. Reszta po prawej, Bor na samym dole.
+    const all={...supp.day,p1:portion('p1','Kreatyna 1'),p2:portion('p2','Kreatyna 2')},left4=['k2mk4','selen','izotek','p1'],right=Object.keys(all).filter(id=>!left4.includes(id)&&id!=='bor'&&id!=='b1b6').concat('bor');
+    const side=(ids,c)=>ids.map(id=>all[id].replace('class="','class="'+c+' ')).join(''),daily=side(left4,'kol1')+side(right,'kol2'),walk=rhythm.part('walk');
     return `<div class="blk path">
       ${rhythm.part('top')}
       ${rhythm.stops([rhythm.part('rise'),rhythm.part('day')+rhythm.part('tally')+(daily?`<div class="group"><h2${doneClass(left[0]>=left[1]&&done.includes('p1')&&done.includes('p2'))}>Suplementy</h2><div class="marks two">${daily}</div></div>`:''),rhythm.part('bed')])}
