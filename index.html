@@ -3193,7 +3193,10 @@ const rhythm=MAMA?null:(()=>{
       if(o.op==='train'&&o.on!==false&&gone.some(x=>x.kind==='train'&&x.data.some(e=>e.at===o.t)))continue;
       if(o.op==='set')for(const x of gone)for(const n of FIELDS[x.kind]||(x.kind==='bed'?(x.data.endDay===o.day?['end']:['bed','wake','planned']):[]))delete o.v[n];
       if(o.op==='set')put(prefix+o.day,{...d,...o.v});
-      else if(o.op==='add')put(prefix+o.day,{...d,[o.list]:(d[o.list]||[]).filter(e=>e.t!==o.item.t).concat(o.item).sort((x,y)=>x.t-y.t)});
+      else if(o.op==='add'){
+        const old=(d[o.list]||[]).find(e=>e.t===o.item.t),item=old?.text&&!o.item.text?{...o.item,text:old.text}:o.item; // opis dopisany w aplikacji zostaje
+        put(prefix+o.day,{...d,[o.list]:(d[o.list]||[]).filter(e=>e.t!==item.t).concat(item).sort((x,y)=>x.t-y.t)});
+      }
       else if(o.op==='remove'){
         const x=(d[o.list]||[]).filter(e=>e.t===o.t);if(x.length&&!archive(o.list,o.day,x))continue;
         put(prefix+o.day,{...d,[o.list]:(d[o.list]||[]).filter(e=>e.t!==o.t)});
