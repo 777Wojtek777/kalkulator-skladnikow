@@ -495,7 +495,7 @@ html{scroll-padding-top:205px}
 .me #vc .stop>h3.now:before{background:var(--ink);box-shadow:0 0 0 .1875rem var(--track)}
 .me #vc .stop>h3.done:before{background:var(--have);box-shadow:none}
 .me #vc .group{padding-top:.375rem}
-.me #vc .cycles{padding-left:1.25rem}
+.me #vc .supps{padding-block:.25rem .5rem}
 .me #vc .cycles.wait h2 button{color:#d9b168}
 .me .marks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1rem}
 .me #vc .marks button{display:flex;align-items:center;gap:.4375rem;min-height:1.625rem;text-align:left;color:var(--ink)}
@@ -523,7 +523,7 @@ html{scroll-padding-top:205px}
 .me #vc .cyc.done{color:var(--have)}
 .me .sup-dots{display:flex}
 .me #vc [data-supp-week]{display:grid;place-items:center start;width:1.375rem;height:1.625rem}
-.me .path output:empty{display:none}
+.me .supps output:empty{display:none}
 /* Spacer i trening w jednym pasku. */
 .me #vc .walk{order:1;padding-block:0}
 .me #vc .walk .marks button{min-height:2.25rem}
@@ -571,6 +571,9 @@ html{scroll-padding-top:205px}
 .me #vc .endbar>button{width:100%;min-height:2.25rem;border-radius:var(--r);background:var(--tile);color:var(--ink);font-weight:600}
 .me #vc .endbar>button[aria-pressed=true]{background:none;box-shadow:inset 0 0 0 1.5px var(--have);color:var(--have)}
 .me .marks.two{grid-auto-flow:row dense}
+.me #vc .marks :is(.kol0,.gap){grid-column:1/-1}
+.me .marks .gap{height:.375rem}
+.me .marks .gap:first-child{display:none}
 .me #vc .marks .kol1{grid-column:1}
 .me #vc .marks .kol2{grid-column:2}
 .me #vc .journal .line em{color:var(--muted);font-style:normal}
@@ -2423,7 +2426,8 @@ const SUPP_DAILY_RIGHT=[
 ];
 const SUPP_WEEKLY=[
   {id:'d3',label:'D3',slots:2},
-  {id:'eb5',label:'E i B5',slots:5},
+  {id:'e',label:'E',slots:5},
+  {id:'b5',label:'B5',slots:5},
   {id:'cynk',label:'Cynk i C',slots:4},
   {id:'omega3',label:'Omega 3',slots:3}
 ];
@@ -2435,6 +2439,13 @@ function suppWeekKey(dateStr){
 // Podgląd całości na czas oglądania przez Wojtka; false: odhaczone i cykliczne startują schowane.
 const SHOW_ALL=true;
 let showDone=SHOW_ALL,cyclesOpen=SHOW_ALL;
+// Tygodniowe ptaszki; wspólny zapis E i B5 (eb5) sprzed rozdzielenia należy do obu.
+function suppWeek(dateStr){
+  const {eb5,...week}=readLocal(suppWeekKey(dateStr),{});
+  if(Array.isArray(eb5))for(const id of ['e','b5'])week[id]=[...new Set([...(week[id]||[]),...eb5])].sort((a,b)=>a-b);
+  return week;
+}
+const suppToday=k=>readLocal('cykl-'+k,[]).flatMap(id=>id==='eb5'?['e','b5']:id);
 const doneClass=ok=>ok?' class="done"':'';
 // Codzienne suplementy wybranego dnia; Bor liczy się tylko w trakcie brania.
 function suppLeft(){
@@ -2447,11 +2458,11 @@ function suppLeft(){
 function suppPanel(){
   if(MAMA)return '';
   const dayDone=readLocal('supp-day-'+gSel,[]);
-  const weekDone=readLocal(suppWeekKey(gSel),{});
+  const weekDone=suppWeek(gSel);
   const borPhase=readLocal('supp-bor-phase','take')==='break'?'break':'take';
   const locked=gSel>TODAY;
   const dayBtn=s=>dayDone.includes(s.id)&&!showDone?'':`<button type="button" class="sq" data-supp-day="${s.id}" aria-pressed="${dayDone.includes(s.id)}" ${locked?'disabled':''}><span>${s.label}</span></button>`;
-  const today=readLocal('cykl-'+gSel,[]);
+  const today=suppToday(gSel);
   const weeklyHtml=SUPP_WEEKLY.map(s=>{
     const arr=Array.isArray(weekDone[s.id])?weekDone[s.id]:[];
     const dots=Array.from({length:s.slots},(_,i)=>{
@@ -2466,7 +2477,7 @@ function suppPanel(){
   const phaseText=borDays>0?(borPhase==='break'?'przerwa ':'')+borDays+'/'+(borPhase==='break'?7:14):'start';
   const borHtml=dayDone.includes('bor')&&!showDone?'':`<div class="sup-bor-row">${dayBtn({id:'bor',label:'Bor'})}<button type="button" class="sup-phase" data-bor-phase="${borDays>0&&borPhase==='take'?'break':'take'}" aria-label="Bor: ${phaseText}, zmień etap">${phaseText}</button></div>`;
   const weekLeft=SUPP_WEEKLY.some(s=>(weekDone[s.id]||[]).length<s.slots&&!today.includes(s.id));
-  return {day:Object.fromEntries([...SUPP_DAILY_LEFT.map(s=>[s.id,dayBtn(s)]),['bor',borHtml]]),eve:SUPP_DAILY_RIGHT.map(dayBtn).join(''),week:weeklyHtml+'<output role="status"></output>',weekLeft};
+  return {day:Object.fromEntries([...SUPP_DAILY_LEFT.map(s=>[s.id,dayBtn(s)]),['bor',borHtml]]),eve:SUPP_DAILY_RIGHT.map(dayBtn).join(''),week:weeklyHtml,weekLeft};
 }
 $('vc').addEventListener('click',e=>{
   if(MAMA)return;
@@ -2484,7 +2495,7 @@ $('vc').addEventListener('click',e=>{
   }
   const phaseBtn=e.target.closest('[data-bor-phase]');
   if(phaseBtn){
-    const panel=phaseBtn.closest('.path'),was=readLocal('supp-bor-phase','take'),phase=phaseBtn.dataset.borPhase==='break'?'break':'take';
+    const panel=phaseBtn.closest('.supps'),was=readLocal('supp-bor-phase','take'),phase=phaseBtn.dataset.borPhase==='break'?'break':'take';
     try{
       if(phase!==was||!readLocal('supp-bor-start',null))localStorage.setItem(KEY+'-supp-bor-start',JSON.stringify(TODAY));
       localStorage.setItem(KEY+'-supp-bor-phase',JSON.stringify(phase));
@@ -2798,7 +2809,7 @@ const rhythm=MAMA?null:(()=>{
         (now&&d.wake&&(d.end||dkey(Date.now())>k&&Date.now()-d.wake>=15*hr)?'<button class="fresh" data-rhythm="new">Nowy dzień</button>':'')+'</div>';
     },
     rise(k,d){
-      return '<div class="marks">'+(fresh(k,d)||showDone||open&&page==='notes'&&day===k?mark('notes','Samopoczucie',felt(d)):'')+todo(d.sok,'med:sok','Sok z solą')+todo(d.walk?.length,'walk',NAMES.walk)+MORNING.map(([id,name])=>todo(d[id],'med:'+id,name)).join('')+suppPanel().day.b1b6+todo(slept(d),'sen','Sen')+press(d,0)+MEDS.map(([med,name,every])=>{
+      return '<div class="marks">'+(fresh(k,d)||showDone||open&&page==='notes'&&day===k?mark('notes','Samopoczucie',felt(d),'kol0',(d.notes||[]).map(e=>sinceWake(e.t,d)).join(' · ')):'')+todo(d.sok,'med:sok','Sok z solą','kol0')+todo(d.walk?.length,'walk',NAMES.walk,'kol0')+MORNING.map(([id,name])=>todo(d[id],'med:'+id,name,'kol0')).join('')+suppPanel().day.b1b6.replace('class="','class="kol0 ')+'<i class="gap"></i>'+todo(slept(d),'sen','Sen')+press(d,0)+MEDS.map(([med,name,every])=>{
         // Co drugi dzień: nie trzeba, gdy wzięte wczoraj. Przed 29.12.2026 nic nie świeci na czerwono.
         const off=every===2&&!!read(addDays(k,-1))[med],due=!off&&k>='2026-12-29';
         return todo(d[med],'med:'+med,name,due?'due':off?'off':'');
@@ -2825,7 +2836,7 @@ const rhythm=MAMA?null:(()=>{
     const k=gSel,d=read(k),off=!!read(addDays(k,-1)).klo,eve=suppLeft().eve;
     return !![
       ()=>(felt(d)||!fresh(k,d))&&d.sok&&d.walk?.length&&MORNING.every(([id])=>d[id])&&readLocal('supp-day-'+k,[]).includes('b1b6')&&slept(d)&&inPora(d,0).length&&MEDS.every(([med,,every])=>d[med]||every===2&&off),
-      ()=>inPora(d,1).length&&d.ph?.length,
+      ()=>inPora(d,1).length&&d.ph?.length&&['p1','p2'].every(p=>readLocal('nawod-'+k,[]).includes(p)),
       ()=>inPora(d,2).length&&eve[0]>=eve[1]
     ][i]();
   }
@@ -3065,7 +3076,8 @@ const rhythm=MAMA?null:(()=>{
     if(!open||gSel!==day||!row||seen&&!filled(page)){open=false;return panel.remove()}
     const list=row.closest('.marks');
     if(list?.matches('.two'))list.append(panel);
-    else if(list){const all=[...list.children].filter(x=>x!==panel),i=all.indexOf(row);(all[i-i%2+1]||all.at(-1)).after(panel)}
+    else if(row.matches('.kol0'))row.after(panel);
+    else if(list){const all=[...list.children].filter(x=>x!==panel&&!x.matches('.kol0,.gap')),i=all.indexOf(row);(all[i-i%2+1]||all.at(-1)).after(panel)}
     else row.closest('[data-part]').append(panel);
     focused?.focus({preventScroll:true});
   }
@@ -3074,6 +3086,7 @@ const rhythm=MAMA?null:(()=>{
     page=id;open=true;adding=add;seen=!add&&filled(id);panel.innerHTML=content();panel.setAttribute('aria-label',NAMES[id.split(':')[0]]||'Plan');
     refresh();mount();
     if(!seen)panel.querySelector('input,textarea')?.focus({preventScroll:true});
+    else if(id==='notes'&&active())panel.querySelector('textarea').focus({preventScroll:true});
     panel.scrollIntoView({block:'nearest'});
   }
   function hide(){open=false;panel.remove();refresh()}
@@ -3085,6 +3098,10 @@ const rhythm=MAMA?null:(()=>{
     // Pobudka ma sekundy, pole nie: ta sama minuta to jeszcze ten dzień.
     return !d.wake||t>=d.wake?t:t+60000>d.wake?d.wake:at(addDays(day,1),v);
   }
+  panel.addEventListener('keydown',e=>{
+    if(e.key!=='Enter'||e.shiftKey||e.isComposing||page!=='notes'||e.target.name!=='text'||!matchMedia('(pointer:fine)').matches)return;
+    e.preventDefault();e.target.form.requestSubmit();
+  });
   panel.addEventListener('submit',e=>{
     e.preventDefault();
     const v=Object.fromEntries(new FormData(e.target)),d=read(day),[kind,sub]=page.split(':'),t=moment(d,v.at);
@@ -3177,11 +3194,15 @@ const rhythm=MAMA?null:(()=>{
       else if(o.op==='supp')tick('supp-day-'+o.day,o.id,o.on);
       else if(o.op==='porcja')tick('nawod-'+o.day,o.id,o.on);
       else if(o.op==='week'){
-        const k=suppWeekKey(o.day),week=readLocal(k,{}),set=new Set(week[o.id]||[]),max=SUPP_WEEKLY.find(x=>x.id===o.id)?.slots||0,on=readLocal('cykl-'+o.day,[]);
-        if(o.on===false){set.delete(Math.max(...set));if(on.includes(o.id))on.splice(on.indexOf(o.id),1)}
-        else{let i=0;while(set.has(i))i++;if(i<max){set.add(i);on.push(o.id)}}
+        const k=suppWeekKey(o.day),week=suppWeek(o.day),on=suppToday(o.day);
+        for(const id of o.id==='eb5'?['e','b5']:[o.id]){
+          const set=new Set(week[id]||[]),max=SUPP_WEEKLY.find(x=>x.id===id)?.slots||0;
+          if(o.on===false){set.delete(Math.max(...set));if(on.includes(id))on.splice(on.indexOf(id),1)}
+          else{let i=0;while(set.has(i))i++;if(i<max){set.add(i);on.push(id)}}
+          week[id]=[...set].sort((x,y)=>x-y);
+        }
         put('cykl-'+o.day,on);
-        put(k,{...week,[o.id]:[...set].sort((x,y)=>x-y)});
+        put(k,week);
       }
       else if(o.op==='bor'){put('supp-bor-phase',o.phase);put('supp-bor-start',o.day)}
       else if(o.op==='train'){
@@ -3257,7 +3278,7 @@ function toggleSupp(id){
   localStorage.setItem(KEY+'-'+key,JSON.stringify([...set]));renderDash();
 }
 function toggleWeek(id,slot){
-  const key=suppWeekKey(gSel),data=readLocal(key,{}),set=new Set(Array.isArray(data[id])?data[id]:[]),today=readLocal('cykl-'+gSel,[]);
+  const key=suppWeekKey(gSel),data=suppWeek(gSel),set=new Set(data[id]||[]),today=suppToday(gSel);
   if(!set.delete(slot)){set.add(slot);today.push(id)}
   else if(today.includes(id))today.splice(today.indexOf(id),1);
   localStorage.setItem(KEY+'-cykl-'+gSel,JSON.stringify(today)); // zaznaczone dziś znika do następnego dnia
@@ -3299,9 +3320,9 @@ function restorePortion(id,k,data){
 }
 // Zakładka zielona, gdy wszystko w niej gotowe.
 function paintTabs(root=$('vc')){
-  const log=LOG[gSel]||[],supp=suppLeft().day,ticks=readLocal('nawod-'+gSel,[]);
-  const ready={num:kcalDay(gSel).ok&&TEN.every(n=>!n.goal||measure(log,n).ok)&&DAILY.every(x=>goalMet(log,x))&&waterOf(log)>=WATER_GOAL&&vOf(log,'sol')>=SALT_GOAL,
-    do:rhythm.ready()&&supp[0]>=supp[1]&&['p1','p2'].every(p=>ticks.includes(p))};
+  const log=LOG[gSel]||[],supp=suppLeft().day;
+  const ready={num:supp[0]>=supp[1]&&kcalDay(gSel).ok&&TEN.every(n=>!n.goal||measure(log,n).ok)&&DAILY.every(x=>goalMet(log,x))&&waterOf(log)>=WATER_GOAL&&vOf(log,'sol')>=SALT_GOAL,
+    do:rhythm.ready()};
   for(const b of root.querySelectorAll('[data-tab]')){b.classList.toggle('done',ready[b.dataset.tab]);b.setAttribute('aria-selected',b.dataset.tab===view)}
 }
 function paintDash(){
@@ -3324,24 +3345,29 @@ function paintDash(){
   // Nagłówek z „⌄” pokazuje i chowa szczegóły: cele, jednostki i resztę witamin.
   const more=(title,ok)=>`<h2${doneClass(ok)}><button type="button" data-more-info aria-expanded="${document.documentElement.classList.contains('full')}">${title}</button></h2>`;
   const stat=n=>{const x=measure(log,n);return `<li class="stat"><span>${n.name}</span>${figures(x.value,x.goal,x.ok)}${n.goal?meterBar(x.share||0,x.ok):''}</li>`};
+  // Lewa kolumna: K2, Selen i jod, Izotek. Prawa: B2 i B6, Wit. C, na samym dole Bor. B1, Kreatyny i Magnez stoją w „Do odhaczenia”.
+  const supplements=()=>{
+    const supp=suppPanel(),left=suppLeft().day,side=(ids,c)=>ids.map(id=>supp.day[id].replace('class="','class="'+c+' ')).join('');
+    const daily=side(['k2mk4','selen','izotek'],'kol1')+side(['b2','c','bor'],'kol2');
+    return `<section class="blk supps">${daily?`<div class="group"><h2${doneClass(left[0]>=left[1])}>Suplementy</h2><div class="marks two">${daily}</div></div>`:''}
+    <div class="group cycles${supp.weekLeft?' wait':''}"><h2><button type="button" data-cycles aria-expanded="${cyclesOpen}">Tydzień</button></h2>${cyclesOpen?supp.week:''}</div><output role="status"></output></section>`;
+  };
   const counters=()=>{
     const [minPanel,vitPanel]=MAIN.map(([title,list],i)=>`<section>${more(title,list.every(n=>!n.goal||measure(log,n).ok))}<ul>${list.map(stat).join('')}</ul>${i?`<ul class="dt">${MORE_VITS.map(stat).join('')}</ul>`:''}</section>`);
     return `<section class="hero"><p class="energy"><b${day.ok?' class="ok"':''}>${plain(Math.round(day.kcal))}</b> <em>/${KCAL_GOAL}</em> kcal</p><dl class="macros">${facts}</dl>${meterBar(day.share,day.ok)}</section>
     <section class="blk food">${goalList(log)}${fluids}</section>
+    ${supplements()}
     <div class="read">${minPanel}${vitPanel}</div>
     ${foodList(log)}`;
   };
   const todo=()=>{
-    const done=readLocal('nawod-'+gSel,[]),supp=suppPanel(),left=suppLeft().day;
+    const done=readLocal('nawod-'+gSel,[]);
     // Ptaszek dolicza 250 ml i 7,5 g soli.
     const portion=(id,name)=>done.includes(id)&&!showDone?'':`<button type="button" class="sq" data-porcja="${id}" aria-pressed="${done.includes(id)}" ${locked}><span>${name}</span></button>`;
-    // Lewa kolumna: K2, Selen i jod, Izotek, Kreatyna 1; B1 stoi w Rano. Reszta po prawej, Bor na samym dole.
-    const all={...supp.day,p1:portion('p1','Kreatyna 1'),p2:portion('p2','Kreatyna 2')},left4=['k2mk4','selen','izotek','p1'],right=Object.keys(all).filter(id=>!left4.includes(id)&&id!=='bor'&&id!=='b1b6').concat('bor');
-    const side=(ids,c)=>ids.map(id=>all[id].replace('class="','class="'+c+' ')).join(''),daily=side(left4,'kol1')+side(right,'kol2'),walk=rhythm.part('walk');
+    const portions=portion('p1','Kreatyna 1')+portion('p2','Kreatyna 2'),walk=rhythm.part('walk');
     return `<div class="blk path">
       ${rhythm.part('top')}
-      ${rhythm.stops([rhythm.part('rise'),rhythm.part('day')+rhythm.part('tally')+(daily?`<div class="group"><h2${doneClass(left[0]>=left[1]&&done.includes('p1')&&done.includes('p2'))}>Suplementy</h2><div class="marks two">${daily}</div></div>`:''),rhythm.part('bed')])}
-      <div class="group cycles${supp.weekLeft?' wait':''}"><h2><button type="button" data-cycles aria-expanded="${cyclesOpen}">Tydzień</button></h2>${cyclesOpen?supp.week:''}</div>
+      ${rhythm.stops([rhythm.part('rise'),rhythm.part('day')+rhythm.part('tally')+(portions?`<div class="marks">${portions}</div>`:''),rhythm.part('bed')])}
     </div>
     ${rhythm.part('end')}
     ${rhythm.alive(walk)?`<section class="blk walk" aria-label="Ruch">${walk}</section>`:''}`;
@@ -3352,7 +3378,7 @@ function paintDash(){
   const next=document.createElement('div');
   next.innerHTML=`
     <div class="dash">
-    <header class="cal"><button class="arrow" data-week="-1" aria-label="Poprzedni tydzień">‹</button><h1>${weekRange(weekMon)}</h1><button class="arrow" data-week="1" aria-label="Następny tydzień" ${weekMon>=monday(TODAY)?'disabled':''}>›</button><button type="button" class="undo" data-done aria-label="Pokaż odhaczone" aria-pressed="${showDone&&view==='do'}"></button><nav class="week-days" aria-label="Dni">${weekDays(weekMon)}</nav></header>
+    <header class="cal"><button class="arrow" data-week="-1" aria-label="Poprzedni tydzień">‹</button><h1>${weekRange(weekMon)}</h1><button class="arrow" data-week="1" aria-label="Następny tydzień" ${weekMon>=monday(TODAY)?'disabled':''}>›</button><button type="button" class="undo" data-done aria-label="Pokaż odhaczone" aria-pressed="${showDone}"></button><nav class="week-days" aria-label="Dni">${weekDays(weekMon)}</nav></header>
     <div class="tabs" role="tablist"><button type="button" role="tab" data-tab="num">Liczniki</button><button type="button" role="tab" data-tab="do">Do odhaczenia</button></div>
     ${view==='num'?counters():todo()}
     </div>`;
@@ -3407,10 +3433,7 @@ if(!MAMA){
     const t=e.target.closest('[data-tab]');
     if(t){view=t.dataset.tab;try{localStorage.setItem(KEY+'-widok',JSON.stringify(view))}catch{}renderDash();dispatchEvent(new Event('resize'));return} // pasek treningu od razu bierze swoją wysokość
     if(e.target.closest('[data-done]')){
-      // Z Liczników prowadzi od razu do odhaczonych.
-      if(view==='do')showDone=!showDone;
-      else{showDone=true;view='do';try{localStorage.setItem(KEY+'-widok','"do"')}catch{}dispatchEvent(new Event('resize'))}
-      renderDash();return;
+      showDone=!showDone;      renderDash();return;
     }
     if(e.target.closest('[data-cycles]')){cyclesOpen=!cyclesOpen;renderDash();return}
     if(e.target.closest('[data-more-info]')){
