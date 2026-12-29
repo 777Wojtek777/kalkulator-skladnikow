@@ -417,6 +417,13 @@ html{scroll-padding-top:205px}
 .me .day-tile.trained:after{content:"";position:absolute;right:.375rem;bottom:.3125rem;width:.875rem;height:.875rem;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffca53' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M2 10v4M6 6v12M18 6v12M22 10v4M6 12h12'/%3E%3C/svg%3E") center/contain no-repeat}
 .me .day-tile.trained.ok:after{filter:brightness(0)}
 
+/* Szczegóły (cele, jednostki, dawki) widać dopiero po kliknięciu nagłówka. */
+.me:not(.full) #vc .dt{display:none}
+.me #vc [data-more-info]{display:flex;align-items:center;gap:.5rem}
+.me #vc [data-more-info]:after,.me #vc .meals>summary:after{content:"";width:.375rem;height:.375rem;margin:0 .125rem .1875rem;border:solid var(--muted);border-width:0 1.5px 1.5px 0;transform:none;rotate:45deg}
+.me #vc .meals>summary:before,.me #vc .meals>summary::marker{content:none}
+.me #vc :is([data-more-info][aria-expanded=true],.meals[open]>summary):after{transform:none;rotate:225deg;margin-bottom:-.125rem}
+
 /* Kalorie i makro */
 .me .hero{display:flex;flex-wrap:wrap;align-items:last baseline;justify-content:space-between;gap:.625rem 1rem;padding:.625rem 0 .5rem}
 .me #vc .energy b{margin-left:-.03em;color:var(--ink);font-size:var(--f1);font-weight:600;line-height:2.25rem;letter-spacing:-.04em}
@@ -434,131 +441,95 @@ html{scroll-padding-top:205px}
 .me #vc .macros dd:has([aria-expanded=true])+.pop{display:block}
 .me .hero>.bar{flex:none;width:100%}
 
-/* Do klikania: jedzenie, suplementy, płyny, sól */
-.me .tabs{display:grid;grid-template-columns:1fr 1fr;gap:.25rem;margin:0 -.375rem;padding:.1875rem;border-radius:.625rem;background:var(--paper)}
-.me #vc .tabs button{height:1.75rem;border-radius:.4375rem}
-.me #vc .tabs button[aria-selected=true]{background:var(--tile)}
-.me :is(.goal,.fluid){display:grid;grid-template-columns:minmax(0,1fr) var(--btn) var(--btn) var(--val) var(--aim);align-items:center;column-gap:.25rem}
-.me #vc .goal{padding-top:.5625rem}
-.me .goal>span:first-child{grid-column:1/3}
-.me .goal>[data-more]{grid-column:3}
-.me :is(.goal,.fluid)>.val{grid-column:4}
-.me .goal>[data-fill]{grid-column:1/-1;margin-top:.1875rem}
+/* Dwie zakładki */
+.me .tabs{display:grid;grid-template-columns:1fr 1fr;gap:.25rem;padding:.1875rem;border-radius:var(--r);background:var(--card)}
+.me #vc .tabs button{height:2.25rem;border-radius:.5625rem;color:var(--muted)}
+.me #vc .tabs button[aria-selected=true]{background:var(--tile);color:var(--ink)}
+.me #vc .tabs button.done{color:var(--have)}
+.me .w{display:grid;grid-template-columns:minmax(0,1fr);row-gap:var(--gap)}
+.me :is(#vc,.dash){display:contents}
+.me #trening{order:2}
+.me #sync{order:3}
+.me[data-view=num] #trening{display:none}
+
+/* Liczniki: jedzenie z suwakami, płyny i sól */
+.me .food{display:grid;gap:.6875rem;padding-block:.75rem}
+.me .goals{display:grid;gap:.6875rem}
+.me .goal{display:grid;grid-template-columns:minmax(0,1fr) var(--btn) auto auto;align-items:center}
+.me .goal>span:first-child{grid-column:1}
+.me .goal>[data-more]{grid-column:2}
+.me .goal>.val{grid-column:3}
+.me .goal>.aim,.me .fluid>.aim{color:var(--muted)}
+.me #vc :is(.goal,.fluid)>.aim em{color:var(--muted)}
+.me .goal>[data-fill]{grid-column:1/-1;margin-top:.25rem}
 .me #vc :is([data-more],[data-step]){height:1.25rem;color:var(--ink);font-size:var(--f2);font-weight:300;line-height:1.25rem}
 .me [data-fill] .bar{cursor:ew-resize;touch-action:pan-y}
 .me [data-fill] .bar i{position:absolute;inset:-.3125rem 0 -.5rem}
 .me.filling,.me.filling *{cursor:ew-resize!important;user-select:none}
-.me .fluids{display:grid;gap:0;padding-block:.3125rem}
-.me #vc .fluid h2{line-height:1.125rem}
-.me #vc .fluid [data-step]{font-size:var(--f3);font-weight:400;line-height:1.125rem}
-.me #vc .fluids .portion-tick:before{width:.8125rem;height:.8125rem;border-radius:.2rem;border-width:1px}
-.me #vc .portion-tick small{color:var(--muted)}
-.me .fluid{height:1.5rem}
-.me #vc .fluid [data-step]{height:1.5rem}
-.me #vc .portion-tick{height:1.375rem}
-.me #vc .portion-tick b{font-weight:600}
-.me #vc :is(.portion-tick,[data-supp-day]){display:flex;align-items:center;gap:.5rem;text-align:left;color:var(--ink)}
-.me #vc :is(.portion-tick,[data-supp-day],[data-supp-week]):before{content:"";flex:none;width:1.125rem;height:1.125rem;border:1.5px solid var(--muted);border-radius:.3125rem}
-.me #vc :is(.portion-tick,[data-supp-day],[data-supp-week])[aria-pressed=true]:before{border-color:var(--have);background:var(--have) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2306120b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8.5l2.75 2.75L12 5.5'/%3E%3C/svg%3E") center/100% no-repeat}
-.me #vc :is(.portion-tick,[data-supp-day])[aria-pressed=true]{color:var(--have)}
+.me .fluids{display:grid;grid-template-columns:1fr 1fr;column-gap:2rem}
+.me .fluid{display:flex;align-items:center}
+.me .fluid>span:first-child{margin-right:auto}
+.me #vc .fluid [data-step]{width:1.75rem;height:1.75rem}
 
-/* Droga przez dzień: jeden panel, cienka linia i trzy przystanki od rana do wieczora. */
-.me #vc .path{padding-block:.375rem .5rem}
-.me #vc .wakebar{display:flex;flex-wrap:wrap;align-items:center;gap:0 1.25rem}
-.me #vc .wakebar button{min-height:2rem;color:var(--ink)}
-.me #vc .wake{display:flex;align-items:center;gap:.375rem}
-.me #vc .wake span{color:var(--muted)}
-.me #vc .wake strong{font-weight:600}
+/* Do odhaczenia: droga od rana do wieczora, wszędzie ten sam kwadracik. */
+.me #vc .path{padding-block:.5rem .75rem}
+.me #vc .wakebar{display:flex;justify-content:space-between}
+.me #vc .wakebar button{min-height:2rem}
+.me #vc .wake{display:flex;align-items:center;gap:.5rem}
+.me #vc .wake strong{color:var(--ink);font-size:var(--f3);font-weight:600}
 .me #vc .wake .start,.me #vc .wakebar .fresh{color:var(--have)}
-.me #vc .wakebar .fresh{flex-basis:100%;text-align:left}
-.me #vc .stop>h3.done{color:var(--have)}
-.me #vc .more-link{margin-left:auto}
-.me #vc .more-link:after{content:"";display:inline-block;width:.375rem;height:.375rem;margin:0 .125rem .0625rem .5rem;border:solid var(--muted);border-width:1.5px 1.5px 0 0;rotate:45deg}
-.me #vc .stop{position:relative;padding:.5rem 0 0 1.25rem}
+.me #vc .stop{position:relative;padding:.375rem 0 .375rem 1.25rem}
 .me .stop:before{content:"";position:absolute;left:.21875rem;top:0;bottom:0;width:1px;background:var(--track)}
-.me .stop:has([data-stop="0"]):before{top:1.125rem}
-.me .stop:last-child:before{bottom:auto;height:1.125rem}
-.me #vc .stop>h3{position:relative;display:flex;gap:.3em;height:1.375rem;line-height:1.375rem}
-.me #vc .stop>h3:before{content:"";position:absolute;left:-1.25rem;top:.4375rem;width:.5rem;height:.5rem;border-radius:50%;background:var(--card);box-shadow:inset 0 0 0 1.5px var(--muted)}
-.me #vc .stop>h3.now{color:var(--ink);font-weight:600}
+.me .stop:has([data-stop="0"]):before{top:1.25rem}
+.me .stop:has([data-stop="2"]):before{bottom:auto;height:1.25rem}
+.me #vc :is(.stop>h3,.group h2){position:relative;height:1.75rem;color:var(--ink);font-size:var(--f3);font-weight:600;line-height:1.75rem}
+.me #vc :is(.stop>h3,.group h2).done{color:var(--have)}
+.me #vc .stop>h3:before{content:"";position:absolute;left:-1.25rem;top:.625rem;width:.5rem;height:.5rem;border-radius:50%;background:var(--card);box-shadow:inset 0 0 0 1.5px var(--muted)}
 .me #vc .stop>h3.now:before{background:var(--ink);box-shadow:0 0 0 .1875rem var(--track)}
 .me #vc .stop>h3.done:before{background:var(--have);box-shadow:none}
-.me #vc .stop>h3 small{font-weight:400}
-.me #vc .stop>h3 em{margin-left:auto;color:var(--muted);font-size:.75rem;font-weight:400}
-/* Jeden rodzaj kwadracika w całej drodze, cztery równe kolumny. */
-.me .marks{--cols:minmax(0,1fr) minmax(0,1fr) minmax(0,.85fr);display:grid;grid-template-columns:8.25rem var(--cols)}
-.me .marks.bp{grid-template-columns:9.5rem var(--cols)}
-.me #vc .marks button{display:flex;align-items:center;gap:.4375rem;min-height:1.75rem;text-align:left;color:var(--muted)}
-.me #vc .marks .name{color:var(--ink)}
-.me #vc .marks .name.done{color:var(--have)}
-.me #vc .sq:before{content:"";flex:none;width:.875rem;height:.875rem;box-sizing:border-box;border:1px solid var(--muted);border-radius:.25rem}
-.me #vc .sq small{display:block;font-size:.75rem;line-height:1rem}
-.me #vc .marks:has(small) .sq{align-items:start;padding-block:.25rem}
-.me #vc .marks:has(small) .sq:before{margin-top:.1875rem}
-.me #vc .sq.due-now{color:var(--ink)}
-.me #vc .sq.due-now:before{border-color:var(--ink)}
+.me #vc .group{padding-top:.375rem}
+.me #vc .cycles{padding-left:1.25rem}
+.me .marks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1rem}
+.me #vc .marks button{display:flex;align-items:center;gap:.5rem;min-height:1.8125rem;text-align:left;color:var(--ink)}
+.me #vc .marks small{margin-left:.375rem;color:var(--muted)}
+.me #vc :is(.sq,[data-supp-week]):before{content:"";flex:none;width:1rem;height:1rem;box-sizing:border-box;border:1.5px solid var(--muted);border-radius:.3125rem}
+.me #vc .sq.off{color:var(--muted)}
 .me #vc .sq.due{color:#e0645f}
 .me #vc .sq.due:before{border-color:#e0645f}
 .me #vc .sq[aria-pressed=true]{color:var(--have)}
-.me #vc .sq[aria-pressed=true]:before{border-color:var(--have);background:var(--have) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2306120b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8.5l2.75 2.75L12 5.5'/%3E%3C/svg%3E") center/100% no-repeat}
+.me #vc :is(.sq,[data-supp-week])[aria-pressed=true]:before{border-color:var(--have);background:var(--have) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2306120b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8.5l2.75 2.75L12 5.5'/%3E%3C/svg%3E") center/100% no-repeat}
 .me #vc .sq[aria-pressed=true]:disabled{opacity:1}
-.me #vc .flip{display:flex}
-.me #vc .marks .into{justify-content:center;align-items:start;min-width:1.5rem;padding-top:.25rem}
-.me .daily-goals{padding-block:.5rem .375rem}
-@media(min-width:700px){
-  .me #vc .fluids{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:1.25rem}
-  .me #vc .fluid{grid-template-columns:minmax(0,1fr) 1.25rem 1.25rem auto auto;grid-row:1}
-  .me #vc .fluid:first-child{grid-column:1}
-  .me #vc .fluid:last-child{grid-column:2}
-  /* Spacer leży na początku paska treningu; pasek zostawia mu miejsce (--lead). */
-  .me #vc .dash>.walk{grid-area:3/1;z-index:1;justify-self:start;align-self:start;padding-right:0;background:none}
-  .me #vc .dash>.walk:has(.journal){justify-self:stretch;padding-right:var(--pad);background:var(--card)}
-  .me .w:has(.walk .journal) #trening{grid-row:4}
-  .me .w:has(.walk .journal) .dash>:not(.cal,.path,.walk){grid-row:auto}
-  .me #trening{grid-area:3/1}
-}
-/* Płyny i sól jako mały liczniczek. */
-.me #vc h2.zone{margin-top:.375rem;color:var(--muted);font-size:var(--f4);font-weight:400}
-.me #vc .fluids h2{color:var(--muted);font-size:var(--f4);font-weight:400}
-.me #vc .fluids h2.done{color:var(--have)}
-.me #vc .fluids .val{font-size:.75rem}
-.me #vc .fluids .portion-tick{color:var(--muted);font-size:.75rem}
-.me #vc .fluids .portion-tick[aria-pressed=true]{color:var(--have)}
-/* Ruch stoi pod drogą, nad tym, co liczy się samo: spacer i trening w jednym pasku. */
-.me .w{display:grid;grid-template-columns:minmax(0,1fr);row-gap:var(--gap)}
-.me :is(#vc,.dash){display:contents}
-.me .dash>*{order:3}
-.me .dash>:is(.cal,.path){order:0}
-.me #vc .dash>.walk{order:1;padding-block:0}
-.me #vc .walk .marks{display:block}
-.me #vc .walk button{min-height:2.75rem;color:var(--ink)}
-.me #vc .walk .sq[aria-pressed=true]{color:var(--have)}
-.me #vc .walk .marks .into{align-items:center;padding-top:0;color:var(--muted)}
-.me #trening{order:2}
-.me #sync{order:4}
-
-/* Suplementy: jedenaście równych wierszy, tyle samo miejsca co siedem celów. */
-.me .supps{display:grid;grid-template-columns:9rem minmax(0,1fr);align-items:center;padding-top:.1875rem}
-.me #vc .supps h3{grid-column:1/-1;color:var(--ink);font-weight:600}
-.me #vc .supps h3:not(:first-child){margin-top:.3125rem}
-.me #vc .supps h3.done{color:var(--have)}
-.me #vc .supps :is(h3,.cyc,[data-supp-day]){height:1.4375rem;line-height:1.4375rem}
-.me #vc .supps :is(b,span) small{color:var(--muted)}
-.me .sup-bor-row{display:flex;justify-content:space-between;gap:.5rem}
-.me .cyc{grid-column:1/-1;display:grid;grid-template-columns:subgrid;align-items:center;color:var(--ink)}
-.me .cyc.done{color:var(--have)}
+.me :is(.flip,.sup-bor-row){display:flex}
+.me #vc .marks .into{justify-content:center;min-width:1.75rem;color:var(--muted)}
+.me #vc .marks .sup-phase{margin-left:.75rem;color:var(--muted)}
+.me #vc .cyc{display:grid;grid-template-columns:1fr 1fr;column-gap:1rem;align-items:center;min-height:1.8125rem;color:var(--ink)}
+.me #vc .cyc small{color:var(--muted)}
+.me #vc .cyc.done{color:var(--have)}
 .me .sup-dots{display:flex}
-.me #vc [data-supp-week]{display:grid;place-items:center start;width:1.5rem;height:1.4375rem;font-size:0}
-.me .supps output:empty{display:none}
+.me #vc [data-supp-week]{display:grid;place-items:center start;width:1.625rem;height:1.75rem}
+.me .path output:empty{display:none}
+/* Spacer i trening w jednym pasku. */
+.me #vc .walk{order:1;padding-block:0}
+.me #vc .walk .marks button{min-height:2.75rem}
+@media(min-width:700px){
+  /* Spacer i Trening leżą na początku paska treningu; pasek zostawia im miejsce (--lead). */
+  .me #vc .walk{grid-area:4/1;z-index:1;justify-self:start;align-self:start;padding-right:0;background:none}
+  .me #vc .walk .marks{grid-template-columns:auto auto}
+  .me #vc .walk:has(.journal){justify-self:stretch;padding-right:var(--pad);background:var(--card)}
+  .me .w:has(.walk .journal) #trening{grid-row:5}
+  .me #trening{grid-area:4/1}
+}
 
 /* Do czytania: minerały i witaminy */
-.me .read{display:grid;align-content:space-between;gap:.875rem;padding:.625rem var(--pad)}
-.me .stat{display:grid;grid-template-columns:minmax(0,1fr) 2.75rem 4.5rem;column-gap:.25rem}
-.me #vc .stat{padding-top:.3125rem}
+.me .read{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:2rem;padding:.625rem var(--pad) 0}
+.me .read h2{margin-bottom:.125rem}
+.me .stat{display:grid;grid-template-columns:minmax(0,1fr) auto auto}
+.me #vc .stat{padding-top:.375rem}
+.me .stat .aim{display:none}
+.me.full .stat .aim{display:inline}
 .me .stat .bar{grid-column:1/-1;margin-top:.1875rem;background:var(--line);border-radius:0}
-.me #vc .more ul{display:grid;grid-template-columns:1fr 1fr;column-gap:.625rem}
-.me .more .stat{grid-template-columns:minmax(0,1fr) auto auto}
-.me #vc .more:not(.goal-edit)>summary{display:flex;align-items:center;gap:.375rem;width:fit-content;min-height:0;margin-top:.5rem;padding:0;color:var(--ink);font-size:inherit;list-style:none;cursor:pointer}
+.me :is(.goal,.fluid,.stat) .aim em{margin-left:.0625rem}
+.me .aim .dt{margin-left:.1875rem}
 
 /* Formularz pod klikniętym rzędem. */
 .me #vc .journal{color-scheme:dark;margin:.25rem 0 .5rem;padding:.25rem .75rem .75rem;border-radius:.625rem;background:var(--paper);font-size:var(--f4);font-variant-numeric:tabular-nums;white-space:normal}
@@ -590,22 +561,10 @@ html{scroll-padding-top:205px}
 .me #vc .journal .note:empty{display:none}
 .me #vc .journal .note{margin-top:.75rem}
 .me #vc .journal a.primary{display:block;padding:.625rem;border-radius:.625rem;text-align:center;text-decoration:none}
-@media(max-width:699px){
-  .me #vc .marks{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .me #vc .marks.bp{grid-template-columns:repeat(3,auto);justify-content:space-between}
-  .me #vc .marks.bp .name{grid-column:1/-1;min-height:2rem}
-  .me #vc .path :is(.marks,.wakebar) button{min-height:2.5rem}
-  /* Spacer i trening jako jeden panel w dwóch rzędach. */
-  .me #vc .dash>.walk{margin-bottom:calc(-1 * var(--gap));border-bottom:1px solid var(--line);border-radius:var(--r) var(--r) 0 0}
-  .me #trening iframe{border-radius:0 0 var(--r) var(--r)}
-}
-@media(max-width:350px){
-  .me #vc .stop>h3 em{display:none}
-  .me #vc .marks:has(small) .sq{padding-block:.5rem .25rem}
-  .me #vc .marks .into{min-width:2.5rem;padding-top:.5rem}
-}
+.me #vc .journal .quiet{min-height:2rem;margin-left:.75rem;padding:0;background:none;color:var(--muted);font-weight:400;font-size:var(--f4)}
+.me #vc .journal header button.quiet{width:auto;margin:0 0 0 auto;font-size:var(--f4)}
 /* Posiłki: zwinięte, po kliknięciu lista od największej liczby kcal. */
-.me #vc .meals{padding-block:0}
+.me #vc .meals{padding:0 var(--pad)}
 .me #vc .meals:not(.goal-edit)>summary{display:flex;align-items:center;min-height:2.75rem;padding:0;color:var(--ink);list-style:none;cursor:pointer}
 .me #vc .meals h2 small{color:var(--muted);font-size:var(--f4)}
 .me .meals:not([open]) h2 small{display:none}
@@ -629,23 +588,28 @@ html{scroll-padding-top:205px}
   .me #vc .arrow{height:2.75rem}
   .me #vc .day-tile{height:3.625rem;padding-bottom:.375rem}
   .me .day-tile.trained:after{right:.1875rem;bottom:.1875rem;width:.6875rem;height:.6875rem}
-  .me #vc .tabs button{height:2.5rem}
-  .me #vc .goal{grid-template-rows:2rem auto;padding-top:.25rem}
-  .me #vc .goal>[data-more]{position:relative;z-index:1;height:2.75rem;margin:-.625rem 0 -.125rem;padding-top:.5rem}
-  .me .goal>[data-fill]{margin:.125rem 0 .625rem}
+  .me #vc .tabs button{height:2.75rem}
+  .me .food,.me .goals{gap:1.125rem}
+  .me #vc .goal>[data-more]{position:relative;z-index:1;height:2.75rem;margin:-.75rem 0}
   .me [data-fill] .bar i{inset:-.875rem 0 -1rem}
-  .me .fluid,.me #vc .fluid [data-step],.me #vc .portion-tick{height:2rem}
-  .me #vc .supps :is(.cyc,[data-supp-day]){height:2.5rem}
-  .me #vc [data-supp-week]{width:1.75rem;height:2.5rem}
-  .me #vc .supps h3{height:2rem}
-  .me #vc .stat{padding-top:.4375rem}
-  .me #vc .more:not(.goal-edit)>summary{min-height:2.5rem;margin:0}
+  .me .fluids{grid-template-columns:1fr}
+  .me #vc .fluid [data-step]{width:2.75rem;height:2.75rem}
+  .me #vc :is(.marks button,.cyc,[data-supp-week],.wakebar button){min-height:2.5rem}
+  .me #vc .marks{column-gap:.5rem}
+  .me #vc .marks .into{min-width:1.5rem}
+  .me .read{gap:1.5rem}
+  .me.full .read{grid-template-columns:1fr;gap:.75rem}
+  .me #vc [data-porcja] .dt{margin:0}
+  .me.full #vc [data-porcja] .dt{display:block}
+  .me #vc [data-more-info]{min-height:2.25rem}
+  .me #vc .group h2{height:2.25rem}
+  /* Spacer i trening jako jeden panel w dwóch rzędach. */
+  .me #vc .walk{margin-bottom:calc(-1 * var(--gap));border-radius:var(--r) var(--r) 0 0}
+  .me #trening iframe{border-radius:0 0 var(--r) var(--r)}
 }
 @media(min-width:700px){
   .me{scrollbar-gutter:stable both-edges;font-size:clamp(16px,min(1.25vw,2vh),24px)}
   .me .w{max-width:none;width:32rem;padding:.75rem 0 .5rem}
-  .me .read{grid-template-columns:repeat(2,minmax(0,1fr));align-content:start}
-  .me .read{gap:.5rem;padding:.875rem 0 .25rem .75rem}
   .me #vc .meals ul{display:grid;grid-template-rows:repeat(var(--rows),auto);grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1.25rem;grid-auto-flow:column}
 }
 </style>
@@ -2421,15 +2385,13 @@ function suppWeekKey(dateStr){
   const idx=(new Date(dateStr+'T12:00:00').getDay()+6)%7;
   return 'supp-week-'+addDays(dateStr,-idx);
 }
-// Sekcja z rzeczami do zrobienia: biała z licznikiem, a gdy wszystko gotowe, zielona z ptaszkiem.
-const tally=(name,done,all)=>`${name} <small>${done>=all?'✓':done+'/'+all}</small>`;
 const doneClass=ok=>ok?' class="done"':'';
 // Codzienne suplementy wybranego dnia; Bor liczy się tylko w trakcie brania.
 function suppLeft(){
   const set=new Set(readLocal('supp-day-'+gSel,[])),start=readLocal('supp-bor-start',null),count=list=>list.filter(s=>set.has(s.id)).length;
   const bor=start&&start<=gSel&&readLocal('supp-bor-phase','take')!=='break'?1:0;
   const day=[count(SUPP_DAILY_LEFT)+(bor&&set.has('bor')?1:0),SUPP_DAILY_LEFT.length+bor],eve=[count(SUPP_DAILY_RIGHT),SUPP_DAILY_RIGHT.length];
-  return {day,eve,all:[day[0]+eve[0],day[1]+eve[1]]};
+  return {day,eve};
 }
 function suppPanel(){
   if(MAMA)return '';
@@ -2437,33 +2399,31 @@ function suppPanel(){
   const weekDone=readLocal(suppWeekKey(gSel),{});
   const borPhase=readLocal('supp-bor-phase','take')==='break'?'break':'take';
   const locked=gSel>TODAY;
-  const dose=l=>l.replace(/(?<![A-Za-z\d])(\d[\d\s]*(?:mg|IU|g)\b)/g,'<small>$1</small>'); // dawki mniejszym drukiem
-  const dayBtn=s=>`<button type="button" data-supp-day="${s.id}" aria-pressed="${dayDone.includes(s.id)}" ${locked?'disabled':''}><span>${dose(s.label)}</span></button>`;
-  const leftHtml=SUPP_DAILY_LEFT.map(dayBtn).join('');
-  const rightHtml=SUPP_DAILY_RIGHT.map(dayBtn).join('');
+  // Dawka jest schowana, pokazuje ją klik w nagłówek grupy.
+  const dose=l=>l.replace(/(?<![A-Za-z\d])(\d[\d\s]*(?:mg|IU|g)\b)/g,'<small class="dt">$1</small>');
+  const dayBtn=s=>`<button type="button" class="sq" data-supp-day="${s.id}" aria-pressed="${dayDone.includes(s.id)}" ${locked?'disabled':''}><span>${dose(s.label)}</span></button>`;
   const weeklyHtml=SUPP_WEEKLY.map(s=>{
     const arr=Array.isArray(weekDone[s.id])?weekDone[s.id]:[];
     const dots=Array.from({length:s.slots},(_,i)=>{
       const on=arr.includes(i);
-      return `<button type="button" data-supp-week="${s.id}" data-slot="${i}" aria-pressed="${on}" aria-label="${s.label} raz ${i+1}" ${locked?'disabled':''}>${on?'✓':''}</button>`;
+      return `<button type="button" data-supp-week="${s.id}" data-slot="${i}" aria-pressed="${on}" aria-label="${s.label} raz ${i+1}" ${locked?'disabled':''}></button>`;
     }).join('');
     return `<div class="cyc${arr.length>=s.slots?' done':''}"><span>${dose(s.label)}</span><div class="sup-dots">${dots}</div></div>`;
   }).join('');
   // Bor sam liczy dni od dnia, w którym wybrano „Biorę” albo „Przerwa”.
   const borStart=readLocal('supp-bor-start',null);
   const borDays=borStart?Math.round((new Date(gSel+'T12:00:00')-new Date(borStart+'T12:00:00'))/864e5)+1:0;
-  const phaseText=borDays>0?(borPhase==='break'?'przerwa ':'biorę ')+borDays+'/'+(borPhase==='break'?7:14):'zacznij cykl';
+  const phaseText=borDays>0?(borPhase==='break'?'przerwa ':'')+borDays+'/'+(borPhase==='break'?7:14):'start';
   const borHtml=`<div class="sup-bor-row">${dayBtn({id:'bor',label:'Bor'})}<button type="button" class="sup-phase" data-bor-phase="${borDays>0&&borPhase==='take'?'break':'take'}" aria-label="Bor: ${phaseText}, zmień etap">${phaseText}</button></div>`;
-  const left=suppLeft(),weekly=[SUPP_WEEKLY.reduce((n,s)=>n+(Array.isArray(weekDone[s.id])?weekDone[s.id].length:0),0),SUPP_WEEKLY.reduce((n,s)=>n+s.slots,0)];
-  const group=(name,n)=>`<h3${doneClass(n[0]>=n[1])}>${tally(name,...n)}</h3>`;
-  return `<div class="supps">${group('Dzień',left.day)}${leftHtml}${borHtml}${group('Wieczór',left.eve)}${rightHtml}${group('Cyklicznie',weekly)}${weeklyHtml}<output role="status"></output></div>`;
+  const weekly=SUPP_WEEKLY.every(s=>(weekDone[s.id]||[]).length>=s.slots);
+  return {day:SUPP_DAILY_LEFT.map(dayBtn).join('')+borHtml,eve:SUPP_DAILY_RIGHT.map(dayBtn).join(''),week:weeklyHtml+'<output role="status"></output>',weekly};
 }
 $('vc').addEventListener('click',e=>{
   if(MAMA)return;
   const dayBtn=e.target.closest('[data-supp-day]');
   if(dayBtn){
     if(gSel>TODAY||dayBtn.disabled)return;
-    const panel=dayBtn.closest('.supps'),key='supp-day-'+gSel;
+    const panel=dayBtn.closest('.path'),key='supp-day-'+gSel;
     const set=new Set(readLocal(key,[])),id=dayBtn.dataset.suppDay;
     if(set.has(id))set.delete(id);else set.add(id);
     try{
@@ -2476,7 +2436,7 @@ $('vc').addEventListener('click',e=>{
   const weekBtn=e.target.closest('[data-supp-week]');
   if(weekBtn){
     if(gSel>TODAY||weekBtn.disabled)return;
-    const panel=weekBtn.closest('.supps'),key=suppWeekKey(gSel);
+    const panel=weekBtn.closest('.path'),key=suppWeekKey(gSel);
     const data=readLocal(key,{});
     const id=weekBtn.dataset.suppWeek,slot=Number(weekBtn.dataset.slot);
     const set=new Set(Array.isArray(data[id])?data[id]:[]);
@@ -2490,7 +2450,7 @@ $('vc').addEventListener('click',e=>{
   }
   const phaseBtn=e.target.closest('[data-bor-phase]');
   if(phaseBtn){
-    const panel=phaseBtn.closest('.supps'),was=readLocal('supp-bor-phase','take'),phase=phaseBtn.dataset.borPhase==='break'?'break':'take';
+    const panel=phaseBtn.closest('.path'),was=readLocal('supp-bor-phase','take'),phase=phaseBtn.dataset.borPhase==='break'?'break':'take';
     try{
       if(phase!==was||!readLocal('supp-bor-start',null))localStorage.setItem(KEY+'-supp-bor-start',JSON.stringify(TODAY));
       localStorage.setItem(KEY+'-supp-bor-phase',JSON.stringify(phase));
@@ -2627,7 +2587,7 @@ function sumOf(log,per100){
 const meterBar=(share,ok=share>=1,mark)=>`<i class="bar${ok?' ok':''}${mark?' mark':''}" style="--n:${(100*Math.min(1,share)).toFixed(1)}%${typeof mark==='number'&&mark?';--m:'+mark+'%':''}"><i></i></i>`;
 // Cel przychodzi jako „8000 mg”; sama jednostka oznacza licznik bez celu.
 const splitGoal=goal=>{const cut=goal.lastIndexOf(' ');return [cut<0?'':goal.slice(0,cut),goal.slice(cut+1)]};
-const figures=(value,goal,ok)=>{const [top,unit]=splitGoal(goal);return `<b class="val${ok?' ok':''}">${value}</b><span class="aim">${top?`/ <em>${top}</em> `:''}${unit}</span>`};
+const figures=(value,goal,ok)=>{const [top,unit]=splitGoal(goal);return `<b class="val${ok?' ok':''}">${value}</b><span class="aim">${top?`/<em>${top}</em>`:''}<small class="dt"> ${unit}</small></span>`};
 function measure(log,n){
   const {sum,low}=sumOf(log,n.per100),step=sum>=1000?100:sum>=100?10:n.decimal?.1:1,shown=Math.round(sum/step)*step;
   if(!n.goal)return {value:nice(sum,n.decimal)+(low?'+':''),goal:n.unit,share:null};
@@ -2653,7 +2613,7 @@ function foodList(log,n){
     .sort((a,b)=>!!a.o-!!b.o||(b.v??-1)-(a.v??-1))
     .map(r=>`<li><span>${SHORT[r.id]||byId[r.id].n}</span><small>${amountText(r.id,r.g)}${r.o?', inni':''}</small><b>${r.o?'':r.v==null?'?':show(r.v)}</b></li>`);
   const full=n&&fullName(n),title=n?'Skąd '+(/^B/.test(full)?full:full.toLowerCase().replace(/ .$/,x=>x.toUpperCase())):'Posiłki';
-  return `<details class="blk meals" data-fold="meals" style="--rows:${Math.ceil(items.length/2)||1}"><summary><h2>${title} <small>${n?n.unit:'kcal'}</small></h2></summary><ul>${items.join('')||`<li><span>${n&&log.length?'Żaden produkt':'Nic nie wpisane'}</span></li>`}</ul></details>`;
+  return `<details class="meals" data-fold="meals" style="--rows:${Math.ceil(items.length/2)||1}"><summary><h2>${title} <small>${n?n.unit:'kcal'}</small></h2></summary><ul>${items.join('')||`<li><span>${n&&log.length?'Żaden produkt':'Nic nie wpisane'}</span></li>`}</ul></details>`;
 }
 // Cele dzienne z wybranego dnia: stałe minima Wojtka. „max” to górna granica paska (zielony już od minimum).
 const DAILY=[['Mielone wołowe','mieso',300,'g'],['Wątróbka','watr',20,'g',100],['Żółtka','zoltko',8,'szt.'],['Marchewka','marchew',150,'g'],
@@ -2726,13 +2686,9 @@ function setAmount(k,want){
   LOG[gSel]=log;DEL.push(...gone);
   save();
 }
-let dayTab='food',fill=null; // fill: właśnie ciągnięta kreska
+let fill=null; // fill: właśnie ciągnięta kreska
+let view=readLocal('widok','num')==='do'?'do':'num'; // ostatnio otwarta zakładka: liczniki albo odhaczanie
 const goalMet=(log,[,k,min,unit])=>got(log,k,unit)>=min;
-function dayPanel(log){
-  const food=[DAILY.filter(x=>goalMet(log,x)).length,DAILY.length],supp=suppLeft().all,full=([done,all])=>done>=all;
-  const tab=(id,name,n)=>`<button type="button" role="tab" data-tab="${id}"${doneClass(full(n))} aria-selected="${dayTab===id}">${tally(name,...n)}</button>`;
-  return `<section class="daily-goals"><h2 class="sr${full(food)&&full(supp)?' done':''}">Cele dzienne</h2><div class="tabs" role="tablist">${tab('food','Jedzenie',food)}${tab('supp','Suplementy',supp)}</div>${dayTab==='food'?goalList(log):suppPanel()}</section>`;
-}
 // Jeden tydzień na górze. Czerwony: brak kalorii. Pomarańczowy: kalorie dobite. Zielony: kalorie, wszystkie paski i cele dzienne.
 function dayState(k){
   if(k===TODAY)return kcalDay(k).ok?'kcal':''; // dziś tylko pomarańczowy, czerwony i zielony dopiero po północy
@@ -2741,11 +2697,9 @@ function dayState(k){
   return TEN.every(n=>!n.goal||measure(log,n).ok)&&DAILY.every(x=>goalMet(log,x))&&waterOf(log)>=WATER_GOAL?'ok':'kcal';
 }
 function weekRange(mon){
-  const a=new Date(mon+'T12:00:00'),b=new Date(addDays(mon,6)+'T12:00:00');
-  const full=d=>d.toLocaleDateString('pl-PL',{day:'numeric',month:'long',year:'numeric'});
-  if(a.getMonth()===b.getMonth())return a.getDate()+'–'+full(b);
-  const from=a.getFullYear()===b.getFullYear()?a.toLocaleDateString('pl-PL',{day:'numeric',month:'long'}):full(a);
-  return from+' – '+full(b);
+  const a=new Date(mon+'T12:00:00'),b=new Date(addDays(mon,6)+'T12:00:00'),name=d=>d.toLocaleDateString('pl-PL',{month:'long'});
+  const year=b.getFullYear()===new Date(TODAY+'T12:00:00').getFullYear()||a.getFullYear()===new Date(TODAY+'T12:00:00').getFullYear()?'':' '+b.getFullYear();
+  return (a.getMonth()===b.getMonth()?name(a):name(a)+' – '+name(b))+year;
 }
 // Zaliczone treningi zapisuje trening.html: lista {at, ms} pod kluczem „treningi”.
 function trainedOn(k){try{return JSON.parse(localStorage.getItem('treningi')).some(x=>dkey(x.at)===k)}catch{return false}}
@@ -2788,49 +2742,48 @@ const rhythm=MAMA?null:(()=>{
   // Kwadracik jest wszędzie taki sam: szary czeka, zielony zrobiony.
   const mark=(act,name,on,cls='',data='',sub='')=>'<button type="button" class="sq'+(cls?' '+cls:'')+'" data-rhythm="'+act+'"'+data+' aria-pressed="'+!!on+'"><span>'+name+(sub?'<small>'+sub+'</small>':'')+'</span></button>';
   // Prysznic, Kupa i Spacer: klik zapisuje teraz, drugi klik cofa; strzałka otwiera historię.
-  const flip=(d,id,name,ago)=>'<div class="flip">'+mark('flip',name,d[id]?.length,'',' data-kind="'+id+'"',ago==null?'':ago.replace(' temu','')||'—')+'<button class="into" data-rhythm="'+id+'" aria-label="'+name+': historia">›</button></div>';
+  const flip=(d,id,name,ago)=>'<div class="flip">'+mark('flip',name,d[id]?.length,'',' data-kind="'+id+'"',ago==null?'':ago.match(/^\d+ \S+/)?.[0]||'')+'<button class="into" data-rhythm="'+id+'" aria-label="'+name+': historia">›</button></div>';
+  // Ciśnienie w każdej porze ma swój kwadracik.
+  const press=(d,slot)=>mark('bp','Ciśnienie',slotsOf(d).has(slot),'',' data-slot="'+slot+'"');
   // Żywe części drogi: po zapisie i z upływem czasu podmieniają się same, bez ruszania pasków jedzenia.
   const PARTS={
     top(k,d){
       const now=gSel===today(),live=d.wake&&!d.end&&now&&d.wake<=Date.now();
       const time=d.wake?(live?elapsed(Date.now()-d.wake):d.end?elapsed(d.end-d.wake):hm(d.wake)):now?'Start':'Ustaw';
       return '<div class="wakebar"><button class="wake" data-rhythm="'+(!d.wake&&now?'start':'sleep')+'"><span>'+(!live&&d.wake&&!d.end?'Pobudka':'Jawa')+'</span><strong class="'+(d.wake?'':'start')+'">'+time+'</strong></button>'+
-        '<button class="more-link" data-rhythm="plan">Plan dnia</button>'+
-        (k!==gSel&&now?'<button class="fresh" data-rhythm="new">Zacznij dzisiejszy dzień</button>':'')+'</div>';
-    },
-    bp(k,d){
-      const got=slotsOf(d),h=hours(k,d),due=h==null?null:TIMES.findLast(x=>h>=x[2]),n=TIMES.filter(([i])=>got.has(i)).length;
-      return '<div class="marks bp"><button class="name'+(n===3?' done':'')+'" data-rhythm="bp">Ciśnienie '+n+'/3</button>'+
-        TIMES.map(x=>mark('bp',x[1],got.has(x[0]),x===due&&!got.has(x[0])?'due-now':'',' data-slot="'+x[0]+'"')).join('')+'</div>';
+        (k!==gSel&&now?'<button class="fresh" data-rhythm="new">Nowy dzień</button>':'')+'</div>';
     },
     rise(k,d){
-      return '<div class="marks">'+MEDS.map(([med,name,every])=>{
+      return '<div class="marks">'+mark('sleep','Sen',d.slept)+press(d,0)+MEDS.map(([med,name,every])=>{
         // Co drugi dzień: nie trzeba, gdy wzięte wczoraj. Przed 29.12.2026 nic nie świeci na czerwono.
         const off=every===2&&!!read(addDays(k,-1))[med],due=!off&&k>='2026-12-29';
         return mark('med',name,d[med],'med'+(due?' due':off?' off':''),' data-med="'+med+'"');
-      }).join('')+mark('sleep','Sen',d.slept)+'</div>';
+      }).join('')+'</div>';
     },
     day(k,d){
-      return '<div class="marks">'+mark('mood','Samopoczucie',feels(d))+mark('ph','pH moczu',d.ph?.length)+flip(d,'bath','Prysznic',since('bath',k))+flip(d,'wc','Kupa',since('wc',k))+'</div>';
+      return '<div class="marks">'+press(d,1)+mark('ph','pH moczu',d.ph?.length)+flip(d,'bath','Prysznic',since('bath',k))+flip(d,'wc','Kupa',since('wc',k))+mark('mood','Samopoczucie',feels(d))+'</div>';
     },
     bed(k,d){
       const n=gSel===today()?read(night()):{},set=pending(n);
-      return '<div class="marks">'+mark(set?'night':'bed',set?'Pobudka ustawiona':'Idę spać',set||d.end,'',gSel===today()&&(set||!n.wake)?'':' disabled')+'</div>';
+      return '<div class="marks">'+press(d,3)+suppPanel().eve+mark(set?'night':'bed','Idę spać',set||d.end,'',gSel===today()&&(set||!n.wake)?'':' disabled')+'</div>';
     },
-    walk(k,d){return '<div class="marks">'+flip(d,'walk','Spacer')+'</div>'}
+    walk(k,d){return '<div class="marks">'+flip(d,'walk','Spacer')+'<button type="button" class="sq" data-train aria-pressed="'+trainedOn(gSel)+'"'+(gSel>TODAY?' disabled':'')+'><span>Trening</span></button></div>'}
   };
-  const STOPS=['Po wstaniu','W ciągu dnia','Wieczór'];
+  const STOPS=['Rano','Dzień','Wieczór'];
   const part=name=>{const k=awake(gSel);return PARTS[name](k,read(k)).replace('>',' data-part="'+name+'">')};
-  // Przystanek: biały i „teraz”, gdy trwa, zielony z ptaszkiem, gdy wszystko w nim gotowe.
+  // Czy wszystko na przystanku jest odhaczone.
+  function ready(i){
+    const k=awake(gSel),d=read(k),got=slotsOf(d),off=!!read(addDays(k,-1)).klo,eve=suppLeft().eve;
+    return !![
+      ()=>d.slept&&got.has(0)&&MEDS.every(([med,,every])=>d[med]||every===2&&off),
+      ()=>got.has(1)&&d.ph?.length&&d.bath?.length&&d.wc?.length&&feels(d),
+      ()=>got.has(3)&&eve[0]>=eve[1]&&(d.end||gSel===today()&&pending(read(night())))
+    ][i]();
+  }
+  // Przystanek: biała kropka, gdy trwa, zielony, gdy wszystko gotowe.
   function stopHead(i){
-    const k=awake(gSel),d=read(k),h=hours(k,d),now=h==null?(gSel===today()&&!d.wake?0:-1):h>=15?2:h>=3?1:0,log=LOG[gSel]||[],ticks=readLocal('nawod-'+gSel,[]);
-    const off=!!read(addDays(k,-1)).klo,supp=suppLeft().all;
-    const all=[
-      ()=>[...MEDS.filter(([med,,every])=>d[med]||!(every===2&&off)).map(([med])=>d[med]),d.slept],
-      ()=>[feels(d),d.ph?.length,d.bath?.length,d.wc?.length,waterOf(log)>=WATER_GOAL&&['p1','p2'].every(p=>ticks.includes(p)),vOf(log,'sol')>=SALT_GOAL,DAILY.every(x=>goalMet(log,x)),supp[0]>=supp[1]],
-      ()=>[d.end||gSel===today()&&pending(read(night()))]
-    ][i](),n=all.filter(Boolean).length,done=n===all.length;
-    return '<h3 data-stop="'+i+'" class="'+(done?'done':'')+(now===i?' now':'')+'">'+STOPS[i]+' <small>'+(done?'✓':n+'/'+all.length)+(now===i?' · teraz':'')+'</small>'+(i===1?'<em>w dowolnej chwili</em>':'')+'</h3>';
+    const k=awake(gSel),d=read(k),h=hours(k,d),now=h==null?(gSel===today()&&!d.wake?0:-1):h>=15?2:h>=3?1:0;
+    return '<h3 data-stop="'+i+'" class="'+(ready(i)?'done':'')+(now===i?' now':'')+'"'+(now===i?' aria-current="step"':'')+'>'+STOPS[i]+'</h3>';
   }
   const stop=(i,body)=>'<section class="stop">'+stopHead(i)+body+'</section>';
   const panel=document.createElement('section');
@@ -2846,6 +2799,7 @@ const rhythm=MAMA?null:(()=>{
       el.replaceWith(next);if(old>=0)next.querySelectorAll('button')[old]?.focus({preventScroll:true});
     };
     for(const name in PARTS)swap(document.querySelector('[data-part='+name+']'),part(name));
+    paintTabs();
     STOPS.forEach((_,i)=>swap(document.querySelector('[data-stop="'+i+'"]'),stopHead(i)));
   }
   function write(k,d){
@@ -2912,23 +2866,22 @@ const rhythm=MAMA?null:(()=>{
     if(!pending(n))return button('close','Zamknij','primary');
     const alarm=/iPhone|iPad/.test(navigator.userAgent)?'<a class="primary" href="shortcuts://run-shortcut?name=Dobranoc&input=text&text='+encodeURIComponent(hm(n.wake))+'">Budzik i lampka w iPhonie</a>':'';
     return (n.bed?line('Do łóżka',hm(n.bed)):'')+form(field('Pobudka','wake','time',hm(n.wake),'required'),'Zmień pobudkę')+alarm+
-      button('unbed','Jeszcze nie śpię')+soft('Propozycja: 8 h snu i 15 min na zaśnięcie.');
+      button('unbed','Jeszcze nie śpię');
   }
   function sleep(d){
     const wake=d.wake;
     return form(pair(field('Do łóżka','bed','time',d.bed?hm(d.bed):''),field('Pobudka','wake','time',wake?hm(wake):'','required'))+
       (d.bed&&wake?line('Czas w łóżku',elapsed(wake-d.bed)):'')+
-      field('Sen w godzinach i minutach','slept','text',d.slept||'','placeholder="np. 7:30" inputmode="text"')+
+      field('Ile snu','slept','text',d.slept||'','placeholder="np. 7:30" inputmode="text"')+
       note('Jak minęła noc?','night',d.night)+note('Jak się czujesz po wstaniu?','morning',d.morning))+
       thresholds(d)+(pending(d)?button('up','Wstałem teraz'):wake&&day===awake(today())?button(d.end?'resume':'end',d.end?'Wznów licznik':'Kończę dzień'):'')+
-      (wake?soft('Aby poprawić start, zmień godzinę pobudki.'):'');
+      button('plan','Plan dnia','quiet');
   }
   function plan(d){
     if(!d.wake)return button('sleep','Ustaw pobudkę','primary');
     const t=h=>dated(d.wake+h*hr,day);
     const blocks=[[1,2.5,'Praca w skupieniu'],[3.25,4.75,'Drugi blok pracy'],[6,7,'Lżejsze zadania'],[9,10,'Trening']];
-    return blocks.map(([a,b,n])=>line(n,t(a)+' – '+t(b))).join('')+thresholds(d)+soft('Propozycja od pobudki o '+hm(d.wake)+'.')+
-      (d.wake+16*hr>=at(addDays(day,1),'00:00')?soft('(+1) oznacza następny dzień.'):'');
+    return blocks.map(([a,b,n])=>line(n,t(a)+' – '+t(b))).join('')+thresholds(d);
   }
   function events(d){
     const list=d[page]||[],item=list[idx]||{},bp=page==='bp',ph=page==='ph',wc=page==='wc'||page==='walk',quickKind=wc||page==='bath',now=Date.now();
@@ -2944,19 +2897,18 @@ const rhythm=MAMA?null:(()=>{
     const quick=idx<0&&active&&quickKind?button('now',wc?'Zapisz teraz':'Prysznic teraz','primary'):'';
     const history=list.map((e,i)=>'<div class="line"><span class="logline">'+dated(e.t,day)+'  '+
       (bp?pressure(e)+' · '+slots[e.slot]+(e.note?'\n'+clean(e.note):''):ph?'pH '+acid(e):clean(e.text))+'</span>'+button('edit-'+i,'Edytuj')+'</div>').reverse().join('');
-    return (bp&&!d.wake?soft('Ustaw pobudkę, aby wyliczyć godziny pomiarów.'):'')+
-      (quickKind&&page!=='walk'?line('W tym tygodniu',week(page))+line('Średnio co',every(page)):'')+
+    return (quickKind&&page!=='walk'?line('W tym tygodniu',week(page))+line('Średnio co',every(page)):'')+
       '<div class="stack">'+(quick?quick+'<details><summary>Inna godzina'+(wc?' lub opis':'')+'</summary>'+form(when+fields,'Dodaj wpis')+'</details>':form((bp?slotPick!=null&&idx<0?'<input type="hidden" name="slot" value="'+slotPick+'">':pick:'')+fields+when,idx<0?'Dodaj wpis':'Zapisz zmianę'))+
       (idx>=0?pair(button(page,'Anuluj'),button('remove','Usuń wpis')):'')+'</div>'+
-      (bp?soft('Przed pomiarem usiądź spokojnie na 5 min. Po wysiłku lub kofeinie odczekaj co najmniej 30 min.'):'')+history;
+      history;
   }
   function draw(p,i=-1){
     page=p;idx=i;
     const d=read(day);
-    const content=p==='night'?sleepNext():p==='sleep'?sleep(d):p==='plan'?plan(d):p==='ask'?form(note('Jaka była? (możesz pominąć)','wctext',last(d,'wc')?.text)):p==='mood'?
-      form(note('Jak się dziś czujesz?','feel',d.feel)+note('Testosteron · subiektywne odczucie','drive',d.drive)+note('Dominacja','dominance',d.dominance)):events(d);
+    const content=p==='night'?sleepNext():p==='sleep'?sleep(d):p==='plan'?plan(d):p==='ask'?form(note('Jaka była?','wctext',last(d,'wc')?.text)):p==='mood'?
+      form(note('Jak się dziś czujesz?','feel',d.feel)+note('Testosteron','drive',d.drive)+note('Dominacja','dominance',d.dominance)):events(d);
     panel.setAttribute('aria-label',label[p]);
-    panel.innerHTML='<header><span>'+label[p]+(p==='bp'&&slotPick!=null&&i<0?' · '+TIMES.find(x=>x[0]===slotPick)[1].toLowerCase():'')+'</span>'+button('close','×')+'</header>'+content+'<div role="status" class="note"></div>';
+    panel.innerHTML='<header><span>'+label[p]+(p==='bp'&&slotPick!=null&&i<0?' · '+TIMES.find(x=>x[0]===slotPick)[1].toLowerCase():'')+'</span>'+(p==='bp'&&slotPick!=null&&i<0?button('allslots','Inna pora','quiet'):'')+button('close','×')+'</header>'+content+'<div role="status" class="note"></div>';
     panel.querySelector('header button').setAttribute('aria-label','Zwiń');
   }
   // Formularz otwiera się tuż pod klikniętym rzędem.
@@ -3030,6 +2982,7 @@ const rhythm=MAMA?null:(()=>{
     const a=e.target.closest('[data-act]')?.dataset.act;if(!a)return;
     const d=read(day);
     if(a==='close')return hide();
+    if(a==='allslots'){slotPick=null;return show('bp')}
     if(a==='unbed')return stillUp();
     if(a==='up')return storeDay({...d,wake:Date.now(),planned:false});
     if(a==='end'||a==='resume')return storeDay({...d,end:a==='end'?Date.now():null});
@@ -3130,31 +3083,55 @@ const rhythm=MAMA?null:(()=>{
   });
   addEventListener('storage',e=>{if(e.key?.startsWith(key('')))refresh()});
   setInterval(()=>{if(!document.hidden)refresh()},15000);
-  return {part,stop,mount,focused};
+  return {part,stop,mount,focused,ready:()=>[0,1,2].every(ready)};
 })();
+// Zakładka zielona, gdy wszystko w niej gotowe.
+function paintTabs(root=$('vc')){
+  const log=LOG[gSel]||[],supp=suppLeft().day,ticks=readLocal('nawod-'+gSel,[]);
+  const ready={num:kcalDay(gSel).ok&&TEN.every(n=>!n.goal||measure(log,n).ok)&&DAILY.every(x=>goalMet(log,x))&&waterOf(log)>=WATER_GOAL&&vOf(log,'sol')>=SALT_GOAL,
+    do:rhythm.ready()&&supp[0]>=supp[1]&&['p1','p2'].every(p=>ticks.includes(p))};
+  for(const b of root.querySelectorAll('[data-tab]')){b.classList.toggle('done',ready[b.dataset.tab]);b.setAttribute('aria-selected',b.dataset.tab===view)}
+}
 function paintDash(){
   const root=$('vc'),log=LOG[gSel]||[],day=kcalDay(gSel);
   const m={p:0,f:0,c:0,glu:0,fru:0};
   for(const e of log)if(!e.o&&byId[e.id]){const v=calc(byId[e.id],e.g);for(const k in m)m[k]+=v[k]}
   if(weekFor!==gSel){weekFor=gSel;weekMon=monday(gSel)}
   const facts=[['Białko',m.p],['Tłuszcz',m.f],['Węgle',m.c]].map(([name,v])=>{
-    const value=`${plain(Math.round(v))}<small>g</small>`;
+    const value=`${plain(Math.round(v))}<small class="dt">g</small>`;
     if(name!=='Węgle')return `<div><dt>${name}</dt><dd>${value}</dd></div>`;
     // Glukoza i fruktoza: po najechaniu albo kliknięciu w węgle.
     return `<div class="carbs"><dt>${name}</dt><dd><button data-carbs aria-label="Węgle, glukoza i fruktoza" aria-expanded="${carbsOpen}">${value}</button></dd><dd class="pop"><span>Glukoza <b>${nice(m.glu)} g</b></span><span>Fruktoza <b>${nice(m.fru)} g</b></span></dd></div>`;
   }).join('');
-  const done=readLocal('nawod-'+gSel,[]),locked=gSel>TODAY?'disabled':'';
-  const portion=(id,n,list)=>`<button type="button" class="portion-tick" data-porcja="${id}" aria-pressed="${done.includes(id)}" ${locked}><b>${n}</b> <small>${list}</small></button>`;
-  // Woda z plusem i minusem, pod nią porcje do odhaczenia, niżej sól.
+  const locked=gSel>TODAY?'disabled':'';
   const water=waterOf(log),salt=Math.round(vOf(log,'sol')*10)/10;
-  const fluid=(name,id,size,value,goal,unit,ready)=>{
+  const fluid=(name,id,size,value,goal,unit)=>{
     const btn=(dir,sign,word,off)=>`<button type="button" data-step="${dir*size}" data-id="${id}" aria-label="${name} ${word}" ${locked||(off?'disabled':'')}>${sign}</button>`;
-    return `<div class="fluid"><h2${doneClass(ready)}>${name}${ready?' <small>✓</small>':''}</h2>${btn(-1,'−','minus',!value)}${btn(1,'+','plus')}${figures(litres(value),goal+' '+unit,value>=goal)}</div>`};
-  const fluids=`<section class="fluids">${fluid('Płyny','woda',250,water,WATER_GOAL,'L',water>=WATER_GOAL&&done.includes('p1')&&done.includes('p2'))}${portion('p1','1','kreatyna, tauryna, sól')}${portion('p2','2','kreatyna, sól')}${fluid('Sól','sol',1,salt,SALT_GOAL,'g',salt>=SALT_GOAL)}</section>`;
-  const stat=n=>{const x=measure(log,n);return `<li class="stat"><span>${n.name}</span>${figures(x.value,x.goal,x.ok)}${meterBar(x.share||0,x.ok)}</li>`};
-  const [minPanel,vitPanel]=MAIN.map(([title,list],i)=>{
-    const aim=list.filter(n=>n.goal),ok=aim.filter(n=>measure(log,n).ok).length;
-    return `<section><h2${doneClass(ok===aim.length)}>${tally(title,ok,aim.length)}</h2><ul>${list.map(stat).join('')}</ul>${i?`<details class="more" data-fold="vits"><summary>Więcej</summary><ul>${MORE_VITS.map(stat).join('')}</ul></details>`:''}</section>`});
+    return `<div class="fluid"><span>${name}</span>${btn(-1,'−','minus',!value)}${figures(litres(value),goal+' '+unit,value>=goal)}${btn(1,'+','plus')}</div>`};
+  const fluids=`<div class="fluids">${fluid('Płyny','woda',250,water,WATER_GOAL,'L')}${fluid('Sól','sol',1,salt,SALT_GOAL,'g')}</div>`;
+  // Nagłówek z „⌄” pokazuje i chowa szczegóły: cele, jednostki, dawki i resztę witamin.
+  const more=(title,ok)=>`<h2${doneClass(ok)}><button type="button" data-more-info aria-expanded="${document.documentElement.classList.contains('full')}">${title}</button></h2>`;
+  const stat=n=>{const x=measure(log,n);return `<li class="stat"><span>${n.name}</span>${figures(x.value,x.goal,x.ok)}${n.goal?meterBar(x.share||0,x.ok):''}</li>`};
+  const counters=()=>{
+    const [minPanel,vitPanel]=MAIN.map(([title,list],i)=>`<section>${more(title,list.every(n=>!n.goal||measure(log,n).ok))}<ul>${list.map(stat).join('')}</ul>${i?`<ul class="dt">${MORE_VITS.map(stat).join('')}</ul>`:''}</section>`);
+    return `<section class="hero"><p class="energy"><b${day.ok?' class="ok"':''}>${plain(Math.round(day.kcal))}</b> <em>/${KCAL_GOAL}</em> kcal</p><dl class="macros">${facts}</dl>${meterBar(day.share,day.ok)}</section>
+    <section class="blk food">${goalList(log)}${fluids}</section>
+    <div class="read">${minPanel}${vitPanel}</div>
+    ${foodList(log)}`;
+  };
+  const todo=()=>{
+    const done=readLocal('nawod-'+gSel,[]),supp=suppPanel(),left=suppLeft().day;
+    // Ptaszek dolicza 250 ml i 7,5 g soli.
+    const portion=(id,name,list)=>`<button type="button" class="sq" data-porcja="${id}" aria-pressed="${done.includes(id)}" ${locked}><span>${name}<small class="dt">${list}</small></span></button>`;
+    return `<div class="blk path">
+      ${rhythm.part('top')}
+      ${rhythm.stop(0,rhythm.part('rise'))}
+      ${rhythm.stop(1,rhythm.part('day')+`<div class="group">${more('Suplementy',left[0]>=left[1]&&done.includes('p1')&&done.includes('p2'))}<div class="marks">${supp.day}${portion('p1','Kreatyna 1','tauryna, sól')}${portion('p2','Kreatyna 2','sól')}</div></div>`)}
+      ${rhythm.stop(2,rhythm.part('bed'))}
+      <div class="group cycles">${more('Tydzień',supp.weekly)}${supp.week}</div>
+    </div>
+    <section class="blk walk" aria-label="Ruch">${rhythm.part('walk')}</section>`;
+  };
   // Odświeżenie nie zamyka zakładek i nie gubi fokusu.
   const open=[...root.querySelectorAll('details[data-fold][open]')].map(x=>x.dataset.fold);
   const active=root.contains(document.activeElement)?[...document.activeElement.attributes].filter(a=>a.name.startsWith('data-')).map(a=>`[${a.name}="${a.value}"]`).join(''):'';
@@ -3162,18 +3139,11 @@ function paintDash(){
   next.innerHTML=`
     <div class="dash">
     <header class="cal"><button class="arrow" data-week="-1" aria-label="Poprzedni tydzień">‹</button><h1>${weekRange(weekMon)}</h1><button class="arrow" data-week="1" aria-label="Następny tydzień" ${weekMon>=monday(TODAY)?'disabled':''}>›</button><nav class="week-days" aria-label="Dni">${weekDays(weekMon)}</nav></header>
-    <div class="blk path">
-      ${rhythm.part('top')}${rhythm.part('bp')}
-      ${rhythm.stop(0,rhythm.part('rise'))}
-      ${rhythm.stop(1,rhythm.part('day')+fluids+dayPanel(log))}
-      ${rhythm.stop(2,rhythm.part('bed'))}
-    </div>
-    <section class="blk walk" aria-label="Ruch">${rhythm.part('walk')}</section>
-    <h2 class="zone">Liczy się samo</h2>
-    <section class="hero"><p class="energy"><b${day.ok?' class="ok"':''}>${plain(Math.round(day.kcal))}</b> <em>/ ${KCAL_GOAL}</em> kcal${day.ok?' ✓':''}</p><dl class="macros">${facts}</dl>${meterBar(day.share,day.ok)}</section>
-    <div class="read">${minPanel}${vitPanel}</div>
-    ${foodList(log)}
+    <div class="tabs" role="tablist"><button type="button" role="tab" data-tab="num">Liczniki</button><button type="button" role="tab" data-tab="do">Do odhaczenia</button></div>
+    ${view==='num'?counters():todo()}
     </div>`;
+  document.documentElement.dataset.view=view;
+  paintTabs(next);
   for(const x of next.querySelectorAll('details[data-fold]'))x.open=open.includes(x.dataset.fold);
   if(fill)return keepRow(root,next);
   const typing=rhythm.focused();
@@ -3189,7 +3159,7 @@ function keepRow(root,next){
   row.querySelector('[data-more]')?.remove();
   row.firstElementChild.after(...now.querySelectorAll('[data-more]'));
   row.querySelector('.val').replaceWith(now.querySelector('.val'));
-  for(const part of ['.cal','.hero','.tabs','.read','.meals'])root.querySelector(part).replaceWith(next.querySelector(part));
+  for(const part of ['.cal','.hero','.tabs','.fluids','.read','.meals'])root.querySelector(part).replaceWith(next.querySelector(part));
 }
 if(!MAMA){
   let autoHide;
@@ -3234,7 +3204,19 @@ if(!MAMA){
       return
     }
     const t=e.target.closest('[data-tab]');
-    if(t){dayTab=t.dataset.tab;renderDash();return}
+    if(t){view=t.dataset.tab;try{localStorage.setItem(KEY+'-widok',JSON.stringify(view))}catch{}renderDash();return}
+    if(e.target.closest('[data-more-info]')){
+      const on=document.documentElement.classList.toggle('full');
+      document.querySelectorAll('[data-more-info]').forEach(b=>b.setAttribute('aria-expanded',on));return
+    }
+    if(e.target.closest('[data-train]')){
+      // Trening odhaczony ręcznie: ten sam zapis co po ćwiczeniach, drugi klik zdejmuje ostatni z tego dnia.
+      let all;try{all=JSON.parse(localStorage.getItem('treningi'))}catch{}
+      all=Array.isArray(all)?all:[];
+      const i=all.findLastIndex(x=>dkey(x.at)===gSel);
+      if(i>=0)all.splice(i,1);else all.push({at:gSel===TODAY?Date.now():new Date(gSel+'T12:00:00').getTime(),ms:0});
+      localStorage.setItem('treningi',JSON.stringify(all));renderDash();return
+    }
     const more=e.target.closest('[data-more]');
     if(more){const k=more.dataset.more;setAmount(k,totalOf(LOG[gSel],k)+MORE_STEP[k]);renderDash();return}
     const step=e.target.closest('[data-step]');
@@ -3292,13 +3274,15 @@ if(!MAMA){
     const doc=frame.contentDocument,guide=doc.getElementById('guide');
     doc.documentElement.style.background=getComputedStyle(document.body).backgroundColor;
     const size=()=>{
+      if(!frame.offsetWidth)return; // schowany w drugiej zakładce
       doc.documentElement.style.setProperty('--fs',getComputedStyle(document.documentElement).fontSize); // to samo pismo co dashboard
-      doc.documentElement.style.setProperty('--lead',innerWidth<700?'':'8em'); // miejsce na Spacer w tym samym pasku
+      doc.documentElement.style.setProperty('--lead',innerWidth<700?'':'16em'); // miejsce na Spacer w tym samym pasku
       doc.documentElement.style.setProperty('--top',innerWidth<700?'0':'');
       frame.style.height=guide.hidden?doc.body.offsetHeight+'px':'';
     };
     new frame.contentWindow.ResizeObserver(size).observe(doc.body);
     addEventListener('resize',size);
+    new ResizeObserver(()=>requestAnimationFrame(size)).observe(box);
     // Otwarty plan od razu widać w całości.
     const stages=doc.getElementById('stages');
     new MutationObserver(()=>{if(!stages.hidden){size();box.scrollIntoView({block:'nearest'})}}).observe(stages,{attributeFilter:['hidden']});
@@ -3310,7 +3294,7 @@ if(!MAMA){
     }).observe(guide,{attributeFilter:['hidden']});
     size();frame.contentWindow.setDay(gSel);
   });
-  box.hidden=false;frame.src='trening.html?v=2026-12-29b'; // przy zmianie trening.html podbij v, inaczej przeglądarka trzyma starą do 10 min
+  box.hidden=false;frame.src='trening.html?v=2026-12-29c'; // przy zmianie trening.html podbij v, inaczej przeglądarka trzyma starą do 10 min
   // Hantelek w kalendarzu pojawia się od razu po zapisaniu treningu.
   addEventListener('storage',e=>{if(e.key==='treningi')renderDash()});
 }
