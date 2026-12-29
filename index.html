@@ -464,6 +464,16 @@ html{scroll-padding-top:205px}
 .me #vc :is(.portion-tick,[data-supp-day],[data-supp-week])[aria-pressed=true]:before{border-color:var(--have);background:var(--have) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2306120b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8.5l2.75 2.75L12 5.5'/%3E%3C/svg%3E") center/100% no-repeat}
 .me #vc :is(.portion-tick,[data-supp-day])[aria-pressed=true]{color:var(--have)}
 
+/* Sekcje dnia; płyny i sól jako mały liczniczek. */
+.me #vc h2.zone{margin-top:.375rem;color:var(--muted);font-size:var(--f4);font-weight:400}
+.me #vc .walk button{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:2.75rem;color:var(--ink)}
+.me #vc .walk b.ok{color:var(--have)}
+.me #vc .fluids h2{color:var(--muted);font-size:var(--f4);font-weight:400}
+.me #vc .fluids h2.done{color:var(--have)}
+.me #vc .fluids .figures,.me #vc .fluids .val{font-size:.75rem}
+.me #vc .fluids .portion-tick{color:var(--muted);font-size:.75rem}
+.me #vc .fluids .portion-tick[aria-pressed=true]{color:var(--have)}
+
 /* Suplementy: jedenaście równych wierszy, tyle samo miejsca co siedem celów. */
 .me .supps{display:grid;grid-template-columns:9rem minmax(0,1fr);align-items:center;padding-top:.1875rem}
 .me #vc .supps h3{grid-column:1/-1;color:var(--ink);font-weight:600}
@@ -589,7 +599,8 @@ html{scroll-padding-top:205px}
   .me{scrollbar-gutter:stable both-edges;font-size:clamp(16px,min(1.25vw,2vh),24px)}
   .me .w{max-width:none;width:32rem;padding:.75rem 0 .5rem}
   .me .dash{grid-template-columns:19.5rem minmax(0,1fr)}
-  .me .dash>:not(.touch,.read){grid-column:1/-1}
+  .me .dash>*{grid-column:1/-1}
+  .me .read{grid-template-columns:repeat(2,minmax(0,1fr));align-content:start}
   .me .read{gap:.5rem;padding:.875rem 0 .25rem .75rem}
   .me #vc .meals ul{display:grid;grid-template-rows:repeat(var(--rows),auto);grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1.25rem;grid-auto-flow:column}
 }
@@ -2737,7 +2748,13 @@ const rhythm=MAMA?null:(()=>{
   const panel=document.createElement('section');
   panel.className='blk journal';panel.setAttribute('aria-label','Dzień');
   let day,page='home',idx=-1,open=false;
+  function walk(){
+    const n=(read(awake(gSel)).walk||[]).length;
+    return '<section class="blk walk"><button data-rhythm="walk" aria-label="Spacer"><span>Spacer</span><b class="'+(n?'ok':'')+'">'+(n?'✓':'—')+'</b></button></section>';
+  }
   function refresh(){
+    const stroll=document.querySelector('.walk');
+    if(stroll&&stroll.outerHTML!==walk())stroll.outerHTML=walk();
     const el=document.querySelector('.wakebar');
     if(!el)return;
     const tpl=document.createElement('template');tpl.innerHTML=bar();
@@ -2807,7 +2824,7 @@ const rhythm=MAMA?null:(()=>{
     const bp=last(d,'bp'),ph=last(d,'ph'),n=read(night());
     const bed=gSel!==today()?'':pending(n)?go('night',hm(n.wake)):n.wake?'':button('bed','Idę spać','primary');
     return (day!==gSel&&gSel===today()?button('new','Zacznij dzisiejszy dzień','primary'):'')+
-      go('bp',bp?pressure(bp):'')+go('ph',ph?acid(ph):'')+go('bath',week('bath'))+go('wc',since('wc'))+go('walk',since('walk'))+
+      go('bp',bp?pressure(bp):'')+go('ph',ph?acid(ph):'')+go('bath',week('bath'))+go('wc',since('wc'))+
       go('mood',d.feel||d.dominance||d.drive?'✓':'')+
       go('sleep',d.wake?(d.slept?'Sen '+d.slept+' · ':'')+'Od '+hm(d.wake):'')+go('plan',d.wake?'12 h · '+hm(d.wake+12*hr)+'　16 h · '+hm(d.wake+16*hr):'')+
       bed+(localStorage.getItem(KEYNAME)?button('phone','<b>Kopiuj link dla telefonu</b>','go')+soft('Wpisy z czatu pojawiają się tu same.'):soft('Zapis tylko w tej przeglądarce.'));
@@ -3028,7 +3045,7 @@ const rhythm=MAMA?null:(()=>{
   });
   addEventListener('storage',e=>{if(e.key?.startsWith(key('')))refresh()});
   setInterval(()=>{if(!document.hidden)refresh()},15000);
-  return {bar,mount,focused};
+  return {bar,walk,mount,focused};
 })();
 function paintDash(){
   const root=$('vc'),log=LOG[gSel]||[],day=kcalDay(gSel);
@@ -3061,10 +3078,13 @@ function paintDash(){
     <div class="dash">
     <header class="cal"><button class="arrow" data-week="-1" aria-label="Poprzedni tydzień">‹</button><h1>${weekRange(weekMon)}</h1><button class="arrow" data-week="1" aria-label="Następny tydzień" ${weekMon>=monday(TODAY)?'disabled':''}>›</button><nav class="week-days" aria-label="Dni">${weekDays(weekMon)}</nav></header>
     ${rhythm.bar()}
-    <section class="hero"><p class="energy"><b${day.ok?' class="ok"':''}>${plain(Math.round(day.kcal))}</b> <em>/ ${KCAL_GOAL}</em> kcal${day.ok?' ✓':''}</p><dl class="macros">${facts}</dl>${meterBar(day.share,day.ok)}</section>
     <div class="touch">${dayPanel(log)}${fluids}</div>
+    <h2 class="zone">Liczy się samo</h2>
+    <section class="hero"><p class="energy"><b${day.ok?' class="ok"':''}>${plain(Math.round(day.kcal))}</b> <em>/ ${KCAL_GOAL}</em> kcal${day.ok?' ✓':''}</p><dl class="macros">${facts}</dl>${meterBar(day.share,day.ok)}</section>
     <div class="read">${minPanel}${vitPanel}</div>
     ${foodList(log)}
+    <h2 class="zone">Ruch</h2>
+    ${rhythm.walk()}
     </div>`;
   for(const x of next.querySelectorAll('details[data-fold]'))x.open=open.includes(x.dataset.fold);
   if(fill)return keepRow(root,next);
