@@ -2350,7 +2350,8 @@ const SUPP_DAILY_LEFT=[
   {id:'b2',label:'B2 i B6'},
   {id:'k2mk4',label:'K2'},
   {id:'selen',label:'Selen i jod'},
-  {id:'c',label:'Wit. C'}
+  {id:'c',label:'Wit. C'},
+  {id:'izotek',label:'Izotek'}
 ];
 const SUPP_DAILY_RIGHT=[
   {id:'magnez',label:'Magnez 100 mg'}
@@ -2722,7 +2723,7 @@ const rhythm=MAMA?null:(()=>{
     return y.wake&&!y.end&&Date.now()-y.wake<24*hr?prev:k;
   }
   // klucz zapisu, nazwa, co ile dni (brak = bez przypominania)
-  const MEDS=[['med','Stymulanty'],['bup','Bupropion',1],['klo','Klomifen',2],['elv','Elvanse',1]];
+  const MEDS=[['bup','Bupropion',1],['klo','Klomifen',2],['elv','Elvanse',1]];
   function bar(){
     const k=awake(gSel),d=read(k),now=gSel===today(),live=d.wake&&!d.end&&now&&d.wake<=Date.now();
     const time=d.wake?(live?elapsed(Date.now()-d.wake):d.end?elapsed(d.end-d.wake):hm(d.wake)):now?'Start':'Ustaw';
