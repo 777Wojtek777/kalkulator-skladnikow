@@ -503,7 +503,10 @@ html{scroll-padding-top:205px}
 .me #vc .marks button{display:flex;align-items:center;gap:.4375rem;min-height:1.625rem;text-align:left;color:var(--ink)}
 .me #vc .marks small{margin-left:.375rem;color:var(--muted)}
 .me #vc :is(.sq,[data-supp-week]):before{content:"";flex:none;width:.875rem;height:.875rem;box-sizing:border-box;border:1.25px solid var(--muted);border-radius:.3125rem}
-.me #vc :is(.sq.off,.sq.opt){color:var(--muted)}
+.me #vc .sq.off{color:var(--muted)}
+.me #vc .info{display:flex;flex-wrap:wrap;column-gap:1rem}
+.me #vc .info .opt{min-height:1.625rem;color:var(--muted)}
+.me #vc .info .journal{flex-basis:100%}
 .me #vc .sq.due{color:#e0645f}
 .me #vc .sq.due:before{border-color:#e0645f}
 .me #vc .sq[aria-pressed=true]{color:var(--have)}
@@ -615,7 +618,7 @@ html{scroll-padding-top:205px}
   .me .fluids{column-gap:1rem}
   .me #vc .fluid [data-step]{position:relative;width:1.625rem;height:2rem}
   .me #vc .fluid [data-step]:after{content:"";position:absolute;inset:-.375rem -.25rem -.5rem}
-  .me #vc :is(.marks button,.cyc,[data-supp-week],.wakebar button){min-height:2.25rem}
+  .me #vc :is(.marks button,.cyc,[data-supp-week],.wakebar button,.info .opt){min-height:2.25rem}
   .me #vc [data-supp-week]{width:1.8125rem}
   .me #vc .marks{column-gap:.5rem}
   .me .read{gap:1.25rem}
@@ -2776,9 +2779,8 @@ const rhythm=MAMA?null:(()=>{
   const hours=(k,d)=>gSel===today()&&d.wake&&!d.end&&d.wake<=Date.now()?(Date.now()-d.wake)/hr:null;
   // Jedna pozycja listy: szary czeka, zielony zrobiony, biała ramka ma otwarte okienko.
   const mark=(id,name,on,cls='',sub='')=>'<button type="button" class="'+(cls==='kol2'?'kol2 ':'')+'sq'+(cls&&cls!=='kol2'?' '+cls:'')+(open&&page===id?' open':'')+'" data-rhythm="'+id+'" aria-pressed="'+!!on+'"'+(gSel>TODAY?' disabled':'')+'><span>'+name+(sub?'<small>'+sub+'</small>':'')+'</span></button>';
-  // Prysznic jest nieobowiązkowy: szary, z samymi godzinami od ostatniego razu.
+  // Same godziny od ostatniego razu, bez dni.
   const ago=(kind,k)=>{const last=Math.max(0,...times(kind,k));return last?Math.floor((clock(k)-last)/hr)+' h':''};
-  const short=t=>t.match(/^\d+ \S+/)?.[0]||'';
   // Załatwiona pozycja znika z listy; cofa się ją z listy załatwionych.
   const todo=(on,...a)=>on?'':mark(a[0],a[1],false,a[2],a[3]);
   const press=(d,i,cls)=>todo(inPora(d,i).length,'bp:'+TIMES[i][0],'Ciśnienie',cls);
@@ -2790,6 +2792,11 @@ const rhythm=MAMA?null:(()=>{
       return '<div class="wakebar"><button class="wake" data-rhythm="'+(!d.wake&&now?'start':'wake')+'"><span>'+(!live&&d.wake&&!d.end?'Pobudka':'Jawa')+'</span><strong class="'+(d.wake?'':'start')+'">'+time+'</strong></button>'+
         (now&&d.wake&&(d.end||dkey(Date.now())>k&&Date.now()-d.wake>=15*hr)?'<button class="fresh" data-rhythm="new">Nowy dzień</button>':'')+'</div>';
     },
+    // Prysznic i Kupa: sama informacja, ile godzin minęło; klik zapisuje, brak niczego nie blokuje.
+    info(k,d){
+      const one=id=>d[id]?.length?'':'<button type="button" class="opt" data-rhythm="'+id+'"'+(k>TODAY?' disabled':'')+'>'+NAMES[id]+' <span>'+ago(id,k)+'</span></button>';
+      return '<div class="info">'+one('bath')+one('wc')+'</div>';
+    },
     rise(k,d){
       return '<div class="marks">'+todo(slept(d),'sen','Sen')+press(d,0)+MEDS.map(([med,name,every])=>{
         // Co drugi dzień: nie trzeba, gdy wzięte wczoraj. Przed 29.12.2026 nic nie świeci na czerwono.
@@ -2798,7 +2805,7 @@ const rhythm=MAMA?null:(()=>{
       }).join('')+'</div>';
     },
     day(k,d){
-      return '<div class="marks">'+press(d,1)+todo(d.ph?.length,'ph','pH moczu')+todo(d.bath?.length,'bath','Prysznic','opt',ago('bath',k))+todo(d.wc?.length,'wc','Kupa','',short(since('wc',k)))+todo(feels(d),'mood','Samopoczucie')+'</div>';
+      return '<div class="marks">'+press(d,1)+todo(d.ph?.length,'ph','pH moczu')+todo(feels(d),'mood','Samopoczucie')+'</div>';
     },
     bed(k,d){
       return '<div class="marks two">'+suppPanel().eve+press(d,2,'kol2')+'</div>';
@@ -2815,7 +2822,7 @@ const rhythm=MAMA?null:(()=>{
     const k=gSel,d=read(k),off=!!read(addDays(k,-1)).klo,eve=suppLeft().eve;
     return !![
       ()=>slept(d)&&inPora(d,0).length&&MEDS.every(([med,,every])=>d[med]||every===2&&off),
-      ()=>inPora(d,1).length&&d.ph?.length&&d.wc?.length&&feels(d),
+      ()=>inPora(d,1).length&&d.ph?.length&&feels(d),
       ()=>inPora(d,2).length&&eve[0]>=eve[1]
     ][i]();
   }
@@ -3295,7 +3302,7 @@ function paintDash(){
     const all={...supp.day,p1:portion('p1','Kreatyna 1','tauryna, sól'),p2:portion('p2','Kreatyna 2','sól')},left5=['b1b6','k2mk4','selen','izotek','p1'],right=Object.keys(all).filter(id=>!left5.includes(id)&&id!=='bor').concat('bor');
     const side=(ids,c)=>ids.map(id=>all[id].replace('class="','class="'+c+' ')).join(''),daily=side(left5,'kol1')+side(right,'kol2'),walk=rhythm.part('walk');
     return `<div class="blk path">
-      ${rhythm.part('top')}
+      ${rhythm.part('top')}${rhythm.part('info')}
       ${rhythm.stops([rhythm.part('rise'),rhythm.part('day')+(daily?`<div class="group">${more('Suplementy',left[0]>=left[1]&&done.includes('p1')&&done.includes('p2'))}<div class="marks two">${daily}</div></div>`:''),rhythm.part('bed')])}
       ${supp.weekly?'':`<div class="group cycles">${more('Tydzień',false)}${supp.week}</div>`}
     </div>
@@ -3551,15 +3558,19 @@ function renderStock(){
 $('vz').addEventListener('click',e=>{const b=e.target.closest('[data-set]');if(!b)return;const id=b.dataset.set,inp=$('vz').querySelector(`[data-sin="${id}"]`),v=parseFloat(inp.value);if(isNaN(v))return;STOCK[id]={g:Math.round(v*fac(byId[id])*100)/100,t:Date.now()};save();renderStock()});
 if(!MAMA){
   syncPull();
+  // Otwarta strona może pochodzić z pamięci przeglądarki, więc liczy się data wczytanego pliku.
   let version;
-  setInterval(async()=>{
+  const loaded=Date.parse(document.lastModified);
+  const fresh=async()=>{
     if(document.hidden||fill||document.activeElement?.closest('.journal'))return;
     try{
-      const tag=(await fetch(location.pathname,{method:'HEAD',cache:'no-store'})).headers.get('etag');
-      if(version&&tag&&tag!==version)location.reload();
+      const h=(await fetch(location.pathname,{method:'HEAD',cache:'no-store'})).headers,tag=h.get('etag');
+      if(version&&tag&&tag!==version||Date.parse(h.get('last-modified'))>loaded)location.reload();
       version=version||tag;
     }catch{}
-  },60000);
+  };
+  fresh();setInterval(fresh,60000);
+  document.addEventListener('visibilitychange',fresh);
   // Jedzenie dopisane w czacie pojawia się bez odświeżania.
   setInterval(async()=>{
     if(document.hidden)return;
