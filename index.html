@@ -574,11 +574,10 @@ html{scroll-padding-top:205px}
 .me #vc .marks .kol1{grid-column:1}
 .me #vc .marks .kol2{grid-column:2}
 .me #vc .journal .line em{color:var(--muted);font-style:normal}
-.me #vc .journal .line input{flex:1}
+.me #vc .journal .line textarea{flex:1}
 .me #vc .journal .sure{display:inline-flex;margin-left:.75rem;align-items:center;gap:.75rem;flex:none;color:var(--muted)}
 .me #vc .journal .sure button{min-width:2rem;padding-inline:0;background:none;color:var(--ink)}
 .me #vc .journal .said{flex:1;color:var(--ink);min-width:0;padding:.25rem 0;white-space:pre-wrap;overflow-wrap:anywhere}
-.me #vc .journal .said em{color:var(--muted);font-style:normal}
 .me #vc .journal .line:first-child{border-top:0}
 /* Posiłki: zwinięte, po kliknięciu lista od największej liczby kcal. */
 .me #vc .meals{padding:0 var(--pad)}
@@ -2796,7 +2795,7 @@ const rhythm=MAMA?null:(()=>{
         (now&&d.wake&&(d.end||dkey(Date.now())>k&&Date.now()-d.wake>=15*hr)?'<button class="fresh" data-rhythm="new">Nowy dzień</button>':'')+'</div>';
     },
     rise(k,d){
-      return '<div class="marks">'+(fresh(k,d)||showDone?mark('notes','Samopoczucie',felt(d)):'')+todo(d.walk?.length,'walk','Spacer')+todo(slept(d),'sen','Sen')+press(d,0)+MEDS.map(([med,name,every])=>{
+      return '<div class="marks">'+(fresh(k,d)||showDone||open&&page==='notes'&&day===k?mark('notes','Samopoczucie',felt(d)):'')+todo(d.walk?.length,'walk','Spacer')+todo(slept(d),'sen','Sen')+press(d,0)+MEDS.map(([med,name,every])=>{
         // Co drugi dzień: nie trzeba, gdy wzięte wczoraj. Przed 29.12.2026 nic nie świeci na czerwono.
         const off=every===2&&!!read(addDays(k,-1))[med],due=!off&&k>='2026-12-29';
         return todo(d[med],'med:'+med,name,due?'due':off?'off':'');
@@ -2850,8 +2849,8 @@ const rhythm=MAMA?null:(()=>{
       const next=tpl.content.firstElementChild,now=el.cloneNode(true);
       now.querySelector('.journal')?.remove();
       if(now.outerHTML===next.outerHTML&&(open||!el.contains(panel)))return;
-      const old=el.contains(document.activeElement)&&!typing?document.activeElement.dataset.rhythm:null;
-      el.replaceWith(next);if(old)next.querySelector('[data-rhythm="'+old+'"]')?.focus({preventScroll:true});
+      const old=el.contains(document.activeElement)&&!typing?document.activeElement.dataset:null;
+      el.replaceWith(next);if(old)next.querySelector(old.tally?'[data-tally="'+old.tally+'"]':'[data-rhythm="'+old.rhythm+'"]')?.focus({preventScroll:true});
     };
     for(const name in PARTS)swap(document.querySelector('[data-part='+name+']'),part(name));
     paintTabs();
@@ -2924,7 +2923,7 @@ const rhythm=MAMA?null:(()=>{
     return {...(end?{endDay:k,end}:{}),...(mine?{nextDay:next,bed:n.bed||null,wake:n.wake}:{})};
   }
   /* ----- Prysznic i Kupa: klik dodaje, dwuklik otwiera ----- */
-  const DOUBLE=280;
+  const DOUBLE=500,SAVE=280; // zapis po SAVE; drugi klik do DOUBLE to nadal dwuklik
   let wait=null,lastTap={}; // wait: klik, który czeka, czy nie będzie dwukliku
   function commit(){
     if(!wait)return;
@@ -2932,6 +2931,7 @@ const rhythm=MAMA?null:(()=>{
     const d=read(k),item={t,text:''};
     while((d[id]||[]).some(x=>x.t===item.t))item.t++;
     write(k,{...d,[id]:(d[id]||[]).concat(item).sort((a,b)=>a.t-b.t)});
+    if(lastTap.id===id&&lastTap.k===k)lastTap.item=item.t;
     if(open&&page===id&&day===k)show(id);
   }
   function peek(id){
@@ -2940,18 +2940,19 @@ const rhythm=MAMA?null:(()=>{
     day=gSel;show(id);
   }
   function tap(id){
-    const now=Date.now(),again=lastTap.id===id&&lastTap.k===gSel&&now-lastTap.t<DOUBLE,spent=lastTap.spent;
+    const now=Date.now(),again=lastTap.id===id&&lastTap.k===gSel&&now-lastTap.t<DOUBLE,spent=lastTap.spent,item=lastTap.item;
     if(again){
       // Dwuklik nic nie dodaje; kolejne szybkie kliki też nie.
       lastTap={id,k:gSel,t:now,spent:true};
       if(spent)return;
       clearTimeout(wait?.timer);wait=null;
+      if(item){const d=read(gSel);write(gSel,{...d,[id]:(d[id]||[]).filter(x=>x.t!==item)})}
       return peek(id);
     }
     commit();
-    if(gSel!==today())return peek(id); // dzień miniony: raz z godziną dodaje się w okienku
+    if(gSel!==today()){lastTap={id,k:gSel,t:now,spent:true};return peek(id)} // dzień miniony: raz z godziną dodaje się w okienku
     lastTap={id,k:gSel,t:now,spent:false};
-    wait={id,k:gSel,t:now,timer:setTimeout(commit,DOUBLE)};
+    wait={id,k:gSel,t:now,timer:setTimeout(commit,SAVE)};
   }
   addEventListener('pagehide',commit);
   function untick(id,k=day){
@@ -3015,7 +3016,7 @@ const rhythm=MAMA?null:(()=>{
     if(kind==='notes')return (feels(d)?row('mood',named([['Dziś',d.feel],['Testosteron',d.drive],['Dominacja',d.dominance]])):'')+
       (d.notes||[]).map(e=>row('notes:'+e.t,'<em>'+sinceWake(e.t,d)+'</em> '+clean(e.text||''))).join('')+noteForm(d);
     if(LISTS.includes(kind)){
-      if(isTally(kind))return ((d[kind]||[]).map(e=>'<div class="line"><em>'+hm(e.t)+'</em><input type="text" data-note="'+kind+':'+e.t+'" value="'+clean(e.text||'')+'" maxlength="1200" aria-label="Opis"><button type="button" data-act="undo" data-id="'+kind+':'+e.t+'">Usuń</button></div>').join('')||(active()?'<div class="line">0×</div>':''))+
+      if(isTally(kind))return ((d[kind]||[]).map(e=>'<div class="line"><em>'+hm(e.t)+'</em><textarea rows="1" data-note="'+kind+':'+e.t+'" maxlength="1200" aria-label="Opis">'+clean(e.text||'')+'</textarea><button type="button" data-act="undo" data-id="'+kind+':'+e.t+'">Usuń</button></div>').join('')||(active()?'<div class="line">0×</div>':''))+
         (active()?'':'<div class="line"><span class="said"></span><button type="button" data-act="add">Dodaj</button></div>');
       const list=kind==='bp'?inPora(d,poraId(sub)):d[kind];
       return list.map(e=>row(kind+':'+e.t,'<em>'+hm(e.t)+'</em> '+clean(kind==='bp'?pressure(e):kind==='ph'?acid(e):e.text||''))).join('')+
@@ -3084,7 +3085,8 @@ const rhythm=MAMA?null:(()=>{
   function moment(d,v){
     if(!v)return Date.now();
     const t=at(day,v);
-    return d.wake&&t<d.wake?at(addDays(day,1),v):t;
+    // Pobudka ma sekundy, pole nie: ta sama minuta to jeszcze ten dzień.
+    return !d.wake||t>=d.wake?t:t+60000>d.wake?d.wake:at(addDays(day,1),v);
   }
   panel.addEventListener('submit',e=>{
     e.preventDefault();
@@ -3105,7 +3107,7 @@ const rhythm=MAMA?null:(()=>{
       if(tonight()){
         const now=Date.now(),here=at(today(),v.wake);
         // Bez pobudki tego dnia sen należy jeszcze do poprzedniego: pobudka może być dziś.
-        const k=!read(today()).wake&&here>now?today():night(),wake=at(k,v.wake),cur=addDays(k,-1),c=read(cur);
+        const k=!read(today()).wake&&here>now?today():night(),near=at(dkey(now),v.wake),wake=near>now?near:at(addDays(dkey(now),1),v.wake),cur=addDays(k,-1),c=read(cur);
         if(wake<=now||wake-now>JAWA_MAX)return error('Zła godzina.');
         if(!c.end&&!write(cur,{...c,end:now}))return;
         if(!write(k,{...read(k),bed:now,wake,planned:true}))return;
@@ -3131,7 +3133,7 @@ const rhythm=MAMA?null:(()=>{
     }
     if(a==='undo'){
       b.outerHTML='<span class="sure">Na pewno?<button type="button" data-act="yes" data-id="'+b.dataset.id+'">Tak</button><button type="button" data-act="no">Nie</button></span>';
-      return panel.querySelector('[data-act=yes]').focus({preventScroll:true});
+      return panel.querySelector('[data-act=no]').focus({preventScroll:true});
     }
     if(a==='no')return show(page);
     if(a==='yes'){
@@ -3171,7 +3173,10 @@ const rhythm=MAMA?null:(()=>{
       if(o.op==='set')for(const x of gone)for(const n of FIELDS[x.kind]||(x.kind==='bed'?(x.data.endDay===o.day?['end']:['bed','wake','planned']):[]))delete o.v[n];
       if(o.op==='set')put(prefix+o.day,{...d,...o.v});
       else if(o.op==='add')put(prefix+o.day,{...d,[o.list]:(d[o.list]||[]).filter(e=>e.t!==o.item.t).concat(o.item).sort((x,y)=>x.t-y.t)});
-      else if(o.op==='remove')put(prefix+o.day,{...d,[o.list]:(d[o.list]||[]).filter(e=>e.t!==o.t)});
+      else if(o.op==='remove'){
+        const x=(d[o.list]||[]).filter(e=>e.t===o.t);if(x.length)archive(o.list,o.day,x);
+        put(prefix+o.day,{...d,[o.list]:(d[o.list]||[]).filter(e=>e.t!==o.t)});
+      }
       else if(o.op==='supp')tick('supp-day-'+o.day,o.id,o.on);
       else if(o.op==='porcja')tick('nawod-'+o.day,o.id,o.on);
       else if(o.op==='week'){
