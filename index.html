@@ -2646,10 +2646,19 @@ if(!MAMA){
   $('vc').addEventListener('click',e=>{
     const p=e.target.closest('[data-porcja]');
     if(p){
-      const key='nawod-'+gSel,set=new Set(readLocal(key,[]));
-      set.has(p.dataset.porcja)?set.delete(p.dataset.porcja):set.add(p.dataset.porcja);
+      if(gSel>TODAY)return;
+      // Ptaszek dolicza 250 ml do płynów i 7,5 g soli, odklikanie zdejmuje to, co sam dodał.
+      const id=p.dataset.porcja,key='nawod-'+gSel,set=new Set(readLocal(key,[])),log=LOG[gSel]||(LOG[gSel]=[]);
+      if(set.delete(id)){
+        log.filter(x=>x.p===id).forEach(x=>DEL.push(ekey(x)));
+        LOG[gSel]=log.filter(x=>x.p!==id);
+      }else{
+        set.add(id);
+        const now=new Date(),m=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0'),t=now.getTime();
+        log.push({id:'woda',g:250,p:id,m,t},{id:'sol',g:7.5,p:id,m,t});
+      }
       localStorage.setItem(KEY+'-'+key,JSON.stringify([...set]));
-      p.setAttribute('aria-pressed',set.has(p.dataset.porcja));
+      save();renderDash();
       return;
     }
     const c=e.target.closest('[data-carbs]');
@@ -2707,20 +2716,16 @@ if(!MAMA){
   // Sekcja treningu na dole.
   const box=$('trening'),frame=box.querySelector('iframe');
   frame.addEventListener('load',()=>{
-    const doc=frame.contentDocument,guide=doc.getElementById('guide'),timer=doc.getElementById('manual');
+    const doc=frame.contentDocument,guide=doc.getElementById('guide');
     doc.documentElement.style.background=getComputedStyle(document.body).backgroundColor;
     const size=()=>{frame.style.height=guide.hidden?doc.body.offsetHeight+'px':''};
-    // Minutnik z planu trzyma się dołu ekranu, nie dołu całej ramki.
-    const place=()=>{timer.style.bottom=guide.hidden?Math.max(0,frame.getBoundingClientRect().bottom-innerHeight)+'px':'0px'};
-    new frame.contentWindow.ResizeObserver(()=>{size();place()}).observe(doc.body);
+    new frame.contentWindow.ResizeObserver(size).observe(doc.body);
     new MutationObserver(()=>{
       const full=!guide.hidden,was=frame.classList.contains('full');
       frame.classList.toggle('full',full);document.documentElement.classList.toggle('training',full);
-      size();place();
+      size();
       if(was&&!full){renderDash();box.scrollIntoView()}
     }).observe(guide,{attributeFilter:['hidden']});
-    new MutationObserver(place).observe(timer,{attributeFilter:['hidden']});
-    addEventListener('scroll',place,{passive:true});addEventListener('resize',place);
     size();
   });
   box.hidden=false;frame.src='trening.html';
