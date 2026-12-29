@@ -33,7 +33,7 @@ ul{list-style:none;padding:0}
 #stages h2{margin-bottom:.25em;font-size:.875em;font-weight:600}
 #stages li{padding:.1786em 0;font-size:.875em;color:var(--soft)}
 /* .phone ustawia dashboard, bo ramka na komputerze jest równie wąska. */
-.phone #bar{border-radius:0 0 .75em .75em;height:2.875em}.phone #plan button{min-height:2.875em}.phone #stages{grid-template-columns:1fr;gap:.75em}
+.phone #bar{border-radius:0 0 .75em .75em;height:2.875em}.phone.solo #bar{border-radius:.75em}.phone #plan button{min-height:2.875em}.phone #stages{grid-template-columns:1fr;gap:.75em}
 #guide{
  --inset:clamp(10px,4vw,18px);
  zoom:var(--zoom,.7);margin:auto;
@@ -322,7 +322,7 @@ function storeTrainings(list){
 }
 // Dzień wybrany w kalendarzu: „Cofnij” zdejmuje z niego jeden, ostatni trening.
 let day='';
-const lastOf=list=>list.findLastIndex(x=>new Date(x.at).toLocaleDateString('sv')===day);
+const lastOf=list=>list.findLastIndex(x=>(x.day||new Date(x.at).toLocaleDateString('sv'))===day);
 function setDay(k=day){
   day=k;
   $('undo').hidden=lastOf(trainings())<0;
@@ -429,7 +429,7 @@ $('planToggle').onclick=()=>{
 $('start').onclick=()=>start();
 // Koniec: „Tak” zalicza, „Nie” nie. Oba wychodzą, a następny trening zaczyna się od nowa.
 $('finish').onclick=()=>{
-  storeTrainings([...trainings(),{at:session.at,ms:session.total}]);
+  storeTrainings([...trainings(),{at:session.at,ms:session.total,...(parent.nowDay?{day:parent.nowDay()}:{})}]);
   setDay();
   showPlan();
 };

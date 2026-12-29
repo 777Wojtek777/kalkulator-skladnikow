@@ -399,8 +399,16 @@ html{scroll-padding-top:205px}
 .me :is(.hero,.stat) .bar{height:2px}
 
 /* Tydzień */
-.me .cal{display:grid;grid-template-columns:2rem minmax(0,1fr) 2rem;row-gap:.375rem;align-items:center}
+.me .cal{display:grid;grid-template-columns:1.75rem 1.75rem minmax(0,1fr) 1.75rem 1.75rem;row-gap:.375rem;align-items:center}
 .me #vc h1{color:var(--ink);text-align:center}
+/* Załatwione: malutki przycisk w samym rogu. */
+.me .cal>.arrow:first-child{grid-column:2}
+.me #vc .undo{grid-area:1/5;position:relative;height:1.75rem}
+.me #vc .undo:before{content:"";display:block;width:.875rem;height:.875rem;margin:0 0 0 auto;background:var(--muted);mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3'/%3E%3C/svg%3E") center/contain no-repeat}
+.me #vc .undo[aria-expanded=true]:before{background:var(--ink)}
+.me .logbar{grid-column:1/-1}
+.me .logbar:empty{display:none}
+.me #vc .logbar .journal{max-height:60vh;overflow-y:auto;overscroll-behavior:contain}
 .me #vc .arrow{height:1.75rem;color:var(--ink);font-size:var(--f2)}
 .me .week-days{grid-column:1/-1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.375rem}
 .me #vc .day-tile{position:relative;display:grid;align-content:center;justify-items:center;height:2.75rem;line-height:1rem;border-radius:var(--r);background:var(--card)}
@@ -481,8 +489,9 @@ html{scroll-padding-top:205px}
 .me #vc .wake .start,.me #vc .wakebar .fresh{color:var(--have)}
 .me #vc .stop{position:relative;padding:.25rem 0 .25rem 1.25rem}
 .me .stop:before{content:"";position:absolute;left:.21875rem;top:0;bottom:0;width:1px;background:var(--track)}
-.me .stop:has([data-stop="0"]):before{top:1.0625rem}
-.me .stop:has([data-stop="2"]):before{bottom:auto;height:1.0625rem}
+.me .stop.first:before{top:1.0625rem}
+.me .stop.last:before{bottom:auto;height:1.0625rem}
+.me .stop.first.last:before{display:none}
 .me #vc :is(.stop>h3,.group h2){position:relative;height:1.625rem;color:var(--ink);font-size:var(--f3);font-weight:600;line-height:1.625rem}
 .me #vc :is(.stop>h3,.group h2).done{color:var(--have)}
 .me #vc .stop>h3:before{content:"";position:absolute;left:-1.25rem;top:.5625rem;width:.5rem;height:.5rem;border-radius:50%;background:var(--card);box-shadow:inset 0 0 0 1.5px var(--muted)}
@@ -552,7 +561,6 @@ html{scroll-padding-top:205px}
 .me #vc .journal .pair.trio{grid-template-columns:repeat(3,minmax(0,1fr))}
 .me #vc .journal .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.625rem}
 .me #vc .journal .primary{min-height:2rem;padding:.25rem;background:var(--have);color:var(--on-have);font-weight:600;width:100%}
-.me #vc .journal .logline{overflow-wrap:anywhere;white-space:pre-wrap}
 .me #vc .journal .line button{background:none;color:var(--muted);padding-inline:0;flex:none}
 .me #vc .journal .note:empty{display:none}
 .me #vc .journal .note{margin-top:.75rem}
@@ -562,12 +570,14 @@ html{scroll-padding-top:205px}
 .me .endbar{order:3}
 .me #vc .endbar>button{width:100%;min-height:2.25rem;border-radius:var(--r);background:var(--tile);color:var(--ink);font-weight:600}
 .me #vc .endbar>button[aria-pressed=true]{background:none;box-shadow:inset 0 0 0 1.5px var(--have);color:var(--have)}
-.me .logbar{order:3;text-align:center}
-.me .logbar .journal{text-align:left}
-.me #vc .logbar>button{min-height:1.75rem;padding:0 1rem;color:var(--muted)}
-.me #vc .journal .logline{padding-block:.25rem;color:var(--ink)}
+.me .marks.two{grid-auto-flow:row dense}
+.me #vc .marks .kol1{grid-column:1}
+.me #vc .marks .kol2{grid-column:2}
+.me #vc .journal .line>.logline{flex:1;min-width:0;min-height:0;padding:.25rem 0;color:var(--ink);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.me #vc .journal .line>.logline.all{white-space:pre-wrap;overflow-wrap:anywhere}
 .me #vc .journal .logline em{color:var(--muted)}
-.me #vc .journal h4{margin:.75rem 0 .25rem;color:var(--muted);font-size:var(--f4);font-weight:600}
+.me #vc .journal .line:first-child{border-top:0}
+.me #vc .journal summary{padding:.5rem 0 .25rem;color:var(--muted);list-style:none;cursor:pointer}
 .me #vc .journal .line button{min-width:2rem;font-size:var(--f3)}
 /* Posiłki: zwinięte, po kliknięciu lista od największej liczby kcal. */
 .me #vc .meals{padding:0 var(--pad)}
@@ -592,7 +602,9 @@ html{scroll-padding-top:205px}
   .me .w{width:100%;max-width:24rem;margin-inline:auto}
   .me .macros{flex:1 0 100%;justify-content:space-between}
   .me #vc .macros button{margin:-.5rem 0;padding:.5rem 0}
-  .me .cal{grid-template-columns:2.5rem minmax(0,1fr) 2.5rem;row-gap:.125rem}
+  .me .cal{grid-template-columns:2.25rem 2.25rem minmax(0,1fr) 2.25rem 2.25rem;row-gap:.125rem}
+  .me #vc .undo{height:2.25rem}
+  .me #vc .undo:after{content:"";position:absolute;inset:-.25rem -.5rem -.125rem 0}
   .me #vc .arrow{height:2.25rem}
   .me #vc .day-tile{height:3rem;padding-bottom:.1875rem}
   .me .day-tile.trained:after{right:.1875rem;bottom:.125rem;width:.625rem;height:.625rem}
@@ -1044,6 +1056,27 @@ const byId=Object.fromEntries(DANE.map(d=>[d.id,d]));
 const dkey=t=>{const z=new Date(t);return z.getFullYear()+'-'+String(z.getMonth()+1).padStart(2,'0')+'-'+String(z.getDate()).padStart(2,'0')};
 let LOG={};try{LOG=JSON.parse(localStorage.getItem(KEY+'-log'))||{}}catch(e){LOG={}}
 let TODAY=dkey(Date.now());
+// Dzień Wojtka to jawa: od pobudki do następnej pobudki, zapisany pod datą pobudki. O północy nic się nie zmienia.
+// Bez „Idę spać” dzień trwa najwyżej 24 h od pobudki. U mamy dzień jest kalendarzowy.
+const JAWA_MAX=24*36e5;
+function jawaOf(t){
+  const c=dkey(t),n=addDays(c,1),p=addDays(c,-1),d=k=>readLocal('rytm-'+k,{}),w=k=>d(k).wake||Infinity;
+  if(w(n)<=t)return n;
+  if(w(c)<=t)return c;
+  if(d(c).planned&&d(c).wake>t)return p; // jeszcze śpi
+  return w(p)<=t&&t-w(p)<JAWA_MAX?p:null;
+}
+const dayOf=t=>MAMA?dkey(t):jawaOf(t)||dkey(t);
+function nowDay(){
+  const now=Date.now(),c=dkey(now);
+  if(MAMA)return c;
+  const k=jawaOf(now);
+  if(k)return k;
+  // Bez zapisanej pobudki poprzedni dzień z wpisami trwa do południa albo do „Start”.
+  const p=addDays(c,-1),d=readLocal('rytm-'+p,{});
+  return !d.wake&&new Date(now).getHours()<12&&(LOG[p]?.length||Object.keys(d).length)?p:c;
+}
+const trainDay=x=>x.day||dayOf(x.at);
 let rows=[];try{rows=JSON.parse(localStorage.getItem(KEY+'-draft'))||[]}catch(e){rows=[]}
 try{localStorage.removeItem(KEY)}catch(e){}
 let foam=MAMA?rows.find(r=>r.planFoam)?.planFoam||null:null;
@@ -1090,7 +1123,7 @@ function bump(id,dir){
 }
 $('clr').onclick=()=>{foam=null;rows=[];save();render()};
 function logMeal(rs,o=0,fromRecipe=false){
-  TODAY=dkey(Date.now());
+  TODAY=nowDay();
   const n=new Date(),m=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');
   const log=LOG[TODAY]||[],t=Math.max(n.getTime(),(log.at(-1)?.t||0)+1);
   LOG[TODAY]=log.concat(rs.map(({id,g})=>({id,g,m,t,...(o?{o:1}:{}),...(fromRecipe&&id==='woda'?{recipeWater:true}:{})})));
@@ -1317,7 +1350,7 @@ function renderProducts(){
 }
 function addG(id,g){const r=rows.find(x=>x.id===id);if(r)r.g=Math.round((r.g+g)*100)/100;else rows.push({id:id,g:Math.round(g*100)/100})}
 function update(){
-  TODAY=dkey(Date.now());
+  TODAY=nowDay();
 
   const t={kcal:0,p:0,f:0,c:0,glu:0,fru:0};
   const draft=draftItems();
@@ -2416,20 +2449,20 @@ function suppPanel(){
   const locked=gSel>TODAY;
   // Dawka jest schowana, pokazuje ją klik w nagłówek grupy.
   const dose=l=>l.replace(/(?<![A-Za-z\d])(\d[\d\s]*(?:mg|IU|g)\b)/g,'<small class="dt">$1</small>');
-  const dayBtn=s=>`<button type="button" class="sq" data-supp-day="${s.id}" aria-pressed="${dayDone.includes(s.id)}" ${locked?'disabled':''}><span>${dose(s.label)}</span></button>`;
+  const dayBtn=s=>dayDone.includes(s.id)?'':`<button type="button" class="sq" data-supp-day="${s.id}" aria-pressed="${dayDone.includes(s.id)}" ${locked?'disabled':''}><span>${dose(s.label)}</span></button>`;
   const weeklyHtml=SUPP_WEEKLY.map(s=>{
     const arr=Array.isArray(weekDone[s.id])?weekDone[s.id]:[];
     const dots=Array.from({length:s.slots},(_,i)=>{
-      const on=arr.includes(i);
-      return `<button type="button" data-supp-week="${s.id}" data-slot="${i}" aria-pressed="${on}" aria-label="${s.label} raz ${i+1}" ${locked?'disabled':''}></button>`;
+      if(arr.includes(i))return '';
+      return `<button type="button" data-supp-week="${s.id}" class="sq" data-slot="${i}" aria-pressed="false" aria-label="${s.label} raz ${i+1}" ${locked?'disabled':''}></button>`;
     }).join('');
-    return `<div class="cyc${arr.length>=s.slots?' done':''}"><span>${dose(s.label)}</span><div class="sup-dots">${dots}</div></div>`;
+    return arr.length>=s.slots?'':`<div class="cyc"><span>${dose(s.label)}</span><div class="sup-dots">${dots}</div></div>`;
   }).join('');
   // Bor sam liczy dni od dnia, w którym wybrano „Biorę” albo „Przerwa”.
   const borStart=readLocal('supp-bor-start',null);
   const borDays=borStart?Math.round((new Date(gSel+'T12:00:00')-new Date(borStart+'T12:00:00'))/864e5)+1:0;
   const phaseText=borDays>0?(borPhase==='break'?'przerwa ':'')+borDays+'/'+(borPhase==='break'?7:14):'start';
-  const borHtml=`<div class="sup-bor-row">${dayBtn({id:'bor',label:'Bor'})}<button type="button" class="sup-phase" data-bor-phase="${borDays>0&&borPhase==='take'?'break':'take'}" aria-label="Bor: ${phaseText}, zmień etap">${phaseText}</button></div>`;
+  const borHtml=dayDone.includes('bor')?'':`<div class="sup-bor-row">${dayBtn({id:'bor',label:'Bor'})}<button type="button" class="sup-phase" data-bor-phase="${borDays>0&&borPhase==='take'?'break':'take'}" aria-label="Bor: ${phaseText}, zmień etap">${phaseText}</button></div>`;
   const weekly=SUPP_WEEKLY.every(s=>(weekDone[s.id]||[]).length>=s.slots);
   return {day:Object.fromEntries([...SUPP_DAILY_LEFT.map(s=>[s.id,dayBtn(s)]),['bor',borHtml]]),eve:SUPP_DAILY_RIGHT.map(dayBtn).join(''),week:weeklyHtml+'<output role="status"></output>',weekly};
 }
@@ -2438,29 +2471,13 @@ $('vc').addEventListener('click',e=>{
   const dayBtn=e.target.closest('[data-supp-day]');
   if(dayBtn){
     if(gSel>TODAY||dayBtn.disabled)return;
-    const panel=dayBtn.closest('.path'),key='supp-day-'+gSel;
-    const set=new Set(readLocal(key,[])),id=dayBtn.dataset.suppDay;
-    if(set.has(id))set.delete(id);else set.add(id);
-    try{
-      const arr=[...set];
-      localStorage.setItem(KEY+'-'+key,JSON.stringify(arr));
-      renderDash();
-    }catch{panel.querySelector('output').textContent='Nie udało się zapisać.'}
+    toggleSupp(dayBtn.dataset.suppDay);
     return;
   }
   const weekBtn=e.target.closest('[data-supp-week]');
   if(weekBtn){
     if(gSel>TODAY||weekBtn.disabled)return;
-    const panel=weekBtn.closest('.path'),key=suppWeekKey(gSel);
-    const data=readLocal(key,{});
-    const id=weekBtn.dataset.suppWeek,slot=Number(weekBtn.dataset.slot);
-    const set=new Set(Array.isArray(data[id])?data[id]:[]);
-    if(set.has(slot))set.delete(slot);else set.add(slot);
-    data[id]=[...set].sort((a,b)=>a-b);
-    try{
-      localStorage.setItem(KEY+'-'+key,JSON.stringify(data));
-      renderDash();
-    }catch{panel.querySelector('output').textContent='Nie udało się zapisać.'}
+    toggleWeek(weekBtn.dataset.suppWeek,Number(weekBtn.dataset.slot));
     return;
   }
   const phaseBtn=e.target.closest('[data-bor-phase]');
@@ -2706,7 +2723,7 @@ let view=readLocal('widok','num')==='do'?'do':'num'; // ostatnio otwarta zakład
 const goalMet=(log,[,k,min,unit])=>got(log,k,unit)>=min;
 // Jeden tydzień na górze. Czerwony: brak kalorii. Pomarańczowy: kalorie dobite. Zielony: kalorie, wszystkie paski i cele dzienne.
 function dayState(k){
-  if(k===TODAY)return kcalDay(k).ok?'kcal':''; // dziś tylko pomarańczowy, czerwony i zielony dopiero po północy
+  if(k===TODAY)return kcalDay(k).ok?'kcal':''; // dziś tylko pomarańczowy, czerwony i zielony dopiero po następnej pobudce
   if(!kcalDay(k).ok)return 'miss';
   const log=LOG[k]||[];
   return TEN.every(n=>!n.goal||measure(log,n).ok)&&DAILY.every(x=>goalMet(log,x))&&waterOf(log)>=WATER_GOAL?'ok':'kcal';
@@ -2717,7 +2734,7 @@ function weekRange(mon){
   return (a.getMonth()===b.getMonth()?name(a):name(a)+' – '+name(b))+year;
 }
 // Zaliczone treningi zapisuje trening.html: lista {at, ms} pod kluczem „treningi”.
-function trainedOn(k){try{return JSON.parse(localStorage.getItem('treningi')).some(x=>dkey(x.at)===k)}catch{return false}}
+function trainedOn(k){try{return JSON.parse(localStorage.getItem('treningi')).some(x=>trainDay(x)===k)}catch{return false}}
 function weekDays(mon){
   return ['Pn','Wt','Śr','Cz','Pt','Sb','Nd'].map((n,i)=>{
     const k=addDays(mon,i),nr=Number(k.slice(-2)),s=kcalDay(k),later=k>TODAY,trained=trainedOn(k),state=later?'':dayState(k);
@@ -2738,14 +2755,12 @@ const rhythm=MAMA?null:(()=>{
   const elapsed=ms=>{const m=Math.max(0,Math.floor(ms/60000));return Math.floor(m/60)+' h '+m%60+' min'};
   const dated=(t,k)=>hm(t)+(dkey(t)===k?'':' (+1)');
   const clean=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const today=()=>dkey(Date.now());
-  const clock=k=>k===today()?Date.now():Math.min(Date.now(),at(addDays(k,1),'00:00'));
-  function awake(k){
-    const d=read(k);
-    if(d.wake||k!==today())return k;
-    const prev=addDays(k,-1),y=read(prev);
-    return y.wake&&!y.end&&Date.now()-y.wake<24*hr?prev:k;
-  }
+  const today=nowDay;
+  const clock=k=>{
+    if(k===today())return Date.now();
+    const next=read(addDays(k,1)).wake;
+    return Math.min(Date.now(),read(k).end||(next&&next<=Date.now()?next:at(addDays(k,1),'00:00')));
+  };
   // klucz zapisu, nazwa, co ile dni (brak = bez przypominania)
   const MEDS=[['bup','Bupropion',1],['klo','Klomifen',2],['elv','Elvanse',1]];
   // Pory ciśnienia, które się liczą: na czczo, 3 h i 15–17 h po wstaniu.
@@ -2759,41 +2774,42 @@ const rhythm=MAMA?null:(()=>{
   // Godziny jawy wybranego dnia; null, gdy dzień nie trwa.
   const hours=(k,d)=>gSel===today()&&d.wake&&!d.end&&d.wake<=Date.now()?(Date.now()-d.wake)/hr:null;
   // Jedna pozycja listy: szary czeka, zielony zrobiony, biała ramka ma otwarte okienko.
-  const mark=(id,name,on,cls='',sub='')=>'<button type="button" class="sq'+(cls?' '+cls:'')+(open&&page===id?' open':'')+'" data-rhythm="'+id+'" aria-pressed="'+!!on+'"'+(gSel>TODAY?' disabled':'')+'><span>'+name+(sub?'<small>'+sub+'</small>':'')+'</span></button>';
+  const mark=(id,name,on,cls='',sub='')=>'<button type="button" class="'+(cls==='kol2'?'kol2 ':'')+'sq'+(cls&&cls!=='kol2'?' '+cls:'')+(open&&page===id?' open':'')+'" data-rhythm="'+id+'" aria-pressed="'+!!on+'"'+(gSel>TODAY?' disabled':'')+'><span>'+name+(sub?'<small>'+sub+'</small>':'')+'</span></button>';
   const short=t=>t.match(/^\d+ \S+/)?.[0]||'';
-  // Każdy pomiar ciśnienia to osobny ptaszek.
-  const press=(d,i)=>{const l=inPora(d,i);return l.length?l.map(e=>mark('bp:t'+e.t,'Ciśnienie',true,'',l.length>1?hm(e.t):'')).join(''):mark('bp:'+TIMES[i][0],'Ciśnienie',false)};
+  // Załatwiona pozycja znika z listy; cofa się ją z listy załatwionych.
+  const todo=(on,...a)=>on?'':mark(a[0],a[1],false,a[2],a[3]);
+  const press=(d,i,cls)=>todo(inPora(d,i).length,'bp:'+TIMES[i][0],'Ciśnienie',cls);
   // Żywe części drogi: po zapisie i z upływem czasu podmieniają się same, bez ruszania pasków jedzenia.
   const PARTS={
     top(k,d){
       const now=gSel===today(),live=d.wake&&!d.end&&now&&d.wake<=Date.now();
       const time=d.wake?(live?elapsed(Date.now()-d.wake):d.end?elapsed(d.end-d.wake):hm(d.wake)):now?'Start':'Ustaw';
       return '<div class="wakebar"><button class="wake" data-rhythm="'+(!d.wake&&now?'start':'wake')+'"><span>'+(!live&&d.wake&&!d.end?'Pobudka':'Jawa')+'</span><strong class="'+(d.wake?'':'start')+'">'+time+'</strong></button>'+
-        (k!==gSel&&now?'<button class="fresh" data-rhythm="new">Nowy dzień</button>':'')+'</div>';
+        (now&&d.wake&&(d.end||dkey(Date.now())>k&&Date.now()-d.wake>=15*hr)?'<button class="fresh" data-rhythm="new">Nowy dzień</button>':'')+'</div>';
     },
     rise(k,d){
-      return '<div class="marks">'+mark('sen','Sen',slept(d))+press(d,0)+MEDS.map(([med,name,every])=>{
+      return '<div class="marks">'+todo(slept(d),'sen','Sen')+press(d,0)+MEDS.map(([med,name,every])=>{
         // Co drugi dzień: nie trzeba, gdy wzięte wczoraj. Przed 29.12.2026 nic nie świeci na czerwono.
         const off=every===2&&!!read(addDays(k,-1))[med],due=!off&&k>='2026-12-29';
-        return mark('med:'+med,name,d[med],due?'due':off?'off':'');
+        return todo(d[med],'med:'+med,name,due?'due':off?'off':'');
       }).join('')+'</div>';
     },
     day(k,d){
-      return '<div class="marks">'+press(d,1)+mark('ph','pH moczu',d.ph?.length)+mark('bath','Prysznic',d.bath?.length,'',short(since('bath',k)))+mark('wc','Kupa',d.wc?.length,'',short(since('wc',k)))+mark('mood','Samopoczucie',feels(d))+'</div>';
+      return '<div class="marks">'+press(d,1)+todo(d.ph?.length,'ph','pH moczu')+todo(d.bath?.length,'bath','Prysznic','',short(since('bath',k)))+todo(d.wc?.length,'wc','Kupa','',short(since('wc',k)))+todo(feels(d),'mood','Samopoczucie')+'</div>';
     },
     bed(k,d){
-      return '<div class="marks">'+suppPanel().eve+press(d,2)+'</div>';
+      return '<div class="marks two">'+suppPanel().eve+press(d,2,'kol2')+'</div>';
     },
     // Zakończenie dnia: osobny przycisk pod całą listą, drugi klik cofa wszystko, co ustawił.
     end(k,d){return '<div class="endbar"><button type="button" data-rhythm="bed" aria-pressed="'+!!bedded(d)+'" aria-expanded="'+(open&&/^(bed|alarm)$/.test(page))+'"'+(gSel>TODAY?' disabled':'')+'>Idę spać</button></div>'},
-    log(){return '<div class="logbar"><button type="button" data-rhythm="log" aria-expanded="'+(open&&page==='log')+'">Wpisy</button></div>'},
-    walk(k,d){return '<div class="marks">'+mark('walk','Spacer',d.walk?.length)+'<button type="button" class="sq" data-train aria-pressed="'+trainedOn(gSel)+'"'+(gSel>TODAY?' disabled':'')+'><span>Trening</span></button></div>'}
+    log(){return '<div class="logbar"></div>'},
+    walk(k,d){return '<div class="marks">'+todo(d.walk?.length,'walk','Spacer')+(trainedOn(gSel)?'':'<button type="button" class="sq" data-train aria-pressed="false"'+(gSel>TODAY?' disabled':'')+'><span>Trening</span></button>')+'</div>'}
   };
   const STOPS=['Rano','Dzień','Wieczór'];
-  const part=name=>{const k=awake(gSel);return PARTS[name](k,read(k)).replace('>',' data-part="'+name+'">')};
+  const part=name=>{const k=gSel;return PARTS[name](k,read(k)).replace('>',' data-part="'+name+'">')};
   // Czy wszystko na przystanku jest odhaczone.
   function ready(i){
-    const k=awake(gSel),d=read(k),off=!!read(addDays(k,-1)).klo,eve=suppLeft().eve;
+    const k=gSel,d=read(k),off=!!read(addDays(k,-1)).klo,eve=suppLeft().eve;
     return !![
       ()=>slept(d)&&inPora(d,0).length&&MEDS.every(([med,,every])=>d[med]||every===2&&off),
       ()=>inPora(d,1).length&&d.ph?.length&&d.bath?.length&&d.wc?.length&&feels(d),
@@ -2802,13 +2818,18 @@ const rhythm=MAMA?null:(()=>{
   }
   // Przystanek: biała kropka, gdy trwa, zielony, gdy wszystko gotowe.
   function stopHead(i){
-    const k=awake(gSel),d=read(k),h=hours(k,d),now=h==null?(gSel===today()&&!d.wake?0:-1):h>=15?2:h>=3?1:0;
+    const k=gSel,d=read(k),h=hours(k,d),now=h==null?(gSel===today()&&!d.wake?0:-1):h>=15?2:h>=3?1:0;
     return '<h3 data-stop="'+i+'" class="'+(ready(i)?'done':'')+(now===i?' now':'')+'"'+(now===i?' aria-current="step"':'')+'>'+STOPS[i]+'</h3>';
   }
-  const stop=(i,body)=>'<section class="stop">'+stopHead(i)+body+'</section>';
+  // Pusta grupa znika razem z nagłówkiem; sam szary lek w dzień przerwy jej nie trzyma.
+  const alive=html=>(html.match(/class="[^"]*\bsq\b[^"]*"/g)||[]).some(c=>!/\boff\b/.test(c));
+  const stops=bodies=>{
+    const list=bodies.map((b,i)=>[i,b]).filter(([,b])=>alive(b));
+    return list.map(([i,b],n)=>'<section class="stop'+(n?'':' first')+(n===list.length-1?' last':'')+'">'+stopHead(i)+b+'</section>').join('');
+  };
   const panel=document.createElement('section');
   panel.className='journal';
-  let day,page='',open=false; // page: pozycja listy, której okienko jest otwarte
+  let day,page='',open=false,fromList=false; // page: pozycja listy, której okienko jest otwarte
   function refresh(soft){
     // Okienko z kursorem w środku zostaje nietknięte przy samym upływie czasu.
     const typing=panel.contains(document.activeElement)?document.activeElement:null,host=open&&panel.parentElement;
@@ -2829,7 +2850,15 @@ const rhythm=MAMA?null:(()=>{
   function write(k,d){
     try{localStorage.setItem(key(k),JSON.stringify(d))}
     catch{alert('Brak miejsca na zapis w tej przeglądarce.');return false}
-    refresh();return true;
+    if(!sync())renderDash();
+    return true;
+  }
+  // Pobudka albo jej cofnięcie zmienia bieżący dzień.
+  function sync(){
+    const now=today();
+    if(now===TODAY)return false;
+    if(gSel===TODAY)gSel=now;
+    TODAY=now;weekFor='';renderDash();return true;
   }
   const field=(title,n,type,val='',extra='')=>'<label>'+title+'<input name="'+n+'" type="'+type+'" value="'+clean(val)+'" '+extra+'></label>';
   const note=(title,n,v)=>'<label>'+title+'<textarea name="'+n+'" maxlength="1200" rows="1">'+clean(v)+'</textarea></label>';
@@ -2863,15 +2892,15 @@ const rhythm=MAMA?null:(()=>{
     const h=(t-d.wake)/hr;
     return h>=0&&h<1?0:h>=2.5&&h<3.5?1:h>=7.5&&h<8.5?2:h>=15&&h<=17?3:4;
   }
-  // Noc, na którą idziesz spać: po południu to jutro, po północy dzisiaj.
-  const night=()=>new Date().getHours()<12?today():addDays(today(),1);
+  // Noc po bieżącym dniu kończy się pobudką zapisaną pod następną datą.
+  const night=()=>addDays(today(),1);
   const pending=n=>n.planned&&n.wake>Date.now();
   const pressure=e=>e.sys+'/'+e.dia+(e.pulse?' · '+e.pulse:'')+(e.note?'\n'+e.note:'');
   const acid=e=>e.ph.toLocaleString('pl-PL');
 
   /* ----- Archiwum: odznaczony wpis znika z dnia, ale nigdy nie przepada. ----- */
-  const NAMES={bp:'Ciśnienie',ph:'pH',bath:'Prysznic',wc:'Kupa',walk:'Spacer',sen:'Sen',mood:'Samopoczucie',bed:'Idę spać',train:'Trening',p1:'Kreatyna 1',p2:'Kreatyna 2'};
-  const FIELDS={sen:['slept','bed','night','morning'],mood:['feel','drive','dominance']};
+  const NAMES={bp:'Ciśnienie',ph:'pH',bath:'Prysznic',wc:'Kupa',walk:'Spacer',sen:'Sen',mood:'Samopoczucie',bed:'Idę spać',wake:'Pobudka',train:'Trening',p1:'Kreatyna 1',p2:'Kreatyna 2'};
+  const FIELDS={sen:['slept','bed','night','morning'],mood:['feel','drive','dominance'],wake:['wake','planned']};
   const LISTS=['bp','ph','bath','wc','walk'];
   const archived=()=>{const a=readLocal('archiwum',[]);return Array.isArray(a)?a:[]};
   function saveArchive(a){
@@ -2888,18 +2917,15 @@ const rhythm=MAMA?null:(()=>{
   const without=(d,names)=>Object.fromEntries(Object.entries(d).filter(([n])=>!names.includes(n)));
   // Idę spać ustawia koniec dnia oraz porę snu i pobudkę na następny dzień; cofnięcie zdejmuje wszystko naraz.
   function bedParts(k){
-    const d=read(k);
-    let end=d.end?k:null,next=null;
-    if(end)next=[k,addDays(k,1)].find(x=>{const n=read(x);return pending(n)&&n.bed&&Math.abs(n.bed-d.end)<15*60000})||null;
-    else if(pending(read(night()))){
-      next=night();const bed=read(next).bed;
-      end=[today(),addDays(today(),-1)].find(x=>{const e=read(x).end;return e&&bed&&Math.abs(e-bed)<15*60000})||null;
-    }
-    const n=next&&read(next);
-    return {...(end?{endDay:end,end:read(end).end}:{}),...(n?{nextDay:next,bed:n.bed||null,wake:n.wake}:{})};
+    const end=read(k).end,next=addDays(k,1),n=read(next),mine=pending(n)&&(!end||!n.bed||Math.abs(n.bed-end)<15*60000);
+    return {...(end?{endDay:k,end}:{}),...(mine?{nextDay:next,bed:n.bed||null,wake:n.wake}:{})};
   }
   function untick(id,k=day){
     const d=read(k),[kind,sub]=id.split(':');
+    if(kind==='supp')return toggleSupp(sub);
+    if(kind==='week')return toggleWeek(sub);
+    if(kind==='p1'||kind==='p2')return togglePortion(kind);
+    if(kind==='train')return toggleTrain();
     if(kind==='med')return write(k,{...d,[sub]:false});
     if(LISTS.includes(kind)){
       const mine=e=>kind!=='bp'||e.t===+sub.slice(1),gone=(d[kind]||[]).filter(mine);
@@ -2911,7 +2937,7 @@ const rhythm=MAMA?null:(()=>{
       if(!archive('bed',b.endDay||k,b))return;
       if(b.endDay)write(b.endDay,{...read(b.endDay),end:null});
       if(b.nextDay)write(b.nextDay,without(read(b.nextDay),['bed','wake','planned']));
-      day=awake(gSel);refresh();
+      day=gSel;
     }
   }
   function restore(id){
@@ -2939,7 +2965,7 @@ const rhythm=MAMA?null:(()=>{
       localStorage.setItem('treningi',JSON.stringify(all.filter(a=>!data.some(b=>b.at===a.at)).concat(data).sort((a,b)=>a.at-b.at)));
     }else restorePortion(kind,k,data);
     saveArchive(archived().filter(a=>a.id!==id));
-    day=awake(gSel);renderDash();if(open&&page==='log')show('log');
+    day=gSel;renderDash();if(open&&page==='log')show('log');
   }
   // Kreatyna i trening nie mają okienka: ponowny ptaszek przywraca to, co odznaczono.
   function again(kind,k){const x=archived().findLast(a=>a.kind===kind&&a.day===k);if(x)restore(x.id);return !!x}
@@ -2947,17 +2973,28 @@ const rhythm=MAMA?null:(()=>{
     LISTS.includes(kind)?data.map(e=>hm(e.t)+(e.text?'  '+e.text:'')).join('\n'):
     kind==='sen'?[data.slept,data.bed&&'od '+hm(data.bed),data.night,data.morning].filter(Boolean).join('\n'):
     kind==='mood'?FIELDS.mood.map(n=>data[n]).filter(Boolean).join('\n'):
-    kind==='bed'?[data.end||data.bed,data.wake].filter(Boolean).map(hm).join(' – '):kind==='train'?data.map(e=>hm(e.at)).join('\n'):'';
-  const entry=(name,text,id)=>'<div class="line"><span class="logline"><em>'+name+'</em> '+clean(text)+'</span>'+(id==null?'':'<button type="button" data-act="back" data-id="'+clean(id)+'" aria-label="Przywróć">↩</button>')+'</div>';
-  function entries(d){
-    const now=[...['sen'].filter(()=>slept(d)).map(x=>entry(NAMES[x],say(x,only(d,FIELDS[x])))),...LISTS.filter(x=>d[x]?.length).map(x=>entry(NAMES[x],say(x,d[x])+(every(x)!=='—'&&/bath|wc/.test(x)?'\nco '+every(x):''))),
-      ...(feels(d)?[entry(NAMES.mood,say('mood',d))]:[]),...(bedded(d)?[entry(NAMES.bed,say('bed',bedParts(day)))]:[])].join('');
-    const old=archived().sort((a,b)=>b.day.localeCompare(a.day)||b.at-a.at).map(x=>entry(x.day.slice(8)+'.'+x.day.slice(5,7)+' '+NAMES[x.kind],say(x.kind,x.data),x.id)).join('');
-    return now+button('more-bp','+ Ciśnienie','quiet')+(old?'<h4>Archiwum</h4>'+old:'');
+    kind==='wake'?hm(data.wake):kind==='bed'?[data.end||data.bed,data.wake].filter(Boolean).map(hm).join(' – '):kind==='train'?data.map(e=>hm(e.at)).join('\n'):'';
+  // Wiersz: nazwa, skrót treści (klik rozwija), „+” dla rzeczy robionych kilka razy i „↩”.
+  const entry=(name,text,act,id,more='')=>'<div class="line"><button type="button" class="logline" data-act="more"><em>'+name+'</em> '+clean(text)+'</button>'+(more?'<button type="button" data-act="add" data-id="'+more+'" aria-label="'+name+': dodaj kolejny">+</button>':'')+
+    '<button type="button" data-act="'+act+'" data-id="'+clean(id)+'" aria-label="'+name+': przywróć">↩</button></div>';
+  function doneRows(){
+    const d=read(day),supp=readLocal('supp-day-'+day,[]),week=readLocal(suppWeekKey(day),{}),ticks=readLocal('nawod-'+day,[]),plain=l=>l.replace(/\s\d[\d\s]*(mg|IU|g)\b/g,'');
+    const many=kind=>(d[kind]||[]).length?entry(NAMES[kind],say(kind,d[kind])+(/bath|wc/.test(kind)&&!/^(—|0 h)$/.test(every(kind))?'\nco '+every(kind):''),'undo',kind,kind):'';
+    return [d.wake&&d.wake<=Date.now()?entry(NAMES.wake,hm(d.wake),'undo','wake'):'',slept(d)?entry(NAMES.sen,say('sen',only(d,FIELDS.sen)),'undo','sen'):'',
+      ...(d.bp||[]).map(e=>entry(NAMES.bp,say('bp',[e]),'undo','bp:t'+e.t,'bp:4')),...MEDS.filter(([m])=>d[m]).map(([m,n])=>entry(n,'','undo','med:'+m)),
+      many('ph'),many('bath'),many('wc'),feels(d)?entry(NAMES.mood,say('mood',d),'undo','mood'):'',
+      ...[...SUPP_DAILY_LEFT,{id:'bor',label:'Bor'}].filter(x=>supp.includes(x.id)).map(x=>entry(x.label,'','undo','supp:'+x.id)),
+      ...['p1','p2'].filter(p=>ticks.includes(p)).map(p=>entry(NAMES[p],'','undo',p)),...SUPP_DAILY_RIGHT.filter(x=>supp.includes(x.id)).map(x=>entry(plain(x.label),'','undo','supp:'+x.id)),
+      ...SUPP_WEEKLY.filter(x=>week[x.id]?.length).map(x=>entry(plain(x.label),week[x.id].length+'/'+x.slots,'undo','week:'+x.id)),
+      many('walk'),trainedOn(day)?entry(NAMES.train,'','undo','train'):'',bedded(d)?entry(NAMES.bed,say('bed',bedParts(day)),'undo','bed'):''].join('');
+  }
+  function entries(){
+    const old=archived().sort((a,b)=>b.day.localeCompare(a.day)||b.at-a.at).map(x=>entry(x.day.slice(8)+'.'+x.day.slice(5,7)+' '+NAMES[x.kind],say(x.kind,x.data),'back',x.id)).join('');
+    return (doneRows()||'<div class="line">—</div>')+(old?'<details'+(panel.querySelector('details')?.open?' open':'')+'><summary>Archiwum</summary>'+old+'</details>':'');
   }
 
   /* ----- Okienko jednej pozycji ----- */
-  const active=()=>day===today()||day===awake(today());
+  const active=()=>day===today();
   const hour=(v='')=>field('Godzina','at','time',v,'required');
   // Godzina jest potrzebna tylko, gdy wpis nie dotyczy tej chwili.
   function expected(d,i){
@@ -2980,10 +3017,10 @@ const rhythm=MAMA?null:(()=>{
     if(kind==='alarm')return '<a class="primary" href="shortcuts://run-shortcut?name=Dobranoc&input=text&text='+encodeURIComponent(hm(read(night()).wake))+'">Budzik</a>';
     if(kind==='wake')return form(field('Pobudka','wake','time',d.wake?hm(d.wake):'','required'))+(pending(d)?button('up','Wstałem'):'')+thresholds(d)+(d.wake?button('plan','Plan','quiet'):'');
     if(kind==='plan')return plan(d);
-    return entries(d);
+    return entries();
   }
   // Wieczorem ustawia też pobudkę; za dzień miniony zapisuje samą godzinę.
-  const tonight=()=>gSel===today()&&(!read(night()).wake||pending(read(night())));
+  const tonight=()=>gSel===today();
   function plan(d){
     const t=h=>dated(d.wake+h*hr,day);
     const blocks=[[1,2.5,'Praca w skupieniu'],[3.25,4.75,'Drugi blok pracy'],[6,7,'Lżejsze zadania'],[9,10,'Trening']];
@@ -2991,22 +3028,27 @@ const rhythm=MAMA?null:(()=>{
   }
   // Okienko stoi w liście zaraz pod swoim rzędem.
   function mount(focused){
-    const id=page==='alarm'?'bed':page==='plan'?'wake':page==='bp:4'?'log':page;
-    const row=document.querySelector('#vc [data-rhythm="'+id+'"]');
-    if(!open||!row||awake(gSel)!==day){open=false;return panel.remove()}
-    const list=row.closest('.marks');
-    if(list){const all=[...list.children].filter(x=>x!==panel),i=all.indexOf(row);(all[i-i%2+1]||all.at(-1)).after(panel)}
+    const id=page==='alarm'?'bed':page==='plan'?'wake':page;
+    const row=page==='log'||fromList?null:document.querySelector('#vc :is(.path,.walk,.endbar) [data-rhythm="'+id+'"]');
+    const box=document.querySelector('#vc [data-part=log]');
+    if(!open||!box||gSel!==day||!row&&page!=='log'&&!fromList){open=false;return panel.remove()}
+    const list=row?.closest('.marks');
+    if(!row)box.append(panel);
+    else if(list?.matches('.two'))list.append(panel);
+    else if(list){const all=[...list.children].filter(x=>x!==panel),i=all.indexOf(row);(all[i-i%2+1]||all.at(-1)).after(panel)}
     else row.closest('[data-part]').append(panel);
+    listButton();
     focused?.focus({preventScroll:true});
   }
+  const listButton=()=>document.querySelector('.cal .undo')?.setAttribute('aria-expanded',open&&(page==='log'||fromList));
   const focused=()=>panel.contains(document.activeElement)?document.activeElement:null;
-  function show(id){
-    page=id;open=true;panel.innerHTML=content();panel.setAttribute('aria-label',NAMES[id.split(':')[0]]||'Wpisy');
+  function show(id,list=false){
+    page=id;open=true;fromList=list;panel.innerHTML=content();panel.setAttribute('aria-label',NAMES[id.split(':')[0]]||'Załatwione');
     refresh();mount();
     panel.querySelector('input,textarea')?.focus({preventScroll:true});
     panel.scrollIntoView({block:'nearest'});
   }
-  function hide(){open=false;panel.remove();refresh()}
+  function hide(){open=false;fromList=false;panel.remove();refresh();listButton()}
   function error(s){panel.querySelector('.note').textContent=s}
   // Godzina z okienka należy do wybranego dnia jawy, także po północy.
   function moment(d,v){
@@ -3034,11 +3076,13 @@ const rhythm=MAMA?null:(()=>{
       ok=write(day,{...d,wake,planned:wake>Date.now()});
     }else if(kind==='bed'){
       if(tonight()){
-        const k=night(),n=read(k),now=Date.now(),wake=at(k,v.wake),cur=awake(today()),c=read(cur);
-        if(wake<=now)return error('Zła godzina.');
-        if(cur!==k&&c.wake&&!c.end&&!write(cur,{...c,end:now}))return;
-        if(!write(k,{...n,bed:now,wake,planned:true}))return;
-        day=awake(gSel);
+        const now=Date.now(),here=at(today(),v.wake);
+        // Bez pobudki tego dnia sen należy jeszcze do poprzedniego: pobudka może być dziś.
+        const k=!read(today()).wake&&here>now?today():night(),wake=at(k,v.wake),cur=addDays(k,-1),c=read(cur);
+        if(wake<=now||wake-now>JAWA_MAX)return error('Zła godzina.');
+        if(!c.end&&!write(cur,{...c,end:now}))return;
+        if(!write(k,{...read(k),bed:now,wake,planned:true}))return;
+        day=gSel;
         return /iPhone|iPad/.test(navigator.userAgent)?show('alarm'):hide();
       }
       ok=write(day,{...d,end:t});
@@ -3053,7 +3097,9 @@ const rhythm=MAMA?null:(()=>{
   panel.addEventListener('click',e=>{
     const b=e.target.closest('[data-act]'),a=b?.dataset.act;if(!a)return;
     if(a==='back')return restore(b.dataset.id);
-    if(a==='more-bp')return show('bp:4');
+    if(a==='more')return b.classList.toggle('all');
+    if(a==='add')return (b.dataset.id==='bath'||b.dataset.id==='walk')&&active()?(write(day,{...read(day),[b.dataset.id]:(read(day)[b.dataset.id]||[]).concat({t:Date.now(),text:''})}),show('log')):show(b.dataset.id,true);
+    if(a==='undo'){untick(b.dataset.id);day=gSel;return show('log')}
     if(a==='up'){write(day,{...read(day),wake:Date.now(),planned:false});return hide()}
     show(a);
   });
@@ -3100,13 +3146,14 @@ const rhythm=MAMA?null:(()=>{
       else if(o.op==='train'){
         let all;try{all=JSON.parse(localStorage.getItem('treningi'))}catch{}
         all=Array.isArray(all)?all:[];
-        if(o.on===false){const i=all.findLastIndex(x=>dkey(x.at)===o.day);if(i>=0)all.splice(i,1)}
-        else if(!all.some(x=>x.at===o.t))all.push({at:o.t,ms:0});
+        if(o.on===false){const i=all.findLastIndex(x=>trainDay(x)===o.day);if(i>=0)all.splice(i,1)}
+        else if(!all.some(x=>x.at===o.t))all.push({at:o.t,ms:0,day:o.day});
         localStorage.setItem('treningi',JSON.stringify(all));
       }
     }
     localStorage.setItem(DONE,list.at(-1).n);
-    renderDash();if(open&&page==='log')show('log');
+    if(!sync())renderDash();
+    if(open&&page==='log')show('log');
   }
   // fresh: od razu z API GitHuba; co minutę z opublikowanego pliku, który nie ma limitu zapytań.
   async function inbox(fresh){
@@ -3132,12 +3179,15 @@ const rhythm=MAMA?null:(()=>{
   setInterval(()=>{if(!document.hidden)inbox(false)},60000);
   $('vc').addEventListener('click',e=>{
     const a=e.target.closest('[data-rhythm]')?.dataset.rhythm;if(!a)return;
-    day=awake(gSel);
+    day=gSel;
     const b=e.target.closest('[data-rhythm]');
-    if(open&&(page===a||a==='wake'&&page==='plan'||a==='bed'&&page==='alarm'||a==='log'&&page==='bp:4')&&b.getAttribute('aria-pressed')!=='true')return hide(); // rozmyślił się
+    if(open&&(page===a||a==='wake'&&page==='plan'||a==='bed'&&page==='alarm'||a==='log'&&fromList)&&b.getAttribute('aria-pressed')!=='true')return hide(); // rozmyślił się
     if(open)hide();
-    if(a==='start')return write(day,{...read(day),wake:Date.now()});
-    if(a==='new'){day=today();return write(day,{...read(day),wake:Date.now()})}
+    if(a==='start'||a==='new'){
+      // Nowa pobudka należy do dzisiejszej daty, a gdy ta jest już zajęta, do następnej.
+      const now=dkey(Date.now()),k=now>day?now:a==='new'||read(day).end?addDays(day,1):day;
+      return write(k,{...read(k),wake:Date.now(),planned:false});
+    }
     if(b.getAttribute('aria-pressed')==='true')return untick(a);
     if(a.startsWith('med:'))return write(day,{...read(day),[a.slice(4)]:true});
     if((a==='bath'||a==='walk')&&active())return write(day,{...read(day),[a]:(read(day)[a]||[]).concat({t:Date.now(),text:''})});
@@ -3145,8 +3195,46 @@ const rhythm=MAMA?null:(()=>{
   });
   addEventListener('storage',e=>{if(e.key?.startsWith(key('')))refresh()});
   setInterval(()=>{if(!document.hidden)refresh(true)},15000);
-  return {part,stop,mount,focused,archive,again,trainings,ready:()=>[0,1,2].every(ready)};
+  return {part,stops,alive,mount,focused,list:()=>open&&(page==='log'||fromList),archive,again,trainings,ready:()=>[0,1,2].every(ready)};
 })();
+function toggleSupp(id){
+  const key='supp-day-'+gSel,set=new Set(readLocal(key,[]));
+  if(!set.delete(id))set.add(id);
+  localStorage.setItem(KEY+'-'+key,JSON.stringify([...set]));renderDash();
+}
+// Bez numeru zdejmuje ostatni kwadracik tygodnia.
+function toggleWeek(id,slot){
+  const key=suppWeekKey(gSel),data=readLocal(key,{}),set=new Set(Array.isArray(data[id])?data[id]:[]);
+  slot??=Math.max(...set);
+  if(!set.delete(slot))set.add(slot);
+  localStorage.setItem(KEY+'-'+key,JSON.stringify({...data,[id]:[...set].sort((a,b)=>a-b)}));renderDash();
+}
+// Kreatyna dolicza 250 ml do płynów i 7,5 g soli, cofnięcie zdejmuje to, co dodała.
+function togglePortion(id){
+  if(gSel>TODAY)return;
+  const key='nawod-'+gSel,set=new Set(readLocal(key,[])),log=LOG[gSel]||(LOG[gSel]=[]);
+  if(!set.has(id)&&rhythm.again(id,gSel))return;
+  if(set.delete(id)){
+    const gone=log.filter(x=>x.p===id);
+    if(gone.length&&!rhythm.archive(id,gSel,gone))return;
+    gone.forEach(x=>DEL.push(ekey(x)));
+    LOG[gSel]=log.filter(x=>x.p!==id);
+  }else{
+    set.add(id);
+    const now=new Date(),m=now.toTimeString().slice(0,5),t=now.getTime();
+    log.push({id:'woda',g:250,p:id,m,t},{id:'sol',g:7.5,p:id,m,t});
+  }
+  localStorage.setItem(KEY+'-'+key,JSON.stringify([...set]));
+  save();renderDash();
+}
+// Trening odhaczony ręcznie: ten sam zapis co po ćwiczeniach.
+function toggleTrain(){
+  const all=rhythm.trainings(),gone=all.filter(x=>trainDay(x)===gSel);
+  if(gone.length){if(!rhythm.archive('train',gSel,gone))return;localStorage.setItem('treningi',JSON.stringify(all.filter(x=>!gone.includes(x))))}
+  else if(rhythm.again('train',gSel))return;
+  else localStorage.setItem('treningi',JSON.stringify(all.concat({at:gSel===TODAY?Date.now():new Date(gSel+'T12:00:00').getTime(),ms:0,day:gSel})));
+  renderDash();
+}
 // Przywrócona Kreatyna wraca do dziennika z tymi samymi wpisami.
 function restorePortion(id,k,data){
   const keys=new Set(data.map(ekey));
@@ -3192,20 +3280,17 @@ function paintDash(){
   const todo=()=>{
     const done=readLocal('nawod-'+gSel,[]),supp=suppPanel(),left=suppLeft().day;
     // Ptaszek dolicza 250 ml i 7,5 g soli.
-    const portion=(id,name,list)=>`<button type="button" class="sq" data-porcja="${id}" aria-pressed="${done.includes(id)}" ${locked}><span>${name}<small class="dt">${list}</small></span></button>`;
+    const portion=(id,name,list)=>done.includes(id)?'':`<button type="button" class="sq" data-porcja="${id}" aria-pressed="${done.includes(id)}" ${locked}><span>${name}<small class="dt">${list}</small></span></button>`;
     // Lewa kolumna: B1, K2, Selen i jod, Izotek, Kreatyna 1. Reszta po prawej, Bor na samym dole.
     const all={...supp.day,p1:portion('p1','Kreatyna 1','tauryna, sól'),p2:portion('p2','Kreatyna 2','sól')},left5=['b1b6','k2mk4','selen','izotek','p1'],right=Object.keys(all).filter(id=>!left5.includes(id)&&id!=='bor').concat('bor');
-    const daily=left5.flatMap((id,i)=>[all[id],all[right[i]]||'']);
+    const side=(ids,c)=>ids.map(id=>all[id].replace('class="','class="'+c+' ')).join(''),daily=side(left5,'kol1')+side(right,'kol2'),walk=rhythm.part('walk');
     return `<div class="blk path">
       ${rhythm.part('top')}
-      ${rhythm.stop(0,rhythm.part('rise'))}
-      ${rhythm.stop(1,rhythm.part('day')+`<div class="group">${more('Suplementy',left[0]>=left[1]&&done.includes('p1')&&done.includes('p2'))}<div class="marks">${daily.join('')}</div></div>`)}
-      ${rhythm.stop(2,rhythm.part('bed'))}
-      <div class="group cycles">${more('Tydzień',supp.weekly)}${supp.week}</div>
+      ${rhythm.stops([rhythm.part('rise'),rhythm.part('day')+(daily?`<div class="group">${more('Suplementy',left[0]>=left[1]&&done.includes('p1')&&done.includes('p2'))}<div class="marks two">${daily}</div></div>`:''),rhythm.part('bed')])}
+      ${supp.weekly?'':`<div class="group cycles">${more('Tydzień',false)}${supp.week}</div>`}
     </div>
-    ${rhythm.part('log')}
     ${rhythm.part('end')}
-    <section class="blk walk" aria-label="Ruch">${rhythm.part('walk')}</section>`;
+    ${rhythm.alive(walk)?`<section class="blk walk" aria-label="Ruch">${walk}</section>`:''}`;
   };
   // Odświeżenie nie zamyka zakładek i nie gubi fokusu.
   const open=[...root.querySelectorAll('details[data-fold][open]')].map(x=>x.dataset.fold);
@@ -3213,7 +3298,7 @@ function paintDash(){
   const next=document.createElement('div');
   next.innerHTML=`
     <div class="dash">
-    <header class="cal"><button class="arrow" data-week="-1" aria-label="Poprzedni tydzień">‹</button><h1>${weekRange(weekMon)}</h1><button class="arrow" data-week="1" aria-label="Następny tydzień" ${weekMon>=monday(TODAY)?'disabled':''}>›</button><nav class="week-days" aria-label="Dni">${weekDays(weekMon)}</nav></header>
+    <header class="cal"><button class="arrow" data-week="-1" aria-label="Poprzedni tydzień">‹</button><h1>${weekRange(weekMon)}</h1><button class="arrow" data-week="1" aria-label="Następny tydzień" ${weekMon>=monday(TODAY)?'disabled':''}>›</button><button class="undo" data-rhythm="log" aria-label="Załatwione" aria-expanded="${rhythm.list()}"></button><nav class="week-days" aria-label="Dni">${weekDays(weekMon)}</nav>${rhythm.part('log')}</header>
     <div class="tabs" role="tablist"><button type="button" role="tab" data-tab="num">Liczniki</button><button type="button" role="tab" data-tab="do">Do odhaczenia</button></div>
     ${view==='num'?counters():todo()}
     </div>`;
@@ -3225,7 +3310,9 @@ function paintDash(){
   root.replaceChildren(...next.childNodes);
   rhythm.mount(typing);
   if(active)root.querySelector(active)?.focus({preventScroll:true});
-  $('trening').querySelector('iframe').contentWindow?.setDay?.(gSel);
+  const frame=$('trening').querySelector('iframe');
+  frame.contentWindow?.setDay?.(gSel);
+  frame.contentDocument?.documentElement.classList.toggle('solo',!root.querySelector('.walk'));
 }
 // W trakcie ciągnięcia trzymana kreska zostaje tym samym elementem, a reszta strony liczy się na żywo.
 function keepRow(root,next){
@@ -3256,25 +3343,7 @@ if(!MAMA){
   $('vc').addEventListener('focusout',e=>{if(e.target.isConnected&&e.target.closest('[data-carbs]'))hideCarbs()});
   $('vc').addEventListener('click',e=>{
     const p=e.target.closest('[data-porcja]');
-    if(p){
-      if(gSel>TODAY)return;
-      // Ptaszek dolicza 250 ml do płynów i 7,5 g soli, odklikanie zdejmuje to, co sam dodał.
-      const id=p.dataset.porcja,key='nawod-'+gSel,set=new Set(readLocal(key,[])),log=LOG[gSel]||(LOG[gSel]=[]);
-      if(!set.has(id)&&rhythm.again(id,gSel))return;
-      if(set.delete(id)){
-        const gone=log.filter(x=>x.p===id);
-        if(gone.length&&!rhythm.archive(id,gSel,gone))return;
-        gone.forEach(x=>DEL.push(ekey(x)));
-        LOG[gSel]=log.filter(x=>x.p!==id);
-      }else{
-        set.add(id);
-        const now=new Date(),m=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0'),t=now.getTime();
-        log.push({id:'woda',g:250,p:id,m,t},{id:'sol',g:7.5,p:id,m,t});
-      }
-      localStorage.setItem(KEY+'-'+key,JSON.stringify([...set]));
-      save();renderDash();
-      return;
-    }
+    if(p)return togglePortion(p.dataset.porcja);
     const c=e.target.closest('[data-carbs]');
     if(c){
       if(carbsOpen)hideCarbs();
@@ -3287,14 +3356,7 @@ if(!MAMA){
       const on=document.documentElement.classList.toggle('full');
       document.querySelectorAll('[data-more-info]').forEach(b=>b.setAttribute('aria-expanded',on));return
     }
-    if(e.target.closest('[data-train]')){
-      // Trening odhaczony ręcznie: ten sam zapis co po ćwiczeniach, drugi klik zdejmuje ostatni z tego dnia.
-      const all=rhythm.trainings(),gone=all.filter(x=>dkey(x.at)===gSel);
-      if(gone.length){if(!rhythm.archive('train',gSel,gone))return;localStorage.setItem('treningi',JSON.stringify(all.filter(x=>!gone.includes(x))))}
-      else if(rhythm.again('train',gSel))return;
-      else localStorage.setItem('treningi',JSON.stringify(all.concat({at:gSel===TODAY?Date.now():new Date(gSel+'T12:00:00').getTime(),ms:0})));
-      renderDash();return
-    }
+    if(e.target.closest('[data-train]'))return toggleTrain();
     const more=e.target.closest('[data-more]');
     if(more){const k=more.dataset.more;setAmount(k,totalOf(LOG[gSel],k)+MORE_STEP[k]);renderDash();return}
     const step=e.target.closest('[data-step]');
@@ -3337,13 +3399,13 @@ if(!MAMA){
     const k=row.dataset.fill,v=totalOf(LOG[gSel],k),step=FILL_STEP[k];
     setAmount(k,dir>0?Math.max(v,Math.min(capOf(k),v+step)):Math.max(0,v-step));renderDash();
   });
-  // Po północy otwarta strona sama przechodzi na nowy dzień i koloruje wczorajszy.
-  setInterval(()=>{const now=dkey(Date.now());if(now!==TODAY){if(gSel===TODAY)gSel=now;TODAY=now;weekFor='';renderDash()}},60000);
+  // Po pobudce otwarta strona sama przechodzi na nowy dzień i koloruje wczorajszy.
+  setInterval(()=>{const now=nowDay();if(now!==TODAY){if(gSel===TODAY)gSel=now;TODAY=now;weekFor='';renderDash()}},60000);
   // Po dłuższej przerwie rzut oka zawsze zaczyna się od dzisiaj.
   let away=Date.now();
   document.addEventListener('visibilitychange',()=>{
     if(document.visibilityState==='hidden'){away=Date.now();return}
-    if(Date.now()-away>6e5){gSel=TODAY=dkey(Date.now());weekFor='';renderDash();scrollTo(0,0)}
+    if(Date.now()-away>6e5){gSel=TODAY=nowDay();weekFor='';renderDash();scrollTo(0,0)}
     syncPull();
   });
   // Sekcja treningu na dole.
@@ -3372,7 +3434,7 @@ if(!MAMA){
     }).observe(guide,{attributeFilter:['hidden']});
     size();frame.contentWindow.setDay(gSel);
   });
-  box.hidden=false;frame.src='trening.html?v=2026-12-29d'; // przy zmianie trening.html podbij v, inaczej przeglądarka trzyma starą do 10 min
+  box.hidden=false;frame.src='trening.html?v=2026-12-29e'; // przy zmianie trening.html podbij v, inaczej przeglądarka trzyma starą do 10 min
   // Hantelek w kalendarzu pojawia się od razu po zapisaniu treningu.
   addEventListener('storage',e=>{if(e.key==='treningi')renderDash()});
 }
@@ -3517,7 +3579,7 @@ $('vc').addEventListener('click',e=>{const x=e.target.closest('[data-del]');if(x
 
 let lastHour=new Date().getHours();
 function refreshClock(){
-  const hour=new Date().getHours(),date=dkey(Date.now());
+  const hour=new Date().getHours(),date=nowDay();
   if(date===TODAY&&hour===lastHour)return;
   const followToday=gSel===TODAY;
   lastHour=hour;
@@ -3531,6 +3593,7 @@ if(MAMA)render();
 else{
   $('vk').hidden=true;
   $('vc').hidden=$('sync').hidden=false;
+  gSel=TODAY=nowDay();
   renderDash();
 }
 </script>
