@@ -414,7 +414,7 @@ html{scroll-padding-top:205px}
 .me #vc .day-tile:disabled b{color:var(--muted);font-weight:400}
 .me #vc .day-tile[aria-current=date]{color:var(--ink);font-weight:600}
 .me #vc .day-tile[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ink)}
-.me .day-tile.trained:after{content:"";position:absolute;right:.375rem;bottom:.3125rem;width:.875rem;height:.875rem;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffca53' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M2 10v4M6 6v12M18 6v12M22 10v4M6 12h12'/%3E%3C/svg%3E") center/contain no-repeat}
+.me .day-tile.trained:after{content:"";position:absolute;right:.125rem;bottom:.125rem;width:.625rem;height:.625rem;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffca53' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M2 10v4M6 6v12M18 6v12M22 10v4M6 12h12'/%3E%3C/svg%3E") center/contain no-repeat}
 .me .day-tile.trained.ok:after{filter:brightness(0)}
 
 /* Szczegóły (cele, jednostki, dawki) widać dopiero po kliknięciu nagłówka. */
@@ -473,7 +473,8 @@ html{scroll-padding-top:205px}
 
 /* Do odhaczenia: droga od rana do wieczora, wszędzie ten sam kwadracik. */
 .me #vc .path{padding-block:.5rem .75rem}
-.me #vc .wakebar{display:flex;justify-content:space-between}
+.me #vc .wakebar{display:flex;flex-wrap:wrap;justify-content:space-between}
+.me #vc .wakebar .journal{flex-basis:100%}
 .me #vc .wakebar button{min-height:2rem}
 .me #vc .wake{display:flex;align-items:center;gap:.5rem}
 .me #vc .wake strong{color:var(--ink);font-size:var(--f3);font-weight:600}
@@ -499,8 +500,12 @@ html{scroll-padding-top:205px}
 .me #vc .sq[aria-pressed=true]{color:var(--have)}
 .me #vc :is(.sq,[data-supp-week])[aria-pressed=true]:before{border-color:var(--have);background:var(--have) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2306120b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8.5l2.75 2.75L12 5.5'/%3E%3C/svg%3E") center/100% no-repeat}
 .me #vc .sq[aria-pressed=true]:disabled{opacity:1}
-.me :is(.flip,.sup-bor-row){display:flex}
-.me #vc .marks .into{justify-content:center;min-width:1.75rem;color:var(--muted)}
+.me .sup-bor-row{display:flex}
+.me #vc .sq.open{color:var(--ink)}
+.me #vc .sq.open:before{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.me #vc .journal .primary{justify-content:center;text-align:center}
+.me #vc .journal input[type=number]{appearance:textfield}
+.me #vc .journal input::-webkit-inner-spin-button{display:none}
 .me #vc .marks .sup-phase{margin-left:.75rem;color:var(--muted)}
 .me #vc .cyc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1rem;align-items:center;min-height:1.625rem;color:var(--ink)}
 .me #vc .cyc small{color:var(--muted)}
@@ -515,6 +520,7 @@ html{scroll-padding-top:205px}
   /* Spacer i Trening leżą na początku paska treningu; pasek zostawia im miejsce (--lead). */
   .me #vc .walk{grid-area:4/1;z-index:1;justify-self:start;align-self:start;padding-right:0;background:none}
   .me #vc .walk .marks{grid-template-columns:auto auto}
+  .me #vc .walk:has(.journal) .marks{grid-template-columns:auto 1fr}
   .me #vc .walk:has(.journal){justify-self:stretch;padding-right:var(--pad);background:var(--card)}
   .me .w:has(.walk .journal) #trening{grid-row:5}
   .me #trening{grid-area:4/1}
@@ -532,19 +538,15 @@ html{scroll-padding-top:205px}
 .me .aim .dt{margin-left:.1875rem}
 
 /* Formularz pod klikniętym rzędem. */
-.me #vc .journal{color-scheme:dark;margin:.25rem 0 .5rem;padding:.25rem .75rem .75rem;border-radius:.625rem;background:var(--paper);font-size:var(--f4);font-variant-numeric:tabular-nums;white-space:normal}
+.me #vc .journal{grid-column:1/-1;color-scheme:dark;margin:.125rem 0 .5rem;padding:.625rem;border-radius:.625rem;background:var(--paper);font-size:var(--f4);font-variant-numeric:tabular-nums;white-space:normal}
 .me #vc .journal :is(button,input,textarea,select){margin:0;border:none;border-radius:.625rem;min-width:0;background:var(--tile);font:inherit;color:var(--ink);padding:.375rem .5rem;min-height:2rem;box-sizing:border-box}
 .me #vc .journal button{cursor:pointer}
 .me #vc .journal :is(input,textarea,select){width:100%;font-size:var(--f4)}
 .me #vc .journal textarea{resize:vertical;min-height:2rem}
-.me #vc .journal header,.me #vc .journal .line{display:flex;align-items:center;justify-content:space-between;gap:.625rem}
-.me #vc .journal header{margin-bottom:.25rem;font-size:var(--f3);font-weight:600}
-.me #vc .journal header button{background:none;padding:0}
-.me #vc .journal header button{width:2rem;margin-right:-.625rem;color:var(--muted);font-size:var(--f2)}
+.me #vc .journal .line{display:flex;align-items:center;justify-content:space-between;gap:.625rem}
 .me #vc .journal .line{width:100%;min-height:2rem;border-top:1px solid var(--line);border-radius:0;text-align:left}
 .me #vc .journal .line b{color:var(--have)}
-.me #vc .journal .soft,.me #vc .journal label{font-size:var(--f4);color:var(--muted);line-height:1.45}
-.me #vc .journal .soft{display:block;margin:.75rem 0 0}
+.me #vc .journal label{font-size:var(--f4);color:var(--muted);line-height:1.45}
 .me #vc .journal .stack,.me #vc .journal label{display:grid;gap:.375rem;min-width:0}
 .me #vc .journal .stack{gap:.625rem}
 .me #vc .journal .pair.trio{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -552,17 +554,18 @@ html{scroll-padding-top:205px}
 .me #vc .journal .primary{min-height:2rem;padding:.25rem;background:var(--have);color:var(--on-have);font-weight:600;width:100%}
 .me #vc .journal .logline{overflow-wrap:anywhere;white-space:pre-wrap}
 .me #vc .journal .line button{background:none;color:var(--muted);padding-inline:0;flex:none}
-.me #vc .journal details summary{cursor:pointer;color:var(--muted);padding-block:.5rem}
-.me #vc .journal .slots label{display:flex;align-items:center;gap:.5rem;padding:.4375rem .25rem;cursor:pointer;border-bottom:1px solid var(--line)}
-.me #vc .journal .slots input{appearance:none;min-height:0;width:.875rem;height:.875rem;flex:none;border-radius:50%;border:1px solid var(--muted);padding:0}
-.me #vc .journal .slots input:checked{box-shadow:inset 0 0 0 3px var(--card);border-color:var(--have);background:var(--have)}
-.me #vc .journal .slots b{margin-left:auto;font-weight:400;text-align:right}
-.me #vc .journal .slots label:has(:checked){color:var(--ink)}
 .me #vc .journal .note:empty{display:none}
 .me #vc .journal .note{margin-top:.75rem}
 .me #vc .journal a.primary{display:block;padding:.625rem;border-radius:.625rem;text-align:center;text-decoration:none}
 .me #vc .journal .quiet{min-height:2rem;margin-left:.75rem;padding:0;background:none;color:var(--muted);font-weight:400;font-size:var(--f4)}
-.me #vc .journal header button.quiet{width:auto;margin:0 0 0 auto;font-size:var(--f4)}
+/* Wpisy i archiwum: cicho, na samym dole. */
+.me .logbar{order:3;text-align:center}
+.me .logbar .journal{text-align:left}
+.me #vc .logbar>button{min-height:1.75rem;padding:0 1rem;color:var(--muted)}
+.me #vc .journal .logline{padding-block:.25rem;color:var(--ink)}
+.me #vc .journal .logline em{color:var(--muted)}
+.me #vc .journal h4{margin:.75rem 0 .25rem;color:var(--muted);font-size:var(--f4);font-weight:600}
+.me #vc .journal .line button{min-width:2rem;font-size:var(--f3)}
 /* Posiłki: zwinięte, po kliknięciu lista od największej liczby kcal. */
 .me #vc .meals{padding:0 var(--pad)}
 .me #vc .meals:not(.goal-edit)>summary{display:flex;align-items:center;min-height:2.25rem;padding:0;color:var(--ink);list-style:none;cursor:pointer}
@@ -600,8 +603,6 @@ html{scroll-padding-top:205px}
   .me #vc :is(.marks button,.cyc,[data-supp-week],.wakebar button){min-height:2.25rem}
   .me #vc [data-supp-week]{width:1.8125rem}
   .me #vc .marks{column-gap:.5rem}
-  .me #vc .marks .into{position:relative;min-width:1.5rem}
-  .me #vc .marks .into:after{content:"";position:absolute;inset:0 -.5rem 0 0}
   .me .read{gap:1.25rem}
   .me.full .read{grid-template-columns:1fr;gap:.75rem}
   .me #vc [data-porcja] .dt{margin:0}
@@ -611,7 +612,6 @@ html{scroll-padding-top:205px}
   .me #vc .group h2{height:1.875rem}
   .me #vc .meals:not(.goal-edit)>summary{min-height:2.75rem}
   .me #vc .journal :is(button,input,textarea,select){min-height:2.5rem}
-  .me #vc .journal .slots input{min-height:0}
   .me #vc .journal .quiet{min-height:2.5rem}
   .me #vc .journal :is(input,textarea,select){font-size:16px} /* poniżej 16 px iPhone sam powiększa ekran */
   /* Spacer i trening jako jeden panel w dwóch rzędach. */
@@ -2746,49 +2746,52 @@ const rhythm=MAMA?null:(()=>{
   const MEDS=[['bup','Bupropion',1],['klo','Klomifen',2],['elv','Elvanse',1]];
   // Pory ciśnienia, które się liczą: na czczo, 3 h i 15–17 h po wstaniu.
   const TIMES=[[0,'Na czczo',0],[1,'Po 3 h',3],[3,'15–17 h',15]];
-  const slotsOf=d=>new Set((d.bp||[]).map(e=>e.slot));
+  // Do której pory należy pomiar: dodatkowe (po 8 h albo o innej godzinie) według godzin jawy.
+  const poraOf=(e,d)=>e.slot<2?e.slot:e.slot===3?2:e.slot===2?1:d.wake?(e.t-d.wake<3*hr?0:e.t-d.wake<15*hr?1:2):new Date(e.t).getHours()<12?0:new Date(e.t).getHours()<18?1:2;
+  const inPora=(d,i)=>(d.bp||[]).filter(e=>poraOf(e,d)===i);
   const feels=d=>!!(d.feel||d.dominance||d.drive);
+  const slept=d=>!!(d.slept||d.night||d.morning);
+  const bedded=(d)=>!!d.end||gSel===today()&&pending(read(night()));
   // Godziny jawy wybranego dnia; null, gdy dzień nie trwa.
   const hours=(k,d)=>gSel===today()&&d.wake&&!d.end&&d.wake<=Date.now()?(Date.now()-d.wake)/hr:null;
-  // Kwadracik jest wszędzie taki sam: szary czeka, zielony zrobiony.
-  const mark=(act,name,on,cls='',data='',sub='')=>'<button type="button" class="sq'+(cls?' '+cls:'')+'" data-rhythm="'+act+'"'+data+' aria-pressed="'+!!on+'"><span>'+name+(sub?'<small>'+sub+'</small>':'')+'</span></button>';
-  // Prysznic, Kupa i Spacer: klik zapisuje teraz, drugi klik cofa; strzałka otwiera historię.
-  const flip=(d,id,name,ago)=>'<div class="flip">'+mark('flip',name,d[id]?.length,'',' data-kind="'+id+'"',ago==null?'':ago.match(/^\d+ \S+/)?.[0]||'')+'<button class="into" data-rhythm="'+id+'" aria-label="'+name+': historia">›</button></div>';
-  // Ciśnienie w każdej porze ma swój kwadracik.
-  const press=(d,slot)=>mark('bp','Ciśnienie',slotsOf(d).has(slot),'',' data-slot="'+slot+'"');
+  // Jedna pozycja listy: szary czeka, zielony zrobiony, biała ramka ma otwarte okienko.
+  const mark=(id,name,on,cls='',sub='')=>'<button type="button" class="sq'+(cls?' '+cls:'')+(open&&page===id?' open':'')+'" data-rhythm="'+id+'" aria-pressed="'+!!on+'"'+(gSel>TODAY?' disabled':'')+'><span>'+name+(sub?'<small>'+sub+'</small>':'')+'</span></button>';
+  const short=t=>t.match(/^\d+ \S+/)?.[0]||'';
+  // Każdy pomiar ciśnienia to osobny ptaszek.
+  const press=(d,i)=>{const l=inPora(d,i);return l.length?l.map(e=>mark('bp:t'+e.t,'Ciśnienie',true,'',l.length>1?hm(e.t):'')).join(''):mark('bp:'+TIMES[i][0],'Ciśnienie',false)};
   // Żywe części drogi: po zapisie i z upływem czasu podmieniają się same, bez ruszania pasków jedzenia.
   const PARTS={
     top(k,d){
       const now=gSel===today(),live=d.wake&&!d.end&&now&&d.wake<=Date.now();
       const time=d.wake?(live?elapsed(Date.now()-d.wake):d.end?elapsed(d.end-d.wake):hm(d.wake)):now?'Start':'Ustaw';
-      return '<div class="wakebar"><button class="wake" data-rhythm="'+(!d.wake&&now?'start':'sleep')+'"><span>'+(!live&&d.wake&&!d.end?'Pobudka':'Jawa')+'</span><strong class="'+(d.wake?'':'start')+'">'+time+'</strong></button>'+
+      return '<div class="wakebar"><button class="wake" data-rhythm="'+(!d.wake&&now?'start':'wake')+'"><span>'+(!live&&d.wake&&!d.end?'Pobudka':'Jawa')+'</span><strong class="'+(d.wake?'':'start')+'">'+time+'</strong></button>'+
         (k!==gSel&&now?'<button class="fresh" data-rhythm="new">Nowy dzień</button>':'')+'</div>';
     },
     rise(k,d){
-      return '<div class="marks">'+mark('sleep','Sen',d.slept)+press(d,0)+MEDS.map(([med,name,every])=>{
+      return '<div class="marks">'+mark('sen','Sen',slept(d))+press(d,0)+MEDS.map(([med,name,every])=>{
         // Co drugi dzień: nie trzeba, gdy wzięte wczoraj. Przed 29.12.2026 nic nie świeci na czerwono.
         const off=every===2&&!!read(addDays(k,-1))[med],due=!off&&k>='2026-12-29';
-        return mark('med',name,d[med],'med'+(due?' due':off?' off':''),' data-med="'+med+'"');
+        return mark('med:'+med,name,d[med],due?'due':off?'off':'');
       }).join('')+'</div>';
     },
     day(k,d){
-      return '<div class="marks">'+press(d,1)+mark('ph','pH moczu',d.ph?.length)+flip(d,'bath','Prysznic',since('bath',k))+flip(d,'wc','Kupa',since('wc',k))+mark('mood','Samopoczucie',feels(d))+'</div>';
+      return '<div class="marks">'+press(d,1)+mark('ph','pH moczu',d.ph?.length)+mark('bath','Prysznic',d.bath?.length,'',short(since('bath',k)))+mark('wc','Kupa',d.wc?.length,'',short(since('wc',k)))+mark('mood','Samopoczucie',feels(d))+'</div>';
     },
     bed(k,d){
-      const n=gSel===today()?read(night()):{},set=pending(n);
-      return '<div class="marks">'+press(d,3)+suppPanel().eve+mark(set?'night':'bed','Idę spać',set||d.end,'',gSel===today()&&(set||!n.wake)?'':' disabled')+'</div>';
+      return '<div class="marks">'+press(d,2)+suppPanel().eve+mark('bed','Idę spać',bedded(d))+'</div>';
     },
-    walk(k,d){return '<div class="marks">'+flip(d,'walk','Spacer')+'<button type="button" class="sq" data-train aria-pressed="'+trainedOn(gSel)+'"'+(gSel>TODAY?' disabled':'')+'><span>Trening</span></button></div>'}
+    log(){return '<div class="logbar"><button type="button" data-rhythm="log" aria-expanded="'+(open&&page==='log')+'">Wpisy</button></div>'},
+    walk(k,d){return '<div class="marks">'+mark('walk','Spacer',d.walk?.length)+'<button type="button" class="sq" data-train aria-pressed="'+trainedOn(gSel)+'"'+(gSel>TODAY?' disabled':'')+'><span>Trening</span></button></div>'}
   };
   const STOPS=['Rano','Dzień','Wieczór'];
   const part=name=>{const k=awake(gSel);return PARTS[name](k,read(k)).replace('>',' data-part="'+name+'">')};
   // Czy wszystko na przystanku jest odhaczone.
   function ready(i){
-    const k=awake(gSel),d=read(k),got=slotsOf(d),off=!!read(addDays(k,-1)).klo,eve=suppLeft().eve;
+    const k=awake(gSel),d=read(k),off=!!read(addDays(k,-1)).klo,eve=suppLeft().eve;
     return !![
-      ()=>d.slept&&got.has(0)&&MEDS.every(([med,,every])=>d[med]||every===2&&off),
-      ()=>got.has(1)&&d.ph?.length&&d.bath?.length&&d.wc?.length&&feels(d),
-      ()=>got.has(3)&&eve[0]>=eve[1]&&(d.end||gSel===today()&&pending(read(night())))
+      ()=>slept(d)&&inPora(d,0).length&&MEDS.every(([med,,every])=>d[med]||every===2&&off),
+      ()=>inPora(d,1).length&&d.ph?.length&&d.bath?.length&&d.wc?.length&&feels(d),
+      ()=>inPora(d,2).length&&eve[0]>=eve[1]&&bedded(d)
     ][i]();
   }
   // Przystanek: biała kropka, gdy trwa, zielony, gdy wszystko gotowe.
@@ -2799,37 +2802,34 @@ const rhythm=MAMA?null:(()=>{
   const stop=(i,body)=>'<section class="stop">'+stopHead(i)+body+'</section>';
   const panel=document.createElement('section');
   panel.className='journal';
-  let day,page='',idx=-1,open=false,anchor='top',slotPick=null;
-  function refresh(){
+  let day,page='',open=false; // page: pozycja listy, której okienko jest otwarte
+  function refresh(soft){
+    // Okienko z kursorem w środku zostaje nietknięte przy samym upływie czasu.
+    const typing=panel.contains(document.activeElement)?document.activeElement:null,host=open&&panel.parentElement;
     const swap=(el,html)=>{
-      if(!el)return;
+      if(!el||soft&&typing&&el.contains(panel))return;
       const tpl=document.createElement('template');tpl.innerHTML=html;
-      const next=tpl.content.firstElementChild;
-      if(el.outerHTML===next.outerHTML)return;
-      const old=el.contains(document.activeElement)?[...el.querySelectorAll('button')].indexOf(document.activeElement):-1;
-      el.replaceWith(next);if(old>=0)next.querySelectorAll('button')[old]?.focus({preventScroll:true});
+      const next=tpl.content.firstElementChild,now=el.cloneNode(true);
+      now.querySelector('.journal')?.remove();
+      if(now.outerHTML===next.outerHTML&&(open||!el.contains(panel)))return;
+      const old=el.contains(document.activeElement)&&!typing?document.activeElement.dataset.rhythm:null;
+      el.replaceWith(next);if(old)next.querySelector('[data-rhythm="'+old+'"]')?.focus({preventScroll:true});
     };
     for(const name in PARTS)swap(document.querySelector('[data-part='+name+']'),part(name));
     paintTabs();
     STOPS.forEach((_,i)=>swap(document.querySelector('[data-stop="'+i+'"]'),stopHead(i)));
+    if(host&&!panel.isConnected)mount(typing);
   }
   function write(k,d){
     try{localStorage.setItem(key(k),JSON.stringify(d))}
     catch{alert('Brak miejsca na zapis w tej przeglądarce.');return false}
     refresh();return true;
   }
-  const label={sleep:'Sen i pobudka',plan:'Plan dnia',bp:'Ciśnienie',ph:'pH moczu',bath:'Prysznic',wc:'Kupa',walk:'Spacer',mood:'Samopoczucie',night:'Następna pobudka',ask:'Kupa'};
-  const slots=['Na czczo','Po 3 h','Po 8 h · opcja','Po 15–17 h','Inny pomiar'];
-  const offsets=[0,3,8,15];
-  const stamp=t=>dkey(t)+'T'+hm(t);
-  const localDate=k=>new Date(k+'T12:00').toLocaleDateString('pl-PL',{day:'numeric',month:'long'});
   const field=(title,n,type,val='',extra='')=>'<label>'+title+'<input name="'+n+'" type="'+type+'" value="'+clean(val)+'" '+extra+'></label>';
   const note=(title,n,v)=>'<label>'+title+'<textarea name="'+n+'" maxlength="1200" rows="1">'+clean(v)+'</textarea></label>';
   const button=(act,txt,cls='')=>'<button type="button" class="'+cls+'" data-act="'+act+'">'+txt+'</button>';
   const line=(a,b)=>'<div class="line"><span>'+a+'</span><b>'+b+'</b></div>';
-  const pair=(a,b)=>'<div class="pair">'+a+b+'</div>';
-  const soft=s=>'<div class="soft">'+s+'</div>';
-  const form=(s,title='Zapisz')=>'<form class="stack" autocomplete="off">'+s+'<button class="primary">'+title+'</button></form>';
+  const form=(s,title='Zapisz')=>'<form class="stack" autocomplete="off">'+s+'<button class="primary">'+title+'</button><div role="status" class="note"></div></form>';
   function times(kind,k0=day){
     const all=[];
     for(const name of Object.keys(localStorage))if(name.startsWith(key(''))){
@@ -2837,10 +2837,6 @@ const rhythm=MAMA?null:(()=>{
       if(k<=k0)for(const e of read(k)[kind]||[])if(e.t<=clock(k0))all.push(e.t);
     }
     return all;
-  }
-  function week(kind){
-    const from=at(monday(day),'00:00'),n=times(kind).filter(t=>t>=from).length,last=since(kind);
-    return n+'× w tyg.'+(last?' · '+last:'');
   }
   function every(kind){
     const t=times(kind).sort((a,b)=>a-b).slice(-10);
@@ -2857,11 +2853,6 @@ const rhythm=MAMA?null:(()=>{
     const t=h=>dated(d.wake+h*hr,day);
     return line('12 h jawy',t(12))+line('16 h jawy',t(16));
   }
-  function pressureTime(d,i){
-    if(!d.wake||i===4)return '';
-    const t=h=>dated(d.wake+h*hr,day);
-    return i===3?t(15)+' – '+t(17):t(offsets[i]);
-  }
   function slotAt(d,t){
     const h=(t-d.wake)/hr;
     return h>=0&&h<1?0:h>=2.5&&h<3.5?1:h>=7.5&&h<8.5?2:h>=15&&h<=17?3:4;
@@ -2869,137 +2860,195 @@ const rhythm=MAMA?null:(()=>{
   // Noc, na którą idziesz spać: po południu to jutro, po północy dzisiaj.
   const night=()=>new Date().getHours()<12?today():addDays(today(),1);
   const pending=n=>n.planned&&n.wake>Date.now();
-  const last=(d,kind)=>(d[kind]||[]).at(-1);
-  const pressure=e=>e.sys+'/'+e.dia+(e.pulse?' · puls '+e.pulse:'');
+  const pressure=e=>e.sys+'/'+e.dia+(e.pulse?' · '+e.pulse:'')+(e.note?'\n'+e.note:'');
   const acid=e=>e.ph.toLocaleString('pl-PL');
-  function sleepNext(){
-    const n=read(night());
-    if(!pending(n))return button('close','Zamknij','primary');
-    const alarm=/iPhone|iPad/.test(navigator.userAgent)?'<a class="primary" href="shortcuts://run-shortcut?name=Dobranoc&input=text&text='+encodeURIComponent(hm(n.wake))+'">Budzik i lampka w iPhonie</a>':'';
-    return (n.bed?line('Do łóżka',hm(n.bed)):'')+form(field('Pobudka','wake','time',hm(n.wake),'required'),'Zmień pobudkę')+alarm+
-      button('unbed','Jeszcze nie śpię');
+
+  /* ----- Archiwum: odznaczony wpis znika z dnia, ale nigdy nie przepada. ----- */
+  const NAMES={bp:'Ciśnienie',ph:'pH',bath:'Prysznic',wc:'Kupa',walk:'Spacer',sen:'Sen',mood:'Samopoczucie',bed:'Idę spać',train:'Trening',p1:'Kreatyna 1',p2:'Kreatyna 2'};
+  const FIELDS={sen:['slept','bed','night','morning'],mood:['feel','drive','dominance']};
+  const LISTS=['bp','ph','bath','wc','walk'];
+  const archived=()=>{const a=readLocal('archiwum',[]);return Array.isArray(a)?a:[]};
+  function saveArchive(a){
+    try{localStorage.setItem(KEY+'-archiwum',JSON.stringify(a));return true}
+    catch{alert('Brak miejsca na zapis w tej przeglądarce.');return false}
   }
-  function sleep(d){
-    const wake=d.wake;
-    return form(pair(field('Do łóżka','bed','time',d.bed?hm(d.bed):''),field('Pobudka','wake','time',wake?hm(wake):'','required'))+
-      (d.bed&&wake?line('Czas w łóżku',elapsed(wake-d.bed)):'')+
-      field('Ile snu','slept','text',d.slept||'','placeholder="np. 7:30" inputmode="text"')+
-      note('Jak minęła noc?','night',d.night)+note('Jak się czujesz po wstaniu?','morning',d.morning))+
-      thresholds(d)+(pending(d)?button('up','Wstałem teraz'):wake&&day===awake(today())?button(d.end?'resume':'end',d.end?'Wznów licznik':'Kończę dzień'):'')+
-      button('plan','Plan dnia','quiet');
+  // n: ostatnia operacja z czatu znana w chwili odznaczenia, żeby starsza nie przywróciła wpisu.
+  function archive(kind,k,data){
+    const id=k+'|'+kind+'|'+JSON.stringify(data);
+    return saveArchive(archived().filter(x=>x.id!==id).concat({id,kind,day:k,at:Date.now(),n:Number(localStorage.getItem(DONE))||0,data}));
   }
+  function trainings(){try{const a=JSON.parse(localStorage.getItem('treningi'));return Array.isArray(a)?a:[]}catch{return []}}
+  const only=(d,names)=>Object.fromEntries(names.filter(n=>d[n]).map(n=>[n,d[n]]));
+  const without=(d,names)=>Object.fromEntries(Object.entries(d).filter(([n])=>!names.includes(n)));
+  // Idę spać ustawia koniec dnia oraz porę snu i pobudkę na następny dzień; cofnięcie zdejmuje wszystko naraz.
+  function bedParts(k){
+    const d=read(k);
+    let end=d.end?k:null,next=null;
+    if(end)next=[k,addDays(k,1)].find(x=>{const n=read(x);return pending(n)&&n.bed&&Math.abs(n.bed-d.end)<15*60000})||null;
+    else if(pending(read(night()))){
+      next=night();const bed=read(next).bed;
+      end=[today(),addDays(today(),-1)].find(x=>{const e=read(x).end;return e&&bed&&Math.abs(e-bed)<15*60000})||null;
+    }
+    const n=next&&read(next);
+    return {...(end?{endDay:end,end:read(end).end}:{}),...(n?{nextDay:next,bed:n.bed||null,wake:n.wake}:{})};
+  }
+  function untick(id,k=day){
+    const d=read(k),[kind,sub]=id.split(':');
+    if(kind==='med')return write(k,{...d,[sub]:false});
+    if(LISTS.includes(kind)){
+      const mine=e=>kind!=='bp'||e.t===+sub.slice(1),gone=(d[kind]||[]).filter(mine);
+      return archive(kind,k,gone)&&write(k,{...d,[kind]:d[kind].filter(e=>!mine(e))});
+    }
+    if(FIELDS[kind])return archive(kind,k,only(d,FIELDS[kind]))&&write(k,without(d,FIELDS[kind]));
+    if(kind==='bed'){
+      const b=bedParts(k);
+      if(!archive('bed',b.endDay||k,b))return;
+      if(b.endDay)write(b.endDay,{...read(b.endDay),end:null});
+      if(b.nextDay)write(b.nextDay,without(read(b.nextDay),['bed','wake','planned']));
+      day=awake(gSel);refresh();
+    }
+  }
+  function restore(id){
+    const x=archived().find(a=>a.id===id);if(!x)return;
+    const {kind,day:k,data}=x,d=read(k);
+    if(LISTS.includes(kind)){
+      const t=new Set(data.map(e=>e.t));
+      if(!write(k,{...d,[kind]:(d[kind]||[]).filter(e=>!t.has(e.t)).concat(data).sort((a,b)=>a.t-b.t)}))return;
+    }else if(FIELDS[kind]){
+      const now=only(d,FIELDS[kind]);
+      if(Object.keys(now).length&&!archive(kind,k,now))return; // to, co jest teraz, też nie przepada
+      if(!write(k,{...without(d,FIELDS[kind]),...data}))return;
+    }else if(kind==='bed'){
+      if(data.endDay){
+        const e=read(data.endDay);
+        if(e.end&&e.end!==data.end)archive('bed',data.endDay,bedParts(data.endDay));
+        write(data.endDay,{...read(data.endDay),end:data.end});
+      }
+      if(data.nextDay){
+        const n=read(data.nextDay);
+        if(!n.wake||n.planned)write(data.nextDay,{...n,...(data.bed?{bed:data.bed}:{}),wake:data.wake,planned:true});
+      }
+    }else if(kind==='train'){
+      const all=trainings();
+      localStorage.setItem('treningi',JSON.stringify(all.filter(a=>!data.some(b=>b.at===a.at)).concat(data).sort((a,b)=>a.at-b.at)));
+    }else restorePortion(kind,k,data);
+    saveArchive(archived().filter(a=>a.id!==id));
+    day=awake(gSel);renderDash();if(open&&page==='log')show('log');
+  }
+  // Kreatyna i trening nie mają okienka: ponowny ptaszek przywraca to, co odznaczono.
+  function again(kind,k){const x=archived().findLast(a=>a.kind===kind&&a.day===k);if(x)restore(x.id);return !!x}
+  const say=(kind,data)=>kind==='bp'?data.map(e=>hm(e.t)+'  '+pressure(e)).join('\n'):kind==='ph'?data.map(e=>hm(e.t)+'  '+acid(e)).join('\n'):
+    LISTS.includes(kind)?data.map(e=>hm(e.t)+(e.text?'  '+e.text:'')).join('\n'):
+    kind==='sen'?[data.slept,data.bed&&'od '+hm(data.bed),data.night,data.morning].filter(Boolean).join('\n'):
+    kind==='mood'?FIELDS.mood.map(n=>data[n]).filter(Boolean).join('\n'):
+    kind==='bed'?[data.end||data.bed,data.wake].filter(Boolean).map(hm).join(' – '):kind==='train'?data.map(e=>hm(e.at)).join('\n'):'';
+  const entry=(name,text,id)=>'<div class="line"><span class="logline"><em>'+name+'</em> '+clean(text)+'</span>'+(id==null?'':'<button type="button" data-act="back" data-id="'+clean(id)+'" aria-label="Przywróć">↩</button>')+'</div>';
+  function entries(d){
+    const now=[...['sen'].filter(()=>slept(d)).map(x=>entry(NAMES[x],say(x,only(d,FIELDS[x])))),...LISTS.filter(x=>d[x]?.length).map(x=>entry(NAMES[x],say(x,d[x])+(every(x)!=='—'&&/bath|wc/.test(x)?'\nco '+every(x):''))),
+      ...(feels(d)?[entry(NAMES.mood,say('mood',d))]:[]),...(bedded(d)?[entry(NAMES.bed,say('bed',bedParts(day)))]:[])].join('');
+    const old=archived().sort((a,b)=>b.day.localeCompare(a.day)||b.at-a.at).map(x=>entry(x.day.slice(8)+'.'+x.day.slice(5,7)+' '+NAMES[x.kind],say(x.kind,x.data),x.id)).join('');
+    return now+button('more-bp','+ Ciśnienie','quiet')+(old?'<h4>Archiwum</h4>'+old:'');
+  }
+
+  /* ----- Okienko jednej pozycji ----- */
+  const active=()=>day===today()||day===awake(today());
+  const hour=(v='')=>field('Godzina','at','time',v,'required');
+  // Godzina jest potrzebna tylko, gdy wpis nie dotyczy tej chwili.
+  function expected(d,i){
+    const t=d.wake&&d.wake+[0,3,8,15][i]*hr;
+    return t&&t<Date.now()?t:null;
+  }
+  function content(){
+    const d=read(day),[kind,sub]=page.split(':');
+    if(kind==='bp'){
+      const i=+sub,late=i<4&&expected(d,i)&&slotAt(d,Date.now())!==i;
+      const n=(title,name,extra='required')=>field(title,name,'number','',extra+' min="20" max="300" inputmode="numeric"');
+      return form('<div class="pair trio">'+n('Górne','sys')+n('Dolne','dia')+n('Puls','pulse','')+'</div>'+(!active()||late||i===4?hour(late?hm(expected(d,i)):active()?hm(Date.now()):''):''));
+    }
+    if(kind==='ph')return form(field('pH','ph','number','','required min="4" max="9.5" step="0.1" inputmode="decimal"')+(active()?'':hour()));
+    if(kind==='sen')return form('<div class="pair">'+field('Do łóżka','bed','time',d.bed?hm(d.bed):'')+field('Ile snu','slept','text','','required placeholder="7:30" inputmode="text"')+'</div>'+note('Noc','night','')+note('Rano','morning',''));
+    if(kind==='mood')return form(note('Dziś','feel','')+note('Testosteron','drive','')+note('Dominacja','dominance',''));
+    if(kind==='wc')return form((active()?'':hour())+note('Jaka?','text',''));
+    if(kind==='bath'||kind==='walk')return form(hour());
+    if(kind==='bed')return tonight()?form(field('Pobudka','wake','time',hm(Math.ceil((Date.now()+8.25*hr)/300000)*300000),'required')):form(hour(gSel===today()?hm(Date.now()):''));
+    if(kind==='alarm')return '<a class="primary" href="shortcuts://run-shortcut?name=Dobranoc&input=text&text='+encodeURIComponent(hm(read(night()).wake))+'">Budzik</a>';
+    if(kind==='wake')return form(field('Pobudka','wake','time',d.wake?hm(d.wake):'','required'))+(pending(d)?button('up','Wstałem'):'')+thresholds(d)+(d.wake?button('plan','Plan','quiet'):'');
+    if(kind==='plan')return plan(d);
+    return entries(d);
+  }
+  // Wieczorem ustawia też pobudkę; za dzień miniony zapisuje samą godzinę.
+  const tonight=()=>gSel===today()&&(!read(night()).wake||pending(read(night())));
   function plan(d){
-    if(!d.wake)return button('sleep','Ustaw pobudkę','primary');
     const t=h=>dated(d.wake+h*hr,day);
     const blocks=[[1,2.5,'Praca w skupieniu'],[3.25,4.75,'Drugi blok pracy'],[6,7,'Lżejsze zadania'],[9,10,'Trening']];
     return blocks.map(([a,b,n])=>line(n,t(a)+' – '+t(b))).join('')+thresholds(d);
   }
-  function events(d){
-    const list=d[page]||[],item=list[idx]||{},bp=page==='bp',ph=page==='ph',wc=page==='wc'||page==='walk',quickKind=wc||page==='bath',now=Date.now();
-    const active=day===today()||day===awake(today());
-    const end=Math.min(now,d.wake&&d.wake<now?d.wake+24*hr-1:at(addDays(day,1),'00:00')-1);
-    const time=item.t|| (active?now:0);
-    const when=field('Kiedy','when','datetime-local',time?stamp(time):'','required min="'+day+'T00:00" max="'+stamp(end)+'"');
-    const slot=item.slot??slotPick??slotAt(d,now);
-    const pick='<div class="slots">'+slots.map((s,i)=>'<label><input type="radio" name="slot" value="'+i+'" '+(slot===i?'checked':'')+'><span>'+s+(list.some(e=>e.slot===i)?' ✓':'')+'</span><b>'+pressureTime(d,i)+'</b></label>').join('')+'</div>';
-    const number=(title,n)=>field(title,n,'number',item[n],'required min="1" max="999" inputmode="numeric"');
-    const fields=bp?'<div class="pair trio">'+number('Górne','sys')+number('Dolne','dia')+field('Puls','pulse','number',item.pulse,'min="30" max="220" inputmode="numeric"')+'</div>'+note('Opis','note',item.note):
-      ph?field('pH moczu','ph','number',item.ph,'required min="4" max="9.5" step="0.1" inputmode="decimal"'):wc?note('Opis','text',item.text):'';
-    const quick=idx<0&&active&&quickKind?button('now',wc?'Zapisz teraz':'Prysznic teraz','primary'):'';
-    const history=list.map((e,i)=>'<div class="line"><span class="logline">'+dated(e.t,day)+'  '+
-      (bp?pressure(e)+' · '+slots[e.slot]+(e.note?'\n'+clean(e.note):''):ph?'pH '+acid(e):clean(e.text))+'</span>'+button('edit-'+i,'Edytuj')+'</div>').reverse().join('');
-    return (quickKind&&page!=='walk'?line('W tym tygodniu',week(page))+line('Średnio co',every(page)):'')+
-      '<div class="stack">'+(quick?quick+'<details><summary>Inna godzina'+(wc?' lub opis':'')+'</summary>'+form(when+fields,'Dodaj wpis')+'</details>':form((bp?slotPick!=null&&idx<0?'<input type="hidden" name="slot" value="'+slotPick+'">':pick:'')+fields+when,idx<0?'Dodaj wpis':'Zapisz zmianę'))+
-      (idx>=0?pair(button(page,'Anuluj'),button('remove','Usuń wpis')):'')+'</div>'+
-      history;
-  }
-  function draw(p,i=-1){
-    page=p;idx=i;
-    const d=read(day);
-    const content=p==='night'?sleepNext():p==='sleep'?sleep(d):p==='plan'?plan(d):p==='ask'?form(note('Jaka była?','wctext',last(d,'wc')?.text)):p==='mood'?
-      form(note('Jak się dziś czujesz?','feel',d.feel)+note('Testosteron','drive',d.drive)+note('Dominacja','dominance',d.dominance)):events(d);
-    panel.setAttribute('aria-label',label[p]);
-    panel.innerHTML='<header><span>'+label[p]+(p==='bp'&&slotPick!=null&&i<0?' · '+TIMES.find(x=>x[0]===slotPick)[1].toLowerCase():'')+'</span>'+(p==='bp'&&slotPick!=null&&i<0?button('allslots','Inna pora','quiet'):'')+button('close','×')+'</header>'+content+'<div role="status" class="note"></div>';
-    panel.querySelector('header button').setAttribute('aria-label','Zwiń');
-  }
-  // Formularz otwiera się tuż pod klikniętym rzędem.
+  // Okienko stoi w liście zaraz pod swoim rzędem.
   function mount(focused){
-    const row=document.querySelector('#vc [data-part='+anchor+']');
+    const id=page==='alarm'?'bed':page==='plan'?'wake':page==='bp:4'?'log':page;
+    const row=document.querySelector('#vc [data-rhythm="'+id+'"]');
     if(!open||!row||awake(gSel)!==day){open=false;return panel.remove()}
-    row.after(panel);focused?.focus({preventScroll:true});
+    const list=row.closest('.marks');
+    if(list){const all=[...list.children].filter(x=>x!==panel),i=all.indexOf(row);(all[i-i%2+1]||all.at(-1)).after(panel)}
+    else row.closest('[data-part]').append(panel);
+    focused?.focus({preventScroll:true});
   }
   const focused=()=>panel.contains(document.activeElement)?document.activeElement:null;
-  function show(p,i=-1){
-    open=true;draw(p,i);refresh();mount();
-    panel.querySelector('header button').focus({preventScroll:true});
+  function show(id){
+    page=id;open=true;panel.innerHTML=content();panel.setAttribute('aria-label',NAMES[id.split(':')[0]]||'Wpisy');
+    refresh();mount();
+    panel.querySelector('input,textarea')?.focus({preventScroll:true});
     panel.scrollIntoView({block:'nearest'});
   }
-  function hide(){
-    const back=panel.contains(document.activeElement);
-    open=false;panel.remove();refresh();
-    if(back)document.querySelector('[data-part='+anchor+'] [data-rhythm="'+(page==='ask'?'flip':page)+'"]')?.focus({preventScroll:true});
+  function hide(){open=false;panel.remove();refresh()}
+  function error(s){panel.querySelector('.note').textContent=s}
+  // Godzina z okienka należy do wybranego dnia jawy, także po północy.
+  function moment(d,v){
+    if(!v)return Date.now();
+    const t=at(day,v);
+    return d.wake&&t<d.wake?at(addDays(day,1),v):t;
   }
-  function storeDay(d,p){if(write(day,d))p?show(p):hide()}
-  function addEvent(d,item){
-    const list=d[page]??=[],fresh=idx<0;
-    if(fresh)list.push(item);else list[idx]=item;
-    list.sort((a,b)=>a.t-b.t);storeDay(d,fresh?null:page); // nowy wpis od razu widać po zielonym kwadraciku
-  }
-  function error(s){const el=panel.querySelector('.note');el.textContent=s;el.scrollIntoView({block:'nearest'})}
-  function goToBed(){
-    const k=night(),n=read(k),now=Date.now();
-    if(n.wake&&n.wake<=now)return;
-    const cur=awake(today()),c=read(cur);
-    if(cur!==k&&c.wake&&!c.end&&!write(cur,{...c,end:now}))return;
-    // 8 h snu i 15 min na zaśnięcie, w górę do pełnych 5 min.
-    if(!write(k,{...n,bed:now,wake:Math.ceil((now+8.25*hr)/300000)*300000,planned:true}))return;
-    day=awake(gSel);show('night');
-  }
-  function stillUp(){
-    const k=night(),{bed,wake,planned,...rest}=read(k);
-    if(!write(k,rest))return;
-    for(const p of [today(),addDays(today(),-1)]){const r=read(p);if(bed&&r.end===bed)write(p,{...r,end:null})}
-    day=awake(gSel);hide();
-  }
-  panel.addEventListener('change',e=>{
-    if(page!=='bp'||e.target.name!=='when'||idx>=0)return;
-    const n=slotAt(read(day),new Date(e.target.value).getTime());
-    if(slotPick==null)panel.querySelector('[name=slot][value="'+n+'"]').checked=true;
-  });
   panel.addEventListener('submit',e=>{
     e.preventDefault();
-    const v=Object.fromEntries(new FormData(e.target)),d=read(day);
-    if(page==='ask'){return storeDay({...d,wc:(d.wc||[]).map((x,i,a)=>i===a.length-1?{...x,text:v.wctext}:x)})}
-    if(page==='mood')return storeDay({...d,...v});
-    if(page==='night'){
-      const k=night(),n=read(k),wake=at(k,v.wake);
-      if(wake<=Date.now())return error('Pobudka musi być później niż teraz.');
-      if(write(k,{...n,wake,planned:true}))show('night');
-      return;
+    const v=Object.fromEntries(new FormData(e.target)),d=read(day),[kind,sub]=page.split(':'),t=moment(d,v.at);
+    if(t>Date.now())return error('Ta godzina jeszcze nie minęła.');
+    let ok;
+    if(kind==='sen'){
+      const m=v.slept.trim().match(/^([01]?\d|2[0-3])(?:[:.,]([0-5]\d))?$/);
+      if(!m)return error('Np. 7:30');
+      const bed=v.bed?at(v.bed>(d.wake?hm(d.wake):'12:00')?addDays(day,-1):day,v.bed):null;
+      if(bed&&d.wake&&(+m[1]*60+ +(m[2]||0))*60000>d.wake-bed)return error('Dłużej niż w łóżku.');
+      ok=write(day,{...without(d,FIELDS.sen),slept:+m[1]+':'+(m[2]||'00'),...only({bed,night:v.night,morning:v.morning},FIELDS.sen)});
+    }else if(kind==='mood'){
+      if(!feels(v))return panel.querySelector('textarea').focus();
+      ok=write(day,{...without(d,FIELDS.mood),...only(v,FIELDS.mood)});
+    }else if(kind==='wake'){
+      const wake=at(day,v.wake);
+      if(wake>Date.now()&&!d.planned||d.end&&wake>d.end)return error('Zła godzina.');
+      ok=write(day,{...d,wake,planned:wake>Date.now()});
+    }else if(kind==='bed'){
+      if(tonight()){
+        const k=night(),n=read(k),now=Date.now(),wake=at(k,v.wake),cur=awake(today()),c=read(cur);
+        if(wake<=now)return error('Zła godzina.');
+        if(cur!==k&&c.wake&&!c.end&&!write(cur,{...c,end:now}))return;
+        if(!write(k,{...n,bed:now,wake,planned:true}))return;
+        day=awake(gSel);
+        return /iPhone|iPad/.test(navigator.userAgent)?show('alarm'):hide();
+      }
+      ok=write(day,{...d,end:t});
+    }else{
+      if(kind==='bp'&&+v.sys<=+v.dia)return error('Górne > dolne');
+      const item=kind==='bp'?{t,slot:+sub,sys:+v.sys,dia:+v.dia,pulse:+v.pulse||null,note:''}:kind==='ph'?{t,ph:+v.ph}:{t,text:v.text||''};
+      while((d[kind]||[]).some(x=>x.t===item.t))item.t++;
+      ok=write(day,{...d,[kind]:(d[kind]||[]).concat(item).sort((a,b)=>a.t-b.t)});
     }
-    if(page==='sleep'){
-      const wake=at(day,v.wake),bed=v.bed?at(v.bed>v.wake?addDays(day,-1):day,v.bed):null;
-      if(wake>Date.now()&&!d.planned||d.end&&wake>d.end)return error('Sprawdź godzinę pobudki.');
-      if(v.slept&&!/^([01]?\d|2[0-3]):[0-5]\d$/.test(v.slept))return error('Wpisz czas snu w formacie 7:30.');
-      if(v.slept&&bed){const [h,m]=v.slept.split(':').map(Number);if((h*60+m)*60000>wake-bed)return error('Sen jest dłuższy niż czas w łóżku. Sprawdź godziny.')}
-      return storeDay({...d,...v,bed,wake,planned:wake>Date.now()});
-    }
-    const t=new Date(v.when).getTime();
-    if(!Number.isFinite(t)||t>Date.now())return error('Sprawdź datę i godzinę.');
-    if(page==='bp'&&Number(v.sys)<=Number(v.dia))return error('Sprawdź kolejność górnego i dolnego ciśnienia.');
-    addEvent(d,page==='bp'?{t,slot:+v.slot,sys:+v.sys,dia:+v.dia,pulse:+v.pulse||null,note:v.note||''}:page==='ph'?{t,ph:+v.ph}:{t,text:v.text||''});
+    if(ok)hide();
   });
   panel.addEventListener('click',e=>{
-    const a=e.target.closest('[data-act]')?.dataset.act;if(!a)return;
-    const d=read(day);
-    if(a==='close')return hide();
-    if(a==='allslots'){slotPick=null;return show('bp')}
-    if(a==='unbed')return stillUp();
-    if(a==='up')return storeDay({...d,wake:Date.now(),planned:false});
-    if(a==='end'||a==='resume')return storeDay({...d,end:a==='end'?Date.now():null});
-    if(a==='now')return addEvent(d,{t:Date.now(),text:panel.querySelector('[name=text]')?.value||''});
-    if(a.startsWith('edit-'))return show(page,+a.slice(5));
-    if(a==='remove'){if(confirm('Usunąć ten wpis?')){d[page].splice(idx,1);storeDay(d,page)}return}
+    const b=e.target.closest('[data-act]'),a=b?.dataset.act;if(!a)return;
+    if(a==='back')return restore(b.dataset.id);
+    if(a==='more-bp')return show('bp:4');
+    if(a==='up'){write(day,{...read(day),wake:Date.now(),planned:false});return hide()}
     show(a);
   });
   // Wpisy z czatu leżą w repo w wpisy.enc, zaszyfrowane, bo repo jest publiczne. Klucz zna tylko to urządzenie.
@@ -3024,8 +3073,12 @@ const rhythm=MAMA?null:(()=>{
     if(!list.length)return;
     const put=(k,v)=>localStorage.setItem(KEY+'-'+k,JSON.stringify(v));
     const tick=(k,id,on)=>{const set=new Set(readLocal(k,[]));set[on===false?'delete':'add'](id);put(k,[...set])};
+    const away=archived();
     for(const o of list){
-      const d=read(o.day);
+      const d=read(o.day),gone=away.filter(x=>o.n<=x.n&&(x.day===o.day||x.data.nextDay===o.day));
+      if(o.op==='add'&&gone.some(x=>x.kind===o.list&&x.data.some(e=>e.t===o.item.t)))continue;
+      if(o.op==='train'&&o.on!==false&&gone.some(x=>x.kind==='train'&&x.data.some(e=>e.at===o.t)))continue;
+      if(o.op==='set')for(const x of gone)for(const n of FIELDS[x.kind]||(x.kind==='bed'?(x.data.endDay===o.day?['end']:['bed','wake','planned']):[]))delete o.v[n];
       if(o.op==='set')put(prefix+o.day,{...d,...o.v});
       else if(o.op==='add')put(prefix+o.day,{...d,[o.list]:(d[o.list]||[]).filter(e=>e.t!==o.item.t).concat(o.item).sort((x,y)=>x.t-y.t)});
       else if(o.op==='remove')put(prefix+o.day,{...d,[o.list]:(d[o.list]||[]).filter(e=>e.t!==o.t)});
@@ -3047,7 +3100,7 @@ const rhythm=MAMA?null:(()=>{
       }
     }
     localStorage.setItem(DONE,list.at(-1).n);
-    renderDash();
+    renderDash();if(open&&page==='log')show('log');
   }
   // fresh: od razu z API GitHuba; co minutę z opublikowanego pliku, który nie ma limitu zapytań.
   async function inbox(fresh){
@@ -3074,28 +3127,28 @@ const rhythm=MAMA?null:(()=>{
   $('vc').addEventListener('click',e=>{
     const a=e.target.closest('[data-rhythm]')?.dataset.rhythm;if(!a)return;
     day=awake(gSel);
-    const b=e.target.closest('[data-rhythm]'),d=read(day),at=b.closest('[data-part]').dataset.part;
-    if(a==='med')return write(day,{...d,[b.dataset.med]:!d[b.dataset.med]});
-    if(a==='start')return write(day,{...d,wake:Date.now()});
+    const b=e.target.closest('[data-rhythm]');
+    if(open&&(page===a||a==='wake'&&page==='plan'||a==='bed'&&page==='alarm'||a==='log'&&page==='bp:4')&&b.getAttribute('aria-pressed')!=='true')return hide(); // rozmyślił się
+    if(open)hide();
+    if(a==='start')return write(day,{...read(day),wake:Date.now()});
     if(a==='new'){day=today();return write(day,{...read(day),wake:Date.now()})}
-    if(a==='bed'){anchor=at;return goToBed()}
-    if(a==='flip'){
-      const kind=b.dataset.kind,list=d[kind]||[];
-      if(open)hide();
-      if(list.length)return write(day,{...d,[kind]:list.slice(0,-1)});
-      anchor=at;
-      if(day!==awake(today()))return show(kind);
-      if(write(day,{...d,[kind]:[{t:Date.now(),text:''}]})&&kind==='wc')show('ask');
-      return;
-    }
-    const pick=b.dataset.slot;
-    if(open&&page===a&&anchor===at&&pick==(slotPick??undefined))return hide();
-    slotPick=pick==null?null:+pick;anchor=at;show(a);
+    if(b.getAttribute('aria-pressed')==='true')return untick(a);
+    if(a.startsWith('med:'))return write(day,{...read(day),[a.slice(4)]:true});
+    if((a==='bath'||a==='walk')&&active())return write(day,{...read(day),[a]:(read(day)[a]||[]).concat({t:Date.now(),text:''})});
+    show(a);
   });
   addEventListener('storage',e=>{if(e.key?.startsWith(key('')))refresh()});
-  setInterval(()=>{if(!document.hidden)refresh()},15000);
-  return {part,stop,mount,focused,ready:()=>[0,1,2].every(ready)};
+  setInterval(()=>{if(!document.hidden)refresh(true)},15000);
+  return {part,stop,mount,focused,archive,again,trainings,ready:()=>[0,1,2].every(ready)};
 })();
+// Przywrócona Kreatyna wraca do dziennika z tymi samymi wpisami.
+function restorePortion(id,k,data){
+  const keys=new Set(data.map(ekey));
+  DEL=DEL.filter(x=>!keys.has(x));
+  LOG[k]=(LOG[k]||[]).filter(e=>!keys.has(ekey(e))).concat(data).sort((a,b)=>(a.t||0)-(b.t||0));
+  localStorage.setItem(KEY+'-nawod-'+k,JSON.stringify([...new Set(readLocal('nawod-'+k,[])).add(id)]));
+  save();
+}
 // Zakładka zielona, gdy wszystko w niej gotowe.
 function paintTabs(root=$('vc')){
   const log=LOG[gSel]||[],supp=suppLeft().day,ticks=readLocal('nawod-'+gSel,[]);
@@ -3141,6 +3194,7 @@ function paintDash(){
       ${rhythm.stop(2,rhythm.part('bed'))}
       <div class="group cycles">${more('Tydzień',supp.weekly)}${supp.week}</div>
     </div>
+    ${rhythm.part('log')}
     <section class="blk walk" aria-label="Ruch">${rhythm.part('walk')}</section>`;
   };
   // Odświeżenie nie zamyka zakładek i nie gubi fokusu.
@@ -3196,8 +3250,11 @@ if(!MAMA){
       if(gSel>TODAY)return;
       // Ptaszek dolicza 250 ml do płynów i 7,5 g soli, odklikanie zdejmuje to, co sam dodał.
       const id=p.dataset.porcja,key='nawod-'+gSel,set=new Set(readLocal(key,[])),log=LOG[gSel]||(LOG[gSel]=[]);
+      if(!set.has(id)&&rhythm.again(id,gSel))return;
       if(set.delete(id)){
-        log.filter(x=>x.p===id).forEach(x=>DEL.push(ekey(x)));
+        const gone=log.filter(x=>x.p===id);
+        if(gone.length&&!rhythm.archive(id,gSel,gone))return;
+        gone.forEach(x=>DEL.push(ekey(x)));
         LOG[gSel]=log.filter(x=>x.p!==id);
       }else{
         set.add(id);
@@ -3222,11 +3279,11 @@ if(!MAMA){
     }
     if(e.target.closest('[data-train]')){
       // Trening odhaczony ręcznie: ten sam zapis co po ćwiczeniach, drugi klik zdejmuje ostatni z tego dnia.
-      let all;try{all=JSON.parse(localStorage.getItem('treningi'))}catch{}
-      all=Array.isArray(all)?all:[];
-      const i=all.findLastIndex(x=>dkey(x.at)===gSel);
-      if(i>=0)all.splice(i,1);else all.push({at:gSel===TODAY?Date.now():new Date(gSel+'T12:00:00').getTime(),ms:0});
-      localStorage.setItem('treningi',JSON.stringify(all));renderDash();return
+      const all=rhythm.trainings(),gone=all.filter(x=>dkey(x.at)===gSel);
+      if(gone.length){if(!rhythm.archive('train',gSel,gone))return;localStorage.setItem('treningi',JSON.stringify(all.filter(x=>!gone.includes(x))))}
+      else if(rhythm.again('train',gSel))return;
+      else localStorage.setItem('treningi',JSON.stringify(all.concat({at:gSel===TODAY?Date.now():new Date(gSel+'T12:00:00').getTime(),ms:0})));
+      renderDash();return
     }
     const more=e.target.closest('[data-more]');
     if(more){const k=more.dataset.more;setAmount(k,totalOf(LOG[gSel],k)+MORE_STEP[k]);renderDash();return}
@@ -3428,7 +3485,7 @@ if(!MAMA){
       const f=await fetch('dane.json?ts='+Date.now(),{cache:'no-store'});
       if(!f.ok)return;
       merge(await f.json());save();
-      if(!$('vc').hidden&&!$('vc').querySelector('.goal-edit[open]'))renderGoals();
+      if(!$('vc').hidden&&!$('vc').querySelector('.goal-edit[open]')&&!document.activeElement?.closest('.journal'))renderGoals();
     }catch{}
   },60000);
 }
