@@ -497,38 +497,40 @@ html{scroll-padding-top:205px}
 .me #vc .wakebar .med:before{content:"";width:.875rem;height:.875rem;border:1px solid var(--muted);border-radius:.25rem}
 .me #vc .wakebar .med[aria-pressed=true]{color:var(--have)}
 .me #vc .wakebar .med[aria-pressed=true]:before{content:"✓";line-height:.875rem;background:var(--have);border-color:var(--have);color:var(--on-have)}
-.me #vc .wakebar .inside:after,.me .journal .go:after{content:"";display:inline-block;width:.375rem;height:.375rem;border:solid var(--muted);border-width:1.5px 1.5px 0 0;transform:rotate(45deg);margin-right:.125rem}
-.me .journal{color-scheme:dark;box-sizing:border-box;width:min(25rem,94vw);max-height:90dvh;padding:.75rem 1rem 1rem;background:var(--card);color:var(--ink);border:1px solid var(--track);border-radius:1rem;font:inherit;font-size:var(--f4);font-variant-numeric:tabular-nums;overscroll-behavior:contain}
-.me .journal::backdrop{background:#0009}
-.me:has(.journal[open]){overflow:hidden}
-.me .journal :is(button,input,textarea,select){margin:0;border:none;border-radius:.625rem;min-width:0;background:var(--tile);font:inherit;color:var(--ink);padding:.625rem;min-height:2.625rem;box-sizing:border-box}
-.me .journal button{cursor:pointer}
-.me .journal :is(input,textarea,select){width:100%;font-size:1rem}
-.me .journal textarea{resize:vertical;min-height:4rem}
-.me .journal header,.me .journal .go,.me .journal .line{display:flex;align-items:center;justify-content:space-between;gap:.625rem}
-.me .journal header{margin-bottom:.75rem;font-size:var(--f3);font-weight:600}
-.me .journal header button,.me .journal .go{background:none;padding:0}
-.me .journal header button{width:2.5rem;color:var(--muted);font-size:var(--f2)}
-.me .journal .go,.me .journal .line{width:100%;min-height:3rem;border-top:1px solid var(--line);border-radius:0;text-align:left}
-.me .journal .go span{margin-left:auto;max-width:54%;text-align:right;color:var(--muted)}
-.me .journal .go:hover,.me .journal .go:focus-visible,.me .journal .line b{color:var(--have)}
-.me .journal .go b{font-weight:500}
-.me .journal .soft,.me .journal label{font-size:var(--f4);color:var(--muted);line-height:1.45}
-.me .journal .soft{display:block;margin:.75rem 0 0}
-.me .journal .stack,.me .journal label{display:grid;gap:.375rem;min-width:0}
-.me .journal .stack{gap:.875rem}
-.me .journal .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.625rem}
-.me .journal .primary{background:var(--have);color:var(--on-have);font-weight:600;width:100%}
-.me .journal .logline{overflow-wrap:anywhere;white-space:pre-wrap}
-.me .journal .line button{background:none;color:var(--muted);padding-inline:0;flex:none}
-.me .journal details summary{cursor:pointer;color:var(--muted);padding-block:.5rem}
-.me .journal .slots label{display:flex;align-items:center;gap:.5rem;padding:.625rem .375rem;cursor:pointer;border-bottom:1px solid var(--line)}
-.me .journal .slots input{appearance:none;min-height:0;width:.875rem;height:.875rem;flex:none;border-radius:50%;border:1px solid var(--muted);padding:0}
-.me .journal .slots input:checked{box-shadow:inset 0 0 0 3px var(--card);border-color:var(--have);background:var(--have)}
-.me .journal .slots b{margin-left:auto;font-weight:400;text-align:right}
-.me .journal .slots label:has(:checked){color:var(--ink)}
-.me .journal .note:empty{display:none}
-.me .journal .note{margin-top:.75rem}
+.me #vc .wakebar .inside:after,.me #vc .journal .go:after{content:"";display:inline-block;width:.375rem;height:.375rem;border:solid var(--muted);border-width:1.5px 1.5px 0 0;transform:rotate(45deg);margin-right:.125rem}
+.me #vc .wakebar .inside[aria-expanded=true]:after{transform:rotate(135deg)}
+.me #vc .journal{color-scheme:dark;padding-block:.25rem .625rem;font-size:var(--f4);font-variant-numeric:tabular-nums;white-space:normal}
+.me #vc .journal :is(button,input,textarea,select){margin:0;border:none;border-radius:.625rem;min-width:0;background:var(--tile);font:inherit;color:var(--ink);padding:.625rem;min-height:2.625rem;box-sizing:border-box}
+.me #vc .journal button{cursor:pointer}
+.me #vc .journal :is(input,textarea,select){width:100%;font-size:1rem}
+.me #vc .journal textarea{resize:vertical;min-height:4rem}
+.me #vc .journal header,.me #vc .journal .go,.me #vc .journal .line{display:flex;align-items:center;justify-content:space-between;gap:.625rem}
+.me #vc .journal header{margin-bottom:.75rem;font-size:var(--f3);font-weight:600}
+.me #vc .journal header button,.me #vc .journal .go{background:none;padding:0}
+.me #vc .journal header button{width:2.5rem;color:var(--muted);font-size:var(--f2)}
+.me #vc .journal .go,.me #vc .journal .line{width:100%;min-height:2.5rem;border-top:1px solid var(--line);border-radius:0;text-align:left}
+.me #vc .journal .go span{margin-left:auto;max-width:66%;text-align:right;font-weight:600}
+.me #vc .journal>.go:first-child{border-top:0}
+.me #vc .journal .go:hover,.me #vc .journal .go:focus-visible,.me #vc .journal .line b{color:var(--have)}
+.me #vc .journal .go b{font-weight:500}
+.me #vc .journal .soft,.me #vc .journal label{font-size:var(--f4);color:var(--muted);line-height:1.45}
+.me #vc .journal .soft{display:block;margin:.75rem 0 0}
+.me #vc .journal .stack,.me #vc .journal label{display:grid;gap:.375rem;min-width:0}
+.me #vc .journal .stack{gap:.875rem}
+.me #vc .journal .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.625rem}
+.me #vc .journal .primary{background:var(--have);color:var(--on-have);font-weight:600;width:100%}
+.me #vc .journal .logline{overflow-wrap:anywhere;white-space:pre-wrap}
+.me #vc .journal .line button{background:none;color:var(--muted);padding-inline:0;flex:none}
+.me #vc .journal details summary{cursor:pointer;color:var(--muted);padding-block:.5rem}
+.me #vc .journal .slots label{display:flex;align-items:center;gap:.5rem;padding:.625rem .375rem;cursor:pointer;border-bottom:1px solid var(--line)}
+.me #vc .journal .slots input{appearance:none;min-height:0;width:.875rem;height:.875rem;flex:none;border-radius:50%;border:1px solid var(--muted);padding:0}
+.me #vc .journal .slots input:checked{box-shadow:inset 0 0 0 3px var(--card);border-color:var(--have);background:var(--have)}
+.me #vc .journal .slots b{margin-left:auto;font-weight:400;text-align:right}
+.me #vc .journal .slots label:has(:checked){color:var(--ink)}
+.me #vc .journal .note:empty{display:none}
+.me #vc .journal .note{margin-top:.75rem}
+.me #vc .journal a.primary{display:block;padding:.625rem;border-radius:.625rem;text-align:center;text-decoration:none}
+.me #vc .journal>.primary{margin-top:.5rem}
 @media(max-width:420px){
  .me #vc .wakebar{gap:.625rem;padding-inline:.625rem}
  .me #vc .wakebar button{min-height:2.75rem}
@@ -2699,14 +2701,14 @@ const rhythm=MAMA?null:(()=>{
     return y.wake&&!y.end&&Date.now()-y.wake<24*hr?prev:k;
   }
   function bar(){
-    const k=awake(gSel),d=read(k),now=gSel===today(),live=d.wake&&!d.end&&now;
+    const k=awake(gSel),d=read(k),now=gSel===today(),live=d.wake&&!d.end&&now&&d.wake<=Date.now();
     const time=d.wake?(live?elapsed(Date.now()-d.wake):d.end?elapsed(d.end-d.wake):hm(d.wake)):now?'Start':'Ustaw';
     return '<section class="blk wakebar"><button class="wake" data-rhythm="'+(k!==gSel?'home':!d.wake&&now?'start':'sleep')+'"><span>'+(!live&&d.wake&&!d.end?'Pobudka':'Jawa')+'</span><strong class="'+(!d.wake?'start':'')+'">'+time+'</strong></button>'+
-      '<button class="med" data-rhythm="med" aria-pressed="'+!!d.med+'">Stymulanty</button><button class="inside" data-rhythm="home">Dzień</button></section>';
+      '<button class="med" data-rhythm="med" aria-pressed="'+!!d.med+'">Stymulanty</button><button class="inside" data-rhythm="home" aria-expanded="'+open+'">Dzień</button></section>';
   }
-  const dlg=document.createElement('dialog');
-  dlg.className='journal';dlg.setAttribute('aria-labelledby','rhythm-title');document.body.append(dlg);
-  let day,page,idx=-1;
+  const panel=document.createElement('section');
+  panel.className='blk journal';panel.setAttribute('aria-label','Dzień');
+  let day,page='home',idx=-1,open=false;
   function refresh(){
     const el=document.querySelector('.wakebar');
     if(!el)return;
@@ -2722,7 +2724,7 @@ const rhythm=MAMA?null:(()=>{
     catch{alert('Brak miejsca na zapis w tej przeglądarce.');return false}
     refresh();return true;
   }
-  const label={sleep:'Sen i pobudka',plan:'Plan dnia',bp:'Ciśnienie',bath:'Kąpiel',wc:'Toaleta',mood:'Samopoczucie'};
+  const label={sleep:'Sen i pobudka',plan:'Plan dnia',bp:'Ciśnienie',ph:'pH moczu',bath:'Prysznic',wc:'Kupa',mood:'Samopoczucie',night:'Następna pobudka'};
   const slots=['Na czczo','Po 3 h','Po 8 h · opcja','Po 15–17 h','Inny pomiar'];
   const offsets=[0,3,8,15];
   const stamp=t=>dkey(t)+'T'+hm(t);
@@ -2735,12 +2737,20 @@ const rhythm=MAMA?null:(()=>{
   const soft=s=>'<div class="soft">'+s+'</div>';
   const form=(s,title='Zapisz')=>'<form class="stack" autocomplete="off">'+s+'<button class="primary">'+title+'</button></form>';
   const go=(id,small)=>button(id,'<b>'+label[id]+'</b><span>'+clean(small)+'</span>','go');
-  function since(kind){
-    let last=0;
+  function times(kind){
+    const all=[];
     for(const name of Object.keys(localStorage))if(name.startsWith(key(''))){
       const k=name.slice(key('').length);
-      if(k<=day)for(const e of read(k)[kind]||[])if(e.t<=clock(day))last=Math.max(last,e.t);
+      if(k<=day)for(const e of read(k)[kind]||[])if(e.t<=clock(day))all.push(e.t);
     }
+    return all;
+  }
+  function week(kind){
+    const from=at(monday(day),'00:00'),n=times(kind).filter(t=>t>=from).length,last=since(kind);
+    return n+'× w tygodniu'+(last?' · '+last:'');
+  }
+  function since(kind){
+    const last=times(kind).reduce((a,b)=>Math.max(a,b),0);
     if(!last)return '';
     const minutes=Math.floor((clock(day)-last)/60000);
     return minutes>=1440?Math.floor(minutes/1440)+' d '+Math.floor(minutes%1440/60)+' h temu':minutes>=60?Math.floor(minutes/60)+' h '+minutes%60+' min temu':minutes+' min temu';
@@ -2759,12 +2769,27 @@ const rhythm=MAMA?null:(()=>{
     const h=(t-d.wake)/hr;
     return h>=0&&h<1?0:h>=2.5&&h<3.5?1:h>=7.5&&h<8.5?2:h>=15&&h<=17?3:4;
   }
+  // Noc, na którą idziesz spać: po południu to jutro, po północy dzisiaj.
+  const night=()=>new Date().getHours()<12?today():addDays(today(),1);
+  const pending=n=>n.planned&&n.wake>Date.now();
+  const last=(d,kind)=>(d[kind]||[]).at(-1);
+  const pressure=e=>e.sys+'/'+e.dia+(e.pulse?' · puls '+e.pulse:'');
+  const acid=e=>e.ph.toLocaleString('pl-PL');
   function home(d){
-    const count=new Set((d.bp||[]).filter(e=>[0,1,3].includes(e.slot)).map(e=>e.slot)).size;
+    const bp=last(d,'bp'),ph=last(d,'ph'),n=read(night());
+    const bed=gSel!==today()?'':pending(n)?go('night',hm(n.wake)):n.wake?'':button('bed','Idę spać','primary');
     return (day!==gSel&&gSel===today()?button('new','Zacznij dzisiejszy dzień','primary'):'')+
+      go('bp',bp?pressure(bp):'')+go('ph',ph?acid(ph):'')+go('bath',week('bath'))+go('wc',since('wc'))+
+      go('mood',d.feel||d.dominance||d.drive?'✓':'')+
       go('sleep',d.wake?(d.slept?'Sen '+d.slept+' · ':'')+'Od '+hm(d.wake):'')+go('plan',d.wake?'12 h · '+hm(d.wake+12*hr)+'　16 h · '+hm(d.wake+16*hr):'')+
-      go('bp',count?count+'/3':'')+go('bath',since('bath'))+go('wc',since('wc'))+
-      go('mood',d.feel||d.dominance||d.drive?'✓':'')+soft('Zapis tylko w tej przeglądarce.');
+      bed+soft('Zapis tylko w tej przeglądarce.');
+  }
+  function sleepNext(){
+    const n=read(night());
+    if(!pending(n))return button('back','Wróć','primary');
+    const alarm=/iPhone|iPad/.test(navigator.userAgent)?'<a class="primary" href="shortcuts://run-shortcut?name=Dobranoc&input=text&text='+encodeURIComponent(hm(n.wake))+'">Budzik i lampka w iPhonie</a>':'';
+    return (n.bed?line('Do łóżka',hm(n.bed)):'')+form(field('Pobudka','wake','time',hm(n.wake),'required'),'Zmień pobudkę')+alarm+
+      button('unbed','Jeszcze nie śpię')+soft('Propozycja: 8 h snu i 15 min na zaśnięcie.');
   }
   function sleep(d){
     const wake=d.wake;
@@ -2772,7 +2797,7 @@ const rhythm=MAMA?null:(()=>{
       (d.bed&&wake?line('Czas w łóżku',elapsed(wake-d.bed)):'')+
       field('Sen w godzinach i minutach','slept','text',d.slept||'','placeholder="np. 7:30" inputmode="text"')+
       note('Jak minęła noc?','night',d.night)+note('Jak się czujesz po wstaniu?','morning',d.morning))+
-      thresholds(d)+(wake&&day===awake(today())?button(d.end?'resume':'end',d.end?'Wznów licznik':'Kończę dzień'):'')+
+      thresholds(d)+(pending(d)?button('up','Wstałem teraz'):wake&&day===awake(today())?button(d.end?'resume':'end',d.end?'Wznów licznik':'Kończę dzień'):'')+
       (wake?soft('Aby poprawić start, zmień godzinę pobudki.'):'');
   }
   function plan(d){
@@ -2783,84 +2808,144 @@ const rhythm=MAMA?null:(()=>{
       (d.wake+16*hr>=at(addDays(day,1),'00:00')?soft('(+1) oznacza następny dzień.'):'');
   }
   function events(d){
-    const list=d[page]||[],item=list[idx]||{},bp=page==='bp',wc=page==='wc',now=Date.now();
+    const list=d[page]||[],item=list[idx]||{},bp=page==='bp',ph=page==='ph',wc=page==='wc',quickKind=wc||page==='bath',now=Date.now();
     const active=day===today()||day===awake(today());
-    const end=Math.min(now,d.wake?d.wake+24*hr-1:at(addDays(day,1),'00:00')-1);
+    const end=Math.min(now,d.wake&&d.wake<now?d.wake+24*hr-1:at(addDays(day,1),'00:00')-1);
     const time=item.t|| (active?now:0);
     const when=field('Kiedy','when','datetime-local',time?stamp(time):'','required min="'+day+'T00:00" max="'+stamp(end)+'"');
     const slot=item.slot??slotAt(d,now);
     const pick='<div class="slots">'+slots.map((s,i)=>'<label><input type="radio" name="slot" value="'+i+'" '+(slot===i?'checked':'')+'><span>'+s+(list.some(e=>e.slot===i)?' ✓':'')+'</span><b>'+pressureTime(d,i)+'</b></label>').join('')+'</div>';
     const number=(title,n)=>field(title,n,'number',item[n],'required min="1" max="999" inputmode="numeric"');
-    const fields=bp?pair(number('Górne · mmHg','sys'),number('Dolne · mmHg','dia')):wc?note('Opis wypróżnienia','text',item.text):'';
-    const quick=idx<0&&active&&!bp?button('now',wc?'Zapisz teraz':'Kąpiel teraz','primary'):'';
-    const history=list.map((e,i)=>'<div class="line"><span class="logline">'+dated(e.t,day)+'  '+(bp?e.sys+'/'+e.dia+' mmHg · '+slots[e.slot]:clean(e.text))+'</span>'+button('edit-'+i,'Edytuj')+'</div>').reverse().join('');
+    const fields=bp?pair(number('Górne · mmHg','sys'),number('Dolne · mmHg','dia'))+field('Puls','pulse','number',item.pulse,'min="30" max="220" inputmode="numeric"')+note('Opis','note',item.note):
+      ph?field('pH moczu','ph','number',item.ph,'required min="4" max="9.5" step="0.1" inputmode="decimal"'):wc?note('Opis','text',item.text):'';
+    const quick=idx<0&&active&&quickKind?button('now',wc?'Zapisz teraz':'Prysznic teraz','primary'):'';
+    const history=list.map((e,i)=>'<div class="line"><span class="logline">'+dated(e.t,day)+'  '+
+      (bp?pressure(e)+' · '+slots[e.slot]+(e.note?'\n'+clean(e.note):''):ph?'pH '+acid(e):clean(e.text))+'</span>'+button('edit-'+i,'Edytuj')+'</div>').reverse().join('');
     return (bp&&!d.wake?soft('Ustaw pobudkę, aby wyliczyć godziny pomiarów.'):'')+
+      (page==='bath'?line('W tym tygodniu',week('bath')):'')+
       '<div class="stack">'+(quick?quick+'<details><summary>Inna godzina'+(wc?' lub opis':'')+'</summary>'+form(when+fields,'Dodaj wpis')+'</details>':form((bp?pick:'')+when+fields,idx<0?'Dodaj wpis':'Zapisz zmianę'))+
       (idx>=0?pair(button(page,'Anuluj'),button('remove','Usuń wpis')):'')+'</div>'+
       (bp?soft('Przed pomiarem usiądź spokojnie na 5 min. Po wysiłku lub kofeinie odczekaj co najmniej 30 min.'):'')+history;
   }
-  function show(p,i=-1){
+  function draw(p,i=-1){
     page=p;idx=i;
     const d=read(day),main=p==='home';
-    const content=main?home(d):p==='sleep'?sleep(d):p==='plan'?plan(d):p==='mood'?
+    const content=main?home(d):p==='night'?sleepNext():p==='sleep'?sleep(d):p==='plan'?plan(d):p==='mood'?
       form(note('Jak się dziś czujesz?','feel',d.feel)+note('Testosteron · subiektywne odczucie','drive',d.drive)+note('Dominacja','dominance',d.dominance)):events(d);
-    dlg.innerHTML='<header>'+button(main?'close':'back',main?'':'‹')+'<span id="rhythm-title">'+(main?localDate(day):label[p])+'</span>'+button('close','×')+'</header>'+content+'<div role="status" class="note"></div>';
-    const first=dlg.querySelector('button');
-    if(main){first.disabled=true;first.style.visibility='hidden'}else first.setAttribute('aria-label','Wróć');
-    dlg.querySelector('header button:last-child').setAttribute('aria-label','Zamknij');
-    if(!dlg.open)dlg.showModal();
-    dlg.querySelector('header button:last-child').focus({preventScroll:true});dlg.scrollTop=0;
+    panel.innerHTML=(main?'':'<header>'+button('back','‹')+'<span>'+label[p]+'</span>'+button('close','×')+'</header>')+content+'<div role="status" class="note"></div>';
+    if(!main){
+      panel.querySelector('header button').setAttribute('aria-label','Wróć');
+      panel.querySelector('header button:last-child').setAttribute('aria-label','Zwiń');
+    }
   }
+  function mount(focused){
+    const bar=document.querySelector('#vc .wakebar');
+    if(!open||!bar)return panel.remove();
+    if(awake(gSel)!==day){day=awake(gSel);draw('home')}
+    bar.after(panel);focused?.focus({preventScroll:true});
+  }
+  const focused=()=>panel.contains(document.activeElement)?document.activeElement:null;
+  function show(p,i=-1){
+    open=true;draw(p,i);refresh();mount();
+    if(p!=='home')panel.querySelector('button')?.focus({preventScroll:true});
+    panel.scrollIntoView({block:'nearest'});
+  }
+  function hide(){open=false;panel.remove();refresh();document.querySelector('.wakebar .inside')?.focus({preventScroll:true})}
   function storeDay(d,p='home'){if(write(day,d))show(p)}
   function addEvent(d,item){
     const list=d[page]??=[];
     if(idx<0)list.push(item);else list[idx]=item;
     list.sort((a,b)=>a.t-b.t);storeDay(d,page);
   }
-  function error(s){const el=dlg.querySelector('.note');el.textContent=s;el.scrollIntoView({block:'nearest'})}
-  dlg.addEventListener('change',e=>{
+  function error(s){const el=panel.querySelector('.note');el.textContent=s;el.scrollIntoView({block:'nearest'})}
+  function goToBed(){
+    const k=night(),n=read(k),now=Date.now();
+    if(n.wake&&n.wake<=now)return error('Pobudka na ten dzień jest już zapisana.');
+    const cur=awake(today()),c=read(cur);
+    if(cur!==k&&c.wake&&!c.end&&!write(cur,{...c,end:now}))return;
+    // 8 h snu i 15 min na zaśnięcie, w górę do pełnych 5 min.
+    if(!write(k,{...n,bed:now,wake:Math.ceil((now+8.25*hr)/300000)*300000,planned:true}))return;
+    day=awake(gSel);show('night');
+  }
+  function stillUp(){
+    const k=night(),{bed,wake,planned,...rest}=read(k);
+    if(!write(k,rest))return;
+    for(const p of [today(),addDays(today(),-1)]){const r=read(p);if(bed&&r.end===bed)write(p,{...r,end:null})}
+    day=awake(gSel);show('home');
+  }
+  panel.addEventListener('change',e=>{
     if(page!=='bp'||e.target.name!=='when'||idx>=0)return;
     const n=slotAt(read(day),new Date(e.target.value).getTime());
-    dlg.querySelector('[name=slot][value="'+n+'"]').checked=true;
+    panel.querySelector('[name=slot][value="'+n+'"]').checked=true;
   });
-  dlg.addEventListener('submit',e=>{
+  panel.addEventListener('submit',e=>{
     e.preventDefault();
     const v=Object.fromEntries(new FormData(e.target)),d=read(day);
     if(page==='mood')return storeDay({...d,...v});
+    if(page==='night'){
+      const k=night(),n=read(k),wake=at(k,v.wake);
+      if(wake<=Date.now())return error('Pobudka musi być później niż teraz.');
+      if(write(k,{...n,wake,planned:true}))show('night');
+      return;
+    }
     if(page==='sleep'){
       const wake=at(day,v.wake),bed=v.bed?at(v.bed>v.wake?addDays(day,-1):day,v.bed):null;
-      if(wake>Date.now()||d.end&&wake>d.end)return error('Sprawdź godzinę pobudki.');
+      if(wake>Date.now()&&!d.planned||d.end&&wake>d.end)return error('Sprawdź godzinę pobudki.');
       if(v.slept&&!/^([01]?\d|2[0-3]):[0-5]\d$/.test(v.slept))return error('Wpisz czas snu w formacie 7:30.');
       if(v.slept&&bed){const [h,m]=v.slept.split(':').map(Number);if((h*60+m)*60000>wake-bed)return error('Sen jest dłuższy niż czas w łóżku. Sprawdź godziny.')}
-      return storeDay({...d,...v,bed,wake});
+      return storeDay({...d,...v,bed,wake,planned:wake>Date.now()});
     }
     const t=new Date(v.when).getTime();
     if(!Number.isFinite(t)||t>Date.now())return error('Sprawdź datę i godzinę.');
     if(page==='bp'&&Number(v.sys)<=Number(v.dia))return error('Sprawdź kolejność górnego i dolnego ciśnienia.');
-    addEvent(d,page==='bp'?{t,slot:+v.slot,sys:+v.sys,dia:+v.dia}:{t,text:v.text||''});
+    addEvent(d,page==='bp'?{t,slot:+v.slot,sys:+v.sys,dia:+v.dia,pulse:+v.pulse||null,note:v.note||''}:page==='ph'?{t,ph:+v.ph}:{t,text:v.text||''});
   });
-  dlg.addEventListener('click',e=>{
+  panel.addEventListener('click',e=>{
     const a=e.target.closest('[data-act]')?.dataset.act;if(!a)return;
     const d=read(day);
-    if(a==='close')return dlg.close();
+    if(a==='close')return hide();
     if(a==='back')return show('home');
-    if(a==='new'){day=today();if(write(day,{...read(day),wake:Date.now()}))dlg.close();return}
+    if(a==='bed')return goToBed();
+    if(a==='unbed')return stillUp();
+    if(a==='up')return storeDay({...d,wake:Date.now(),planned:false});
+    if(a==='new'){day=today();if(write(day,{...read(day),wake:Date.now()}))show('home');return}
     if(a==='end'||a==='resume')return storeDay({...d,end:a==='end'?Date.now():null});
-    if(a==='now')return addEvent(d,{t:Date.now(),text:dlg.querySelector('[name=text]')?.value||''});
+    if(a==='now')return addEvent(d,{t:Date.now(),text:panel.querySelector('[name=text]')?.value||''});
     if(a.startsWith('edit-'))return show(page,+a.slice(5));
     if(a==='remove'){if(confirm('Usunąć ten wpis?')){d[page].splice(idx,1);storeDay(d,page)}return}
     show(a);
   });
+  // Wpis podyktowany w czacie: przychodzi po znaku # w linku, więc nie trafia na serwer.
+  function take(){
+    if(!location.hash.startsWith('#rytm='))return;
+    let p;
+    try{p=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(location.hash.slice(6).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))))}catch{return}
+    history.replaceState(null,'',location.pathname+location.search);
+    if(!/^\d{4}-\d\d-\d\d$/.test(p?.day))return;
+    const d=read(p.day),time=v=>/^([01]\d|2[0-3]):[0-5]\d$/.test(v)?at(p.day,v):0,num=(v,min,max)=>Number.isInteger(v)&&v>=min&&v<=max;
+    const wake=time(p.wake);
+    if(wake&&wake<=Date.now()){d.wake=wake;d.planned=false;if(d.end<wake)d.end=null}
+    for(const e of Array.isArray(p.bp)?p.bp:[]){
+      const t=time(e.at);
+      if(t&&t<=Date.now()&&num(e.sys,50,300)&&num(e.dia,30,200)&&!(d.bp??=[]).some(x=>x.t===t))
+        d.bp.push({t,slot:[0,1,2,3,4].includes(e.slot)?e.slot:4,sys:e.sys,dia:e.dia,pulse:num(e.pulse,30,220)?e.pulse:null,note:String(e.note||'').slice(0,1200)});
+    }
+    d.bp?.sort((a,b)=>a.t-b.t);
+    if(write(p.day,d)){open=true;day=null}
+  }
+  take();
+  addEventListener('hashchange',()=>{take();mount()});
   $('vc').addEventListener('click',e=>{
     const a=e.target.closest('[data-rhythm]')?.dataset.rhythm;if(!a)return;
     day=awake(gSel);
     if(a==='med'){const d=read(day);return write(day,{...d,med:!d.med})}
     if(a==='start')return write(day,{...read(day),wake:Date.now()});
+    if(a==='home'&&open&&page==='home')return hide();
     show(a);
   });
   addEventListener('storage',e=>{if(e.key?.startsWith(key('')))refresh()});
   setInterval(()=>{if(!document.hidden)refresh()},15000);
-  return {bar};
+  return {bar,mount,focused};
 })();
 function paintDash(){
   const root=$('vc'),log=LOG[gSel]||[],day=kcalDay(gSel);
@@ -2900,7 +2985,9 @@ function paintDash(){
     </div>`;
   for(const x of next.querySelectorAll('details[data-fold]'))x.open=open.includes(x.dataset.fold);
   if(fill)return keepRow(root,next);
+  const typing=rhythm.focused();
   root.replaceChildren(...next.childNodes);
+  rhythm.mount(typing);
   if(active)root.querySelector(active)?.focus({preventScroll:true});
   $('trening').querySelector('iframe').contentWindow?.setDay?.(gSel);
 }
