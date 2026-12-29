@@ -20,22 +20,24 @@ ul{list-style:none;padding:0}
 .circuit{--tone:#76e5cf}
 /* Pasek i plan: te same rozmiary i kolory co dashboard. --fs podaje dashboard, bo ramka nie zna szerokości okna. */
 #plan{--soft:#a3a3ab;--ink:#f1f1f3;font-family:Lexend,system-ui,sans-serif;font-size:var(--fs,16px);line-height:1.25;color:var(--ink);white-space:nowrap}
-#plan button{min-height:2.2858em;padding:0 .7143em;border-radius:.5715em;background:none;color:var(--ink);font-size:.875em;font-weight:400}
+#plan button{min-height:2em;padding:0 .7143em;border-radius:.5715em;background:none;color:var(--ink);font-size:.875em;font-weight:400}
 #plan :focus-visible{outline-width:2px;outline-offset:-2px}
 #bar,#stages{background:#18181b;border-radius:.75em}
-#bar{display:flex;align-items:center;gap:.25em;height:2.75em;padding:0 .375em 0 var(--lead,.875em)}
+#bar{display:flex;align-items:center;gap:.25em;height:2.25em;padding:0 .375em 0 var(--lead,.875em)}
 #bar h1{margin-right:auto;font-size:1.0625em;font-weight:600;letter-spacing:-.01em}
 /* Nazwę i odhaczanie treningu pokazuje dashboard. */
 #bar h1{opacity:0;width:0;overflow:hidden}#plan #undo{display:none}
 #plan :is(#start,#planToggle[aria-expanded=true]){background:#2a2a2f}
 #plan #start{padding-inline:1em;font-weight:600}
-#stages{display:grid;grid-template-columns:4fr 3fr 3fr;gap:1.25em;margin-top:.5em;padding:.625em .875em;white-space:normal}
+#stages{display:grid;grid-template-columns:4fr 3fr 3fr;gap:.875em;margin-top:.5em;padding:.625em .875em;white-space:normal}
 #stages h2{margin-bottom:.25em;font-size:.875em;font-weight:600}
 #stages li{padding:.1786em 0;font-size:.875em;color:var(--soft)}
-@media(max-width:480px){#bar{border-radius:var(--top,.75em) var(--top,.75em) .75em .75em}#stages{padding-left:.875em}#bar{height:3.25em}#plan button{min-height:3.1429em}#stages{grid-template-columns:1fr;gap:.75em}}
+/* .phone ustawia dashboard, bo ramka na komputerze jest równie wąska. */
+.phone #bar{border-radius:0 0 .75em .75em;height:2.875em}.phone #plan button{min-height:2.875em}.phone #stages{grid-template-columns:1fr;gap:.75em}
 #guide{
  --inset:clamp(10px,4vw,18px);
- width:min(100%,480px);min-height:min(100vh,880px);min-height:min(100dvh,880px);
+ zoom:var(--zoom,.7);margin:auto;
+ width:min(100%,480px);min-height:min(calc(100vh/var(--zoom,.7)),880px);min-height:min(calc(100dvh/var(--zoom,.7)),880px);
  display:flex;flex-direction:column;gap:clamp(10px,1.8vh,16px);
  padding:max(8px,env(safe-area-inset-top)) var(--inset) max(16px,env(safe-area-inset-bottom));
  font-variant-numeric:tabular-nums
@@ -111,6 +113,7 @@ nav button{padding:6px;min-height:50px;gap:5px;font-size:.97rem}
  .exercise b{font-size:.94rem}
  nav{gap:6px}nav button{min-height:44px}#next{min-height:50px}
 }
+@media(max-width:480px){#guide{--zoom:.86}}
 @media(prefers-reduced-motion:reduce){button:active{transform:none}}
 </style>
 <body>
