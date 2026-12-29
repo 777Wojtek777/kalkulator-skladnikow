@@ -2778,7 +2778,7 @@ const rhythm=MAMA?null:(()=>{
       return '<div class="marks">'+press(d,1)+mark('ph','pH moczu',d.ph?.length)+mark('bath','Prysznic',d.bath?.length,'',short(since('bath',k)))+mark('wc','Kupa',d.wc?.length,'',short(since('wc',k)))+mark('mood','Samopoczucie',feels(d))+'</div>';
     },
     bed(k,d){
-      return '<div class="marks">'+press(d,2)+suppPanel().eve+mark('bed','Idę spać',bedded(d))+'</div>';
+      return '<div class="marks">'+suppPanel().eve+press(d,2)+mark('bed','Idę spać',bedded(d))+'</div>';
     },
     log(){return '<div class="logbar"><button type="button" data-rhythm="log" aria-expanded="'+(open&&page==='log')+'">Wpisy</button></div>'},
     walk(k,d){return '<div class="marks">'+mark('walk','Spacer',d.walk?.length)+'<button type="button" class="sq" data-train aria-pressed="'+trainedOn(gSel)+'"'+(gSel>TODAY?' disabled':'')+'><span>Trening</span></button></div>'}
