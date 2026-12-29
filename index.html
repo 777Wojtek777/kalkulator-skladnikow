@@ -490,12 +490,17 @@ html{scroll-padding-top:205px}
 /* Jeden pasek dnia. Szczegóły tylko po otwarciu. */
 .me #vc .wakebar{display:flex;gap:.875rem;align-items:center;padding-block:.125rem}
 .me #vc .wakebar button{display:flex;align-items:center;gap:.375rem;min-height:2.375rem;color:var(--ink)}
-.me #vc .wakebar .wake{flex:1}
+.me #vc .wakebar .wake{flex:none}
+.me #vc .wakebar .meds{flex:1;display:grid;grid-template-columns:auto auto;justify-content:center;column-gap:.875rem}
+.me #vc .wakebar button.med{min-height:1.625rem}
 .me #vc .wakebar .wake span{color:var(--muted)}
 .me #vc .wakebar .wake strong{font-weight:600}
 .me #vc .wakebar .start{color:var(--have)}
 .me #vc .wakebar .med:before{content:"";width:.875rem;height:.875rem;border:1px solid var(--muted);border-radius:.25rem}
-.me #vc .wakebar .med[aria-pressed=true]{color:var(--have)}
+.me #vc .wakebar button.med.off{color:var(--muted)}
+.me #vc .wakebar button.med.due{color:#e0645f}
+.me #vc .wakebar .med.due:before{border-color:#e0645f}
+.me #vc .wakebar button.med[aria-pressed=true]{color:var(--have)}
 .me #vc .wakebar .med[aria-pressed=true]:before{content:"✓";line-height:.875rem;background:var(--have);border-color:var(--have);color:var(--on-have)}
 .me #vc .wakebar .inside:after,.me #vc .journal .go:after{content:"";display:inline-block;width:.375rem;height:.375rem;border:solid var(--muted);border-width:1.5px 1.5px 0 0;transform:rotate(45deg);margin-right:.125rem}
 .me #vc .wakebar .inside[aria-expanded=true]:after{transform:rotate(135deg)}
@@ -534,6 +539,10 @@ html{scroll-padding-top:205px}
 @media(max-width:420px){
  .me #vc .wakebar{gap:.625rem;padding-inline:.625rem}
  .me #vc .wakebar button{min-height:2.75rem}
+ .me #vc .wakebar{flex-wrap:wrap;row-gap:0}
+ .me #vc .wakebar .wake{flex:1}
+ .me #vc .wakebar .meds{order:1;flex-basis:100%;justify-content:space-between}
+ .me #vc .wakebar button.med{min-height:2.25rem}
 }
 @media(max-width:355px){
  .me #vc .wakebar .wake span{display:none}
@@ -2595,6 +2604,9 @@ const DAILY=[['Mielone wołowe','mieso',300,'g'],['Wątróbka','watr',20,'g',100
   ['Żelatyna','zel',20,'g'],['Mleko','mleko',1.5,'L'],['Sok pomarańczowy','sokpom',2,'L']];
 const WATER_GOAL=2,SALT_GOAL=15; // płyny to sama woda (także z solą), w litrach; sól w gramach
 const waterOf=log=>(vOf(log,'woda')+vOf(log,'woda_sol'))/1000;
+// Gotowe potrawy liczą się też do celów swoimi składnikami: ile grama składnika jest w 1 g potrawy.
+const PARTS={tiramisu:{zoltko:136/1300},tiramisu_bis:{zoltko:102/927},tiramisu_krem:{zoltko:102/767},galareta:{zel:.008}};
+const totalOf=(log,k)=>vOf(log,k)+vOf((log||[]).flatMap(e=>Object.entries(PARTS[e.id]||{}).map(([id,part])=>({id,g:e.g*part,o:e.o}))),k);
 // Plus dopisuje porcję do wybranego dnia, minus zdejmuje ją z ostatniego takiego wpisu.
 function changeAmount(id,g){
   if(gSel>TODAY)return;
@@ -2614,7 +2626,7 @@ function changeAmount(id,g){
 }
 const litres=v=>v.toLocaleString('pl-PL',{maximumFractionDigits:2});
 // Ilość taka, jaką widać: litry co 0,01, reszta przez seen(). Zieleń i plus zgadzają się wtedy z liczbą na ekranie.
-const got=(log,k,unit)=>unit==='L'?Math.round(vOf(log,k)/10)/100:seen(vOf(log,k));
+const got=(log,k,unit)=>unit==='L'?Math.round(totalOf(log,k)/10)/100:seen(totalOf(log,k));
 // Suwak: skok w gramach, mililitrach albo sztukach.
 const FILL_STEP={mieso:10,watr:10,zoltko:1,marchew:10,zel:1,mleko:50,sokpom:50};
 // Plus, który pojawia się dopiero przy pełnej kresce i dokłada ponad cel.
@@ -2634,7 +2646,7 @@ function fillId(k){
 }
 // Dzień z ustawioną sumą: dokłada do wpisu z suwaka albo zdejmuje, najpierw z niego, potem z ostatnich wpisów.
 function withAmount(old,k,want){
-  const log=old.map(e=>({...e})),gone=[],now=new Date(),diff=want-vOf(old,k);
+  const log=old.map(e=>({...e})),gone=[],now=new Date(),diff=want-totalOf(old,k);
   if(diff>1e-6){
     const id=fillId(k),grams=diff*100/vOf([{id,g:100}],k),mine=log.find(e=>e.s&&e.id===id&&!e.o);
     if(mine)mine.g=+(mine.g+grams).toFixed(3);
@@ -2698,7 +2710,7 @@ function renderDash(){
 const rhythm=MAMA?null:(()=>{
   const hr=3600000, prefix='rytm-', key=k=>KEY+'-'+prefix+k, read=k=>readLocal(prefix+k,{});
   const hm=t=>new Date(t).toTimeString().slice(0,5), at=(k,v)=>new Date(k+'T'+v).getTime();
-  const elapsed=ms=>{const m=Math.max(0,Math.floor(ms/60000));return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')};
+  const elapsed=ms=>{const m=Math.max(0,Math.floor(ms/60000));return Math.floor(m/60)+' h '+m%60+' min'};
   const dated=(t,k)=>hm(t)+(dkey(t)===k?'':' (+1)');
   const clean=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const today=()=>dkey(Date.now());
@@ -2709,11 +2721,17 @@ const rhythm=MAMA?null:(()=>{
     const prev=addDays(k,-1),y=read(prev);
     return y.wake&&!y.end&&Date.now()-y.wake<24*hr?prev:k;
   }
+  // klucz zapisu, nazwa, co ile dni (brak = bez przypominania)
+  const MEDS=[['med','Stymulanty'],['bup','Bupropion',1],['klo','Klomifen',2],['elv','Elvanse',1]];
   function bar(){
     const k=awake(gSel),d=read(k),now=gSel===today(),live=d.wake&&!d.end&&now&&d.wake<=Date.now();
     const time=d.wake?(live?elapsed(Date.now()-d.wake):d.end?elapsed(d.end-d.wake):hm(d.wake)):now?'Start':'Ustaw';
     return '<section class="blk wakebar"><button class="wake" data-rhythm="'+(k!==gSel?'home':!d.wake&&now?'start':'sleep')+'"><span>'+(!live&&d.wake&&!d.end?'Pobudka':'Jawa')+'</span><strong class="'+(!d.wake?'start':'')+'">'+time+'</strong></button>'+
-      '<button class="med" data-rhythm="med" aria-pressed="'+!!d.med+'">Stymulanty</button><button class="inside" data-rhythm="home" aria-expanded="'+open+'">Dzień</button></section>';
+      '<div class="meds">'+MEDS.map(([med,name,every])=>{
+        // Co drugi dzień: nie trzeba, gdy wzięte wczoraj. Przed 29.12.2026 nic nie świeci na czerwono.
+        const off=every===2&&!!read(addDays(k,-1))[med],due=!!every&&!off&&k>='2026-12-29';
+        return '<button class="med'+(due?' due':off?' off':'')+'" data-rhythm="med" data-med="'+med+'" aria-pressed="'+!!d[med]+'">'+name+'</button>';
+      }).join('')+'</div><button class="inside" data-rhythm="home" aria-expanded="'+open+'">Dzień</button></section>';
   }
   const panel=document.createElement('section');
   panel.className='blk journal';panel.setAttribute('aria-label','Dzień');
@@ -2939,6 +2957,14 @@ const rhythm=MAMA?null:(()=>{
     history.replaceState(null,'',location.pathname+location.search);
   }
   function apply(ops){
+    let cleaned=false;
+    for(const o of ops.filter(o=>o.op==='only')){
+      const log=LOG[o.day]||[],keep=new Set(o.keep),drop=log.filter(e=>(e.t||0)<o.n&&!e.p&&e.id!=='woda'&&!keep.has(e.t));
+      if(!drop.length)continue;
+      drop.forEach(e=>DEL.push(ekey(e)));
+      LOG[o.day]=log.filter(e=>!drop.includes(e));cleaned=true;
+    }
+    if(cleaned){save();renderDash()}
     const done=Number(localStorage.getItem(DONE))||0,list=ops.filter(o=>o.n>done).sort((x,y)=>x.n-y.n);
     if(!list.length)return;
     const put=(k,v)=>localStorage.setItem(KEY+'-'+k,JSON.stringify(v));
@@ -2994,7 +3020,7 @@ const rhythm=MAMA?null:(()=>{
   $('vc').addEventListener('click',e=>{
     const a=e.target.closest('[data-rhythm]')?.dataset.rhythm;if(!a)return;
     day=awake(gSel);
-    if(a==='med'){const d=read(day);return write(day,{...d,med:!d.med})}
+    if(a==='med'){const d=read(day),med=e.target.closest('[data-med]').dataset.med;write(day,{...d,[med]:!d[med]});document.querySelector('.wakebar [data-med='+med+']')?.focus({preventScroll:true});return}
     if(a==='start')return write(day,{...read(day),wake:Date.now()});
     if(a==='home'&&open&&page==='home')return hide();
     show(a);
@@ -3101,7 +3127,7 @@ if(!MAMA){
     const t=e.target.closest('[data-tab]');
     if(t){dayTab=t.dataset.tab;renderDash();return}
     const more=e.target.closest('[data-more]');
-    if(more){const k=more.dataset.more;setAmount(k,vOf(LOG[gSel],k)+MORE_STEP[k]);renderDash();return}
+    if(more){const k=more.dataset.more;setAmount(k,totalOf(LOG[gSel],k)+MORE_STEP[k]);renderDash();return}
     const step=e.target.closest('[data-step]');
     if(step){changeAmount(step.dataset.id,Number(step.dataset.step));renderDash();return}
     const b=e.target.closest('[data-week]');
@@ -3121,7 +3147,7 @@ if(!MAMA){
     if(!bar||e.button||gSel>TODAY)return;
     const k=bar.closest('[data-fill]').dataset.fill;
     e.preventDefault();
-    fill={k,box:bar.getBoundingClientRect(),cap:capOf(k),start:vOf(LOG[gSel],k),id:e.pointerId,day:gSel};
+    fill={k,box:bar.getBoundingClientRect(),cap:capOf(k),start:totalOf(LOG[gSel],k),id:e.pointerId,day:gSel};
     document.documentElement.classList.add('filling');
     fillTo(e.clientX);
   });
@@ -3139,7 +3165,7 @@ if(!MAMA){
     const row=e.target.closest('[data-fill]'),dir={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];
     if(!row||!dir)return;
     e.preventDefault();
-    const k=row.dataset.fill,v=vOf(LOG[gSel],k),step=FILL_STEP[k];
+    const k=row.dataset.fill,v=totalOf(LOG[gSel],k),step=FILL_STEP[k];
     setAmount(k,dir>0?Math.max(v,Math.min(capOf(k),v+step)):Math.max(0,v-step));renderDash();
   });
   // Po północy otwarta strona sama przechodzi na nowy dzień i koloruje wczorajszy.
@@ -3280,6 +3306,15 @@ function renderStock(){
 $('vz').addEventListener('click',e=>{const b=e.target.closest('[data-set]');if(!b)return;const id=b.dataset.set,inp=$('vz').querySelector(`[data-sin="${id}"]`),v=parseFloat(inp.value);if(isNaN(v))return;STOCK[id]={g:Math.round(v*fac(byId[id])*100)/100,t:Date.now()};save();renderStock()});
 if(!MAMA){
   syncPull();
+  let version;
+  setInterval(async()=>{
+    if(document.hidden||fill||document.activeElement?.closest('.journal'))return;
+    try{
+      const tag=(await fetch(location.pathname,{method:'HEAD',cache:'no-store'})).headers.get('etag');
+      if(version&&tag&&tag!==version)location.reload();
+      version=version||tag;
+    }catch{}
+  },60000);
   // Jedzenie dopisane w czacie pojawia się bez odświeżania.
   setInterval(async()=>{
     if(document.hidden)return;
