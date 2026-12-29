@@ -429,11 +429,10 @@ html{scroll-padding-top:205px}
 .me #vc .macros dd small{margin-left:.1875rem;color:var(--muted);font-size:var(--f4);font-weight:400;letter-spacing:0}
 .me #vc .macros button{letter-spacing:inherit}
 .me .carbs button:after{content:"";display:inline-block;width:.3125rem;height:.3125rem;margin:0 .125rem .1875rem .375rem;border:solid var(--muted);border-width:0 1.5px 1.5px 0;rotate:45deg}
-.me #vc .macros .pop{display:none;position:absolute;z-index:3;top:calc(100% + .375rem);right:0;padding:.5rem .75rem;border-radius:.5rem;background:var(--tile);box-shadow:0 .5rem 1.5rem #000a;line-height:1.5rem}
+.me #vc .macros .pop{pointer-events:none;white-space:nowrap;display:none;position:absolute;z-index:3;top:calc(100% + .375rem);right:0;padding:.5rem .75rem;border-radius:.5rem;background:var(--tile);box-shadow:0 .5rem 1.5rem #000a;line-height:1.5rem}
 .me #vc .pop b{color:var(--ink);font-weight:600}
 .me .pop span{display:flex;justify-content:space-between;gap:1rem}
 .me #vc .macros dd:has([aria-expanded=true])+.pop{display:block}
-.me #vc .macros .pop{pointer-events:none;white-space:nowrap}
 .me .hero>.bar{flex:none;width:100%}
 
 /* Do klikania: jedzenie, suplementy, płyny, sól */
@@ -452,9 +451,9 @@ html{scroll-padding-top:205px}
 .me [data-fill] .bar i{position:absolute;inset:-.3125rem 0 -.5rem}
 .me.filling,.me.filling *{cursor:ew-resize!important;user-select:none}
 .me .fluids{display:grid;gap:0;padding-block:.3125rem}
-.me #vc .fluid h2,.me #vc .fluid [data-step]{font-size:var(--f4);line-height:1.125rem}
-.me #vc .fluid [data-step]{font-size:1.125rem;font-weight:400}
-.me #vc .portion-tick:before{width:.8125rem;height:.8125rem;border-radius:.2rem;border-width:1px}
+.me #vc .fluid h2{line-height:1.125rem}
+.me #vc .fluid [data-step]{font-size:var(--f3);font-weight:400;line-height:1.125rem}
+.me #vc .fluids .portion-tick:before{width:.8125rem;height:.8125rem;border-radius:.2rem;border-width:1px}
 .me #vc .portion-tick small{color:var(--muted)}
 .me .fluid{height:1.5rem}
 .me #vc .fluid [data-step]{height:1.5rem}
@@ -488,6 +487,55 @@ html{scroll-padding-top:205px}
 .me .more .stat{grid-template-columns:minmax(0,1fr) auto auto}
 .me #vc .more:not(.goal-edit)>summary{display:flex;align-items:center;gap:.375rem;width:fit-content;min-height:0;margin-top:.5rem;padding:0;color:var(--ink);font-size:inherit;list-style:none;cursor:pointer}
 
+/* Jeden pasek dnia. Szczegóły tylko po otwarciu. */
+.me #vc .wakebar{display:flex;gap:.875rem;align-items:center;padding-block:.125rem}
+.me #vc .wakebar button{display:flex;align-items:center;gap:.375rem;min-height:2.375rem;color:var(--ink)}
+.me #vc .wakebar .wake{flex:1}
+.me #vc .wakebar .wake span{color:var(--muted)}
+.me #vc .wakebar .wake strong{font-weight:600}
+.me #vc .wakebar .start{color:var(--have)}
+.me #vc .wakebar .med:before{content:"";width:.875rem;height:.875rem;border:1px solid var(--muted);border-radius:.25rem}
+.me #vc .wakebar .med[aria-pressed=true]{color:var(--have)}
+.me #vc .wakebar .med[aria-pressed=true]:before{content:"✓";line-height:.875rem;background:var(--have);border-color:var(--have);color:var(--on-have)}
+.me #vc .wakebar .inside:after,.me .journal .go:after{content:"";display:inline-block;width:.375rem;height:.375rem;border:solid var(--muted);border-width:1.5px 1.5px 0 0;transform:rotate(45deg);margin-right:.125rem}
+.me .journal{color-scheme:dark;box-sizing:border-box;width:min(25rem,94vw);max-height:90dvh;padding:.75rem 1rem 1rem;background:var(--card);color:var(--ink);border:1px solid var(--track);border-radius:1rem;font:inherit;font-size:var(--f4);font-variant-numeric:tabular-nums;overscroll-behavior:contain}
+.me .journal::backdrop{background:#0009}
+.me:has(.journal[open]){overflow:hidden}
+.me .journal :is(button,input,textarea,select){margin:0;border:none;border-radius:.625rem;min-width:0;background:var(--tile);font:inherit;color:var(--ink);padding:.625rem;min-height:2.625rem;box-sizing:border-box}
+.me .journal button{cursor:pointer}
+.me .journal :is(input,textarea,select){width:100%;font-size:1rem}
+.me .journal textarea{resize:vertical;min-height:4rem}
+.me .journal header,.me .journal .go,.me .journal .line{display:flex;align-items:center;justify-content:space-between;gap:.625rem}
+.me .journal header{margin-bottom:.75rem;font-size:var(--f3);font-weight:600}
+.me .journal header button,.me .journal .go{background:none;padding:0}
+.me .journal header button{width:2.5rem;color:var(--muted);font-size:var(--f2)}
+.me .journal .go,.me .journal .line{width:100%;min-height:3rem;border-top:1px solid var(--line);border-radius:0;text-align:left}
+.me .journal .go span{margin-left:auto;max-width:54%;text-align:right;color:var(--muted)}
+.me .journal .go:hover,.me .journal .go:focus-visible,.me .journal .line b{color:var(--have)}
+.me .journal .go b{font-weight:500}
+.me .journal .soft,.me .journal label{font-size:var(--f4);color:var(--muted);line-height:1.45}
+.me .journal .soft{display:block;margin:.75rem 0 0}
+.me .journal .stack,.me .journal label{display:grid;gap:.375rem;min-width:0}
+.me .journal .stack{gap:.875rem}
+.me .journal .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.625rem}
+.me .journal .primary{background:var(--have);color:var(--on-have);font-weight:600;width:100%}
+.me .journal .logline{overflow-wrap:anywhere;white-space:pre-wrap}
+.me .journal .line button{background:none;color:var(--muted);padding-inline:0;flex:none}
+.me .journal details summary{cursor:pointer;color:var(--muted);padding-block:.5rem}
+.me .journal .slots label{display:flex;align-items:center;gap:.5rem;padding:.625rem .375rem;cursor:pointer;border-bottom:1px solid var(--line)}
+.me .journal .slots input{appearance:none;min-height:0;width:.875rem;height:.875rem;flex:none;border-radius:50%;border:1px solid var(--muted);padding:0}
+.me .journal .slots input:checked{box-shadow:inset 0 0 0 3px var(--card);border-color:var(--have);background:var(--have)}
+.me .journal .slots b{margin-left:auto;font-weight:400;text-align:right}
+.me .journal .slots label:has(:checked){color:var(--ink)}
+.me .journal .note:empty{display:none}
+.me .journal .note{margin-top:.75rem}
+@media(max-width:420px){
+ .me #vc .wakebar{gap:.625rem;padding-inline:.625rem}
+ .me #vc .wakebar button{min-height:2.75rem}
+}
+@media(max-width:355px){
+ .me #vc .wakebar .wake span{display:none}
+}
 /* Posiłki: zwinięte, po kliknięciu lista od największej liczby kcal. */
 .me #vc .meals{padding-block:0}
 .me #vc .meals:not(.goal-edit)>summary{display:flex;align-items:center;min-height:2.75rem;padding:0;color:var(--ink);list-style:none;cursor:pointer}
@@ -2484,7 +2532,7 @@ const MORE_VITS=['B3','B5','B7','B12','C','D','E','K'].map(vitamin); // schowane
 const fullName=n=>/^[ACDEK]$/.test(n.name)?'Witamina '+n.name:n.name;
 const ENOUGH=.95; // tylko kalorie: 95% celu liczy się jako osiągnięty. Minima Wojtka liczą się od 100%.
 const KCAL_GOAL=KCAL||DEFAULT_GOALS.kcal;
-let weekFor='',weekMon='';
+let carbsOpen=false,weekFor='',weekMon='';
 const monday=k=>addDays(k,-((new Date(k+'T12:00:00').getDay()+6)%7));
 const plain=v=>v.toLocaleString('pl-PL',{maximumFractionDigits:1,useGrouping:false});
 // Ładne liczby: od 1000 do setek, od 100 do dziesiątek, mniejsze do całości. Jedną cyfrę po przecinku mają tylko miedź i witaminy B, bez B7 i B9 w µg.
@@ -2635,6 +2683,185 @@ function renderDash(){
   LOG[gSel]=withAmount(real||[],fill.k,fill.want).log;
   try{paintDash()}finally{if(real)LOG[gSel]=real;else delete LOG[gSel]}
 }
+// Osobny zapis na urządzeniu, poza dziennikiem jedzenia i synchronizacją.
+const rhythm=MAMA?null:(()=>{
+  const hr=3600000, prefix='rytm-', key=k=>KEY+'-'+prefix+k, read=k=>readLocal(prefix+k,{});
+  const hm=t=>new Date(t).toTimeString().slice(0,5), at=(k,v)=>new Date(k+'T'+v).getTime();
+  const elapsed=ms=>{const m=Math.max(0,Math.floor(ms/60000));return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')};
+  const dated=(t,k)=>hm(t)+(dkey(t)===k?'':' (+1)');
+  const clean=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const today=()=>dkey(Date.now());
+  const clock=k=>k===today()?Date.now():Math.min(Date.now(),at(addDays(k,1),'00:00'));
+  function awake(k){
+    const d=read(k);
+    if(d.wake||k!==today())return k;
+    const prev=addDays(k,-1),y=read(prev);
+    return y.wake&&!y.end&&Date.now()-y.wake<24*hr?prev:k;
+  }
+  function bar(){
+    const k=awake(gSel),d=read(k),now=gSel===today(),live=d.wake&&!d.end&&now;
+    const time=d.wake?(live?elapsed(Date.now()-d.wake):d.end?elapsed(d.end-d.wake):hm(d.wake)):now?'Start':'Ustaw';
+    return '<section class="blk wakebar"><button class="wake" data-rhythm="'+(k!==gSel?'home':!d.wake&&now?'start':'sleep')+'"><span>'+(!live&&d.wake&&!d.end?'Pobudka':'Jawa')+'</span><strong class="'+(!d.wake?'start':'')+'">'+time+'</strong></button>'+
+      '<button class="med" data-rhythm="med" aria-pressed="'+!!d.med+'">Stymulanty</button><button class="inside" data-rhythm="home">Dzień</button></section>';
+  }
+  const dlg=document.createElement('dialog');
+  dlg.className='journal';dlg.setAttribute('aria-labelledby','rhythm-title');document.body.append(dlg);
+  let day,page,idx=-1;
+  function refresh(){
+    const el=document.querySelector('.wakebar');
+    if(!el)return;
+    const tpl=document.createElement('template');tpl.innerHTML=bar();
+    const next=tpl.content.firstElementChild;
+    if(el.innerHTML!==next.innerHTML){
+      const focus=el.contains(document.activeElement)?document.activeElement.className:null;
+      el.replaceWith(next);if(focus)next.querySelector('.'+focus)?.focus({preventScroll:true});
+    }
+  }
+  function write(k,d){
+    try{localStorage.setItem(key(k),JSON.stringify(d))}
+    catch{alert('Brak miejsca na zapis w tej przeglądarce.');return false}
+    refresh();return true;
+  }
+  const label={sleep:'Sen i pobudka',plan:'Plan dnia',bp:'Ciśnienie',bath:'Kąpiel',wc:'Toaleta',mood:'Samopoczucie'};
+  const slots=['Na czczo','Po 3 h','Po 8 h · opcja','Po 15–17 h','Inny pomiar'];
+  const offsets=[0,3,8,15];
+  const stamp=t=>dkey(t)+'T'+hm(t);
+  const localDate=k=>new Date(k+'T12:00').toLocaleDateString('pl-PL',{day:'numeric',month:'long'});
+  const field=(title,n,type,val='',extra='')=>'<label>'+title+'<input name="'+n+'" type="'+type+'" value="'+clean(val)+'" '+extra+'></label>';
+  const note=(title,n,v)=>'<label>'+title+'<textarea name="'+n+'" maxlength="1200" rows="2">'+clean(v)+'</textarea></label>';
+  const button=(act,txt,cls='')=>'<button type="button" class="'+cls+'" data-act="'+act+'">'+txt+'</button>';
+  const line=(a,b)=>'<div class="line"><span>'+a+'</span><b>'+b+'</b></div>';
+  const pair=(a,b)=>'<div class="pair">'+a+b+'</div>';
+  const soft=s=>'<div class="soft">'+s+'</div>';
+  const form=(s,title='Zapisz')=>'<form class="stack" autocomplete="off">'+s+'<button class="primary">'+title+'</button></form>';
+  const go=(id,small)=>button(id,'<b>'+label[id]+'</b><span>'+clean(small)+'</span>','go');
+  function since(kind){
+    let last=0;
+    for(const name of Object.keys(localStorage))if(name.startsWith(key(''))){
+      const k=name.slice(key('').length);
+      if(k<=day)for(const e of read(k)[kind]||[])if(e.t<=clock(day))last=Math.max(last,e.t);
+    }
+    if(!last)return '';
+    const minutes=Math.floor((clock(day)-last)/60000);
+    return minutes>=1440?Math.floor(minutes/1440)+' d '+Math.floor(minutes%1440/60)+' h temu':minutes>=60?Math.floor(minutes/60)+' h '+minutes%60+' min temu':minutes+' min temu';
+  }
+  function thresholds(d){
+    if(!d.wake)return '';
+    const t=h=>dated(d.wake+h*hr,day);
+    return line('12 h jawy',t(12))+line('16 h jawy',t(16));
+  }
+  function pressureTime(d,i){
+    if(!d.wake||i===4)return '';
+    const t=h=>dated(d.wake+h*hr,day);
+    return i===3?t(15)+' – '+t(17):t(offsets[i]);
+  }
+  function slotAt(d,t){
+    const h=(t-d.wake)/hr;
+    return h>=0&&h<1?0:h>=2.5&&h<3.5?1:h>=7.5&&h<8.5?2:h>=15&&h<=17?3:4;
+  }
+  function home(d){
+    const count=new Set((d.bp||[]).filter(e=>[0,1,3].includes(e.slot)).map(e=>e.slot)).size;
+    return (day!==gSel&&gSel===today()?button('new','Zacznij dzisiejszy dzień','primary'):'')+
+      go('sleep',d.wake?(d.slept?'Sen '+d.slept+' · ':'')+'Od '+hm(d.wake):'')+go('plan',d.wake?'12 h · '+hm(d.wake+12*hr)+'　16 h · '+hm(d.wake+16*hr):'')+
+      go('bp',count?count+'/3':'')+go('bath',since('bath'))+go('wc',since('wc'))+
+      go('mood',d.feel||d.dominance||d.drive?'✓':'')+soft('Zapis tylko w tej przeglądarce.');
+  }
+  function sleep(d){
+    const wake=d.wake;
+    return form(pair(field('Do łóżka','bed','time',d.bed?hm(d.bed):''),field('Pobudka','wake','time',wake?hm(wake):'','required'))+
+      (d.bed&&wake?line('Czas w łóżku',elapsed(wake-d.bed)):'')+
+      field('Sen w godzinach i minutach','slept','text',d.slept||'','placeholder="np. 7:30" inputmode="text"')+
+      note('Jak minęła noc?','night',d.night)+note('Jak się czujesz po wstaniu?','morning',d.morning))+
+      thresholds(d)+(wake&&day===awake(today())?button(d.end?'resume':'end',d.end?'Wznów licznik':'Kończę dzień'):'')+
+      (wake?soft('Aby poprawić start, zmień godzinę pobudki.'):'');
+  }
+  function plan(d){
+    if(!d.wake)return button('sleep','Ustaw pobudkę','primary');
+    const t=h=>dated(d.wake+h*hr,day);
+    const blocks=[[1,2.5,'Praca w skupieniu'],[3.25,4.75,'Drugi blok pracy'],[6,7,'Lżejsze zadania'],[9,10,'Trening']];
+    return blocks.map(([a,b,n])=>line(n,t(a)+' – '+t(b))).join('')+thresholds(d)+soft('Propozycja od pobudki o '+hm(d.wake)+'.')+
+      (d.wake+16*hr>=at(addDays(day,1),'00:00')?soft('(+1) oznacza następny dzień.'):'');
+  }
+  function events(d){
+    const list=d[page]||[],item=list[idx]||{},bp=page==='bp',wc=page==='wc',now=Date.now();
+    const active=day===today()||day===awake(today());
+    const end=Math.min(now,d.wake?d.wake+24*hr-1:at(addDays(day,1),'00:00')-1);
+    const time=item.t|| (active?now:0);
+    const when=field('Kiedy','when','datetime-local',time?stamp(time):'','required min="'+day+'T00:00" max="'+stamp(end)+'"');
+    const slot=item.slot??slotAt(d,now);
+    const pick='<div class="slots">'+slots.map((s,i)=>'<label><input type="radio" name="slot" value="'+i+'" '+(slot===i?'checked':'')+'><span>'+s+(list.some(e=>e.slot===i)?' ✓':'')+'</span><b>'+pressureTime(d,i)+'</b></label>').join('')+'</div>';
+    const number=(title,n)=>field(title,n,'number',item[n],'required min="1" max="999" inputmode="numeric"');
+    const fields=bp?pair(number('Górne · mmHg','sys'),number('Dolne · mmHg','dia')):wc?note('Opis wypróżnienia','text',item.text):'';
+    const quick=idx<0&&active&&!bp?button('now',wc?'Zapisz teraz':'Kąpiel teraz','primary'):'';
+    const history=list.map((e,i)=>'<div class="line"><span class="logline">'+dated(e.t,day)+'  '+(bp?e.sys+'/'+e.dia+' mmHg · '+slots[e.slot]:clean(e.text))+'</span>'+button('edit-'+i,'Edytuj')+'</div>').reverse().join('');
+    return (bp&&!d.wake?soft('Ustaw pobudkę, aby wyliczyć godziny pomiarów.'):'')+
+      '<div class="stack">'+(quick?quick+'<details><summary>Inna godzina'+(wc?' lub opis':'')+'</summary>'+form(when+fields,'Dodaj wpis')+'</details>':form((bp?pick:'')+when+fields,idx<0?'Dodaj wpis':'Zapisz zmianę'))+
+      (idx>=0?pair(button(page,'Anuluj'),button('remove','Usuń wpis')):'')+'</div>'+
+      (bp?soft('Przed pomiarem usiądź spokojnie na 5 min. Po wysiłku lub kofeinie odczekaj co najmniej 30 min.'):'')+history;
+  }
+  function show(p,i=-1){
+    page=p;idx=i;
+    const d=read(day),main=p==='home';
+    const content=main?home(d):p==='sleep'?sleep(d):p==='plan'?plan(d):p==='mood'?
+      form(note('Jak się dziś czujesz?','feel',d.feel)+note('Testosteron · subiektywne odczucie','drive',d.drive)+note('Dominacja','dominance',d.dominance)):events(d);
+    dlg.innerHTML='<header>'+button(main?'close':'back',main?'':'‹')+'<span id="rhythm-title">'+(main?localDate(day):label[p])+'</span>'+button('close','×')+'</header>'+content+'<div role="status" class="note"></div>';
+    const first=dlg.querySelector('button');
+    if(main){first.disabled=true;first.style.visibility='hidden'}else first.setAttribute('aria-label','Wróć');
+    dlg.querySelector('header button:last-child').setAttribute('aria-label','Zamknij');
+    if(!dlg.open)dlg.showModal();
+    dlg.querySelector('header button:last-child').focus({preventScroll:true});dlg.scrollTop=0;
+  }
+  function storeDay(d,p='home'){if(write(day,d))show(p)}
+  function addEvent(d,item){
+    const list=d[page]??=[];
+    if(idx<0)list.push(item);else list[idx]=item;
+    list.sort((a,b)=>a.t-b.t);storeDay(d,page);
+  }
+  function error(s){const el=dlg.querySelector('.note');el.textContent=s;el.scrollIntoView({block:'nearest'})}
+  dlg.addEventListener('change',e=>{
+    if(page!=='bp'||e.target.name!=='when'||idx>=0)return;
+    const n=slotAt(read(day),new Date(e.target.value).getTime());
+    dlg.querySelector('[name=slot][value="'+n+'"]').checked=true;
+  });
+  dlg.addEventListener('submit',e=>{
+    e.preventDefault();
+    const v=Object.fromEntries(new FormData(e.target)),d=read(day);
+    if(page==='mood')return storeDay({...d,...v});
+    if(page==='sleep'){
+      const wake=at(day,v.wake),bed=v.bed?at(v.bed>v.wake?addDays(day,-1):day,v.bed):null;
+      if(wake>Date.now()||d.end&&wake>d.end)return error('Sprawdź godzinę pobudki.');
+      if(v.slept&&!/^([01]?\d|2[0-3]):[0-5]\d$/.test(v.slept))return error('Wpisz czas snu w formacie 7:30.');
+      if(v.slept&&bed){const [h,m]=v.slept.split(':').map(Number);if((h*60+m)*60000>wake-bed)return error('Sen jest dłuższy niż czas w łóżku. Sprawdź godziny.')}
+      return storeDay({...d,...v,bed,wake});
+    }
+    const t=new Date(v.when).getTime();
+    if(!Number.isFinite(t)||t>Date.now())return error('Sprawdź datę i godzinę.');
+    if(page==='bp'&&Number(v.sys)<=Number(v.dia))return error('Sprawdź kolejność górnego i dolnego ciśnienia.');
+    addEvent(d,page==='bp'?{t,slot:+v.slot,sys:+v.sys,dia:+v.dia}:{t,text:v.text||''});
+  });
+  dlg.addEventListener('click',e=>{
+    const a=e.target.closest('[data-act]')?.dataset.act;if(!a)return;
+    const d=read(day);
+    if(a==='close')return dlg.close();
+    if(a==='back')return show('home');
+    if(a==='new'){day=today();if(write(day,{...read(day),wake:Date.now()}))dlg.close();return}
+    if(a==='end'||a==='resume')return storeDay({...d,end:a==='end'?Date.now():null});
+    if(a==='now')return addEvent(d,{t:Date.now(),text:dlg.querySelector('[name=text]')?.value||''});
+    if(a.startsWith('edit-'))return show(page,+a.slice(5));
+    if(a==='remove'){if(confirm('Usunąć ten wpis?')){d[page].splice(idx,1);storeDay(d,page)}return}
+    show(a);
+  });
+  $('vc').addEventListener('click',e=>{
+    const a=e.target.closest('[data-rhythm]')?.dataset.rhythm;if(!a)return;
+    day=awake(gSel);
+    if(a==='med'){const d=read(day);return write(day,{...d,med:!d.med})}
+    if(a==='start')return write(day,{...read(day),wake:Date.now()});
+    show(a);
+  });
+  addEventListener('storage',e=>{if(e.key?.startsWith(key('')))refresh()});
+  setInterval(()=>{if(!document.hidden)refresh()},15000);
+  return {bar};
+})();
 function paintDash(){
   const root=$('vc'),log=LOG[gSel]||[],day=kcalDay(gSel);
   const m={p:0,f:0,c:0,glu:0,fru:0};
@@ -2644,7 +2871,7 @@ function paintDash(){
     const value=`${plain(Math.round(v))}<small>g</small>`;
     if(name!=='Węgle')return `<div><dt>${name}</dt><dd>${value}</dd></div>`;
     // Glukoza i fruktoza: po najechaniu albo kliknięciu w węgle.
-    return `<div class="carbs"><dt>${name}</dt><dd><button data-carbs aria-label="Węgle, glukoza i fruktoza" aria-expanded="false">${value}</button></dd><dd class="pop"><span>Glukoza <b>${nice(m.glu)} g</b></span><span>Fruktoza <b>${nice(m.fru)} g</b></span></dd></div>`;
+    return `<div class="carbs"><dt>${name}</dt><dd><button data-carbs aria-label="Węgle, glukoza i fruktoza" aria-expanded="${carbsOpen}">${value}</button></dd><dd class="pop"><span>Glukoza <b>${nice(m.glu)} g</b></span><span>Fruktoza <b>${nice(m.fru)} g</b></span></dd></div>`;
   }).join('');
   const done=readLocal('nawod-'+gSel,[]),locked=gSel>TODAY?'disabled':'';
   const portion=(id,n,list)=>`<button type="button" class="portion-tick" data-porcja="${id}" aria-pressed="${done.includes(id)}" ${locked}><b>${n}</b> <small>${list}</small></button>`;
@@ -2665,6 +2892,7 @@ function paintDash(){
   next.innerHTML=`
     <div class="dash">
     <header class="cal"><button class="arrow" data-week="-1" aria-label="Poprzedni tydzień">‹</button><h1>${weekRange(weekMon)}</h1><button class="arrow" data-week="1" aria-label="Następny tydzień" ${weekMon>=monday(TODAY)?'disabled':''}>›</button><nav class="week-days" aria-label="Dni">${weekDays(weekMon)}</nav></header>
+    ${rhythm.bar()}
     <section class="hero"><p class="energy"><b${day.ok?' class="ok"':''}>${plain(Math.round(day.kcal))}</b> <em>/ ${KCAL_GOAL}</em> kcal${day.ok?' ✓':''}</p><dl class="macros">${facts}</dl>${meterBar(day.share,day.ok)}</section>
     <div class="touch">${dayPanel(log)}${fluids}</div>
     <div class="read">${minPanel}${vitPanel}</div>
@@ -2686,9 +2914,9 @@ function keepRow(root,next){
   for(const part of ['.cal','.hero','.tabs','.read','.meals'])root.querySelector(part).replaceWith(next.querySelector(part));
 }
 if(!MAMA){
-  let pinned=false,autoHide;
+  let autoHide;
   function hideCarbs(){
-    clearTimeout(autoHide);pinned=false;
+    clearTimeout(autoHide);carbsOpen=false;
     document.querySelector('[data-carbs]')?.setAttribute('aria-expanded','false');
   }
   $('vc').addEventListener('pointerover',e=>{
@@ -2702,7 +2930,7 @@ if(!MAMA){
   document.addEventListener('click',e=>{if(!e.target.closest('[data-carbs]'))hideCarbs()},true);
   document.addEventListener('keydown',e=>{if(e.key==='Escape')hideCarbs()});
   for(const name of ['scroll','blur','resize'])addEventListener(name,hideCarbs);
-  $('vc').addEventListener('focusout',e=>{if(e.target.closest('[data-carbs]'))hideCarbs()});
+  $('vc').addEventListener('focusout',e=>{if(e.target.isConnected&&e.target.closest('[data-carbs]'))hideCarbs()});
   $('vc').addEventListener('click',e=>{
     const p=e.target.closest('[data-porcja]');
     if(p){
@@ -2723,8 +2951,8 @@ if(!MAMA){
     }
     const c=e.target.closest('[data-carbs]');
     if(c){
-      if(pinned)hideCarbs();
-      else{pinned=true;c.setAttribute('aria-expanded','true');autoHide=setTimeout(hideCarbs,4000)}
+      if(carbsOpen)hideCarbs();
+      else{carbsOpen=true;c.setAttribute('aria-expanded','true');autoHide=setTimeout(hideCarbs,4000)}
       return
     }
     const t=e.target.closest('[data-tab]');
