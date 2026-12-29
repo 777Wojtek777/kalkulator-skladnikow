@@ -18,21 +18,19 @@ button:active{transform:scale(.97)}
 ul{list-style:none;padding:0}
 .strength{--tone:#c7afff}
 .circuit{--tone:#76e5cf}
-/* Pasek, plan i minutnik: wygląd dashboardu. */
-#plan{--soft:#a9a9ae;--line:#3a3a3e;font-family:Lexend,system-ui,sans-serif;font-size:.875rem}
-#plan button{min-height:36px;padding:0 12px;border-radius:8px;background:#2a2a2d;font-size:.875rem;font-weight:600}
-#plan :focus-visible{outline-offset:-3px}
-#bar,#stages{background:#161618;border:1px solid #2a2a2e;border-radius:8px}
-#bar{display:flex;align-items:center;gap:4px;width:fit-content;height:48px;margin:auto;padding:0 6px 0 16px;white-space:nowrap}
-#bar h1{margin-right:8px;font-size:.875rem;font-weight:600}
-#plan :is(#planToggle,#undo){background:none;color:var(--soft);font-weight:500}
-#plan #planToggle[aria-expanded=true]{color:var(--ink)}
-#plan #start{background:#3f9f69;color:#fff;padding-inline:16px}
-#stages{display:grid;gap:16px;margin-top:8px;padding:16px;line-height:1.35}
-#stages h2{margin-bottom:6px;font-size:.75rem;font-weight:500;color:var(--soft)}
-#stages li{padding:4px 0}
-@media(min-width:640px){#stages{grid-template-columns:4fr 3fr 3fr;gap:24px}}
-@media(max-width:360px){#bar{padding-left:10px}#bar h1{margin-right:0}#plan button{padding-inline:8px}}
+/* Pasek i plan: te same rozmiary i kolory co dashboard. --fs podaje dashboard, bo ramka nie zna szerokości okna. */
+#plan{--soft:#a3a3ab;--ink:#f1f1f3;font-family:Lexend,system-ui,sans-serif;font-size:var(--fs,16px);line-height:1.25;color:var(--ink);white-space:nowrap}
+#plan button{min-height:2.2858em;padding:0 .7143em;border-radius:.5715em;background:none;color:var(--ink);font-size:.875em;font-weight:400}
+#plan :focus-visible{outline-width:2px;outline-offset:-2px}
+#bar,#stages{background:#18181b;border-radius:.75em}
+#bar{display:flex;align-items:center;gap:.25em;height:2.75em;padding:0 .375em 0 .875em}
+#bar h1{margin-right:auto;font-size:1.0625em;font-weight:600;letter-spacing:-.01em}
+#plan :is(#start,#planToggle[aria-expanded=true]){background:#2a2a2f}
+#plan #start{padding-inline:1em;font-weight:600}
+#stages{display:grid;grid-template-columns:4fr 3fr 3fr;gap:1.25em;margin-top:.5em;padding:.625em .875em;white-space:normal}
+#stages h2{margin-bottom:.25em;font-size:.875em;font-weight:600}
+#stages li{padding:.1786em 0;font-size:.875em;color:var(--soft)}
+@media(max-width:480px){#bar,#stages{padding-left:.875em}#bar{height:3.25em}#plan button{min-height:3.1429em}#stages{grid-template-columns:1fr;gap:.75em}}
 #guide{
  --inset:clamp(10px,4vw,18px);
  width:min(100%,480px);min-height:min(100vh,880px);min-height:min(100dvh,880px);
