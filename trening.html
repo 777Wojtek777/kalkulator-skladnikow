@@ -23,14 +23,14 @@ ul{list-style:none;padding:0}
 #plan button{min-height:2.2858em;padding:0 .7143em;border-radius:.5715em;background:none;color:var(--ink);font-size:.875em;font-weight:400}
 #plan :focus-visible{outline-width:2px;outline-offset:-2px}
 #bar,#stages{background:#18181b;border-radius:.75em}
-#bar{display:flex;align-items:center;gap:.25em;height:2.75em;padding:0 .375em 0 .875em}
+#bar{display:flex;align-items:center;gap:.25em;height:2.75em;padding:0 .375em 0 var(--lead,.875em)}
 #bar h1{margin-right:auto;font-size:1.0625em;font-weight:600;letter-spacing:-.01em}
 #plan :is(#start,#planToggle[aria-expanded=true]){background:#2a2a2f}
 #plan #start{padding-inline:1em;font-weight:600}
 #stages{display:grid;grid-template-columns:4fr 3fr 3fr;gap:1.25em;margin-top:.5em;padding:.625em .875em;white-space:normal}
 #stages h2{margin-bottom:.25em;font-size:.875em;font-weight:600}
 #stages li{padding:.1786em 0;font-size:.875em;color:var(--soft)}
-@media(max-width:480px){#bar,#stages{padding-left:.875em}#bar{height:3.25em}#plan button{min-height:3.1429em}#stages{grid-template-columns:1fr;gap:.75em}}
+@media(max-width:480px){#bar{border-radius:var(--top,.75em) var(--top,.75em) .75em .75em}#stages{padding-left:.875em}#bar{height:3.25em}#plan button{min-height:3.1429em}#stages{grid-template-columns:1fr;gap:.75em}}
 #guide{
  --inset:clamp(10px,4vw,18px);
  width:min(100%,480px);min-height:min(100vh,880px);min-height:min(100dvh,880px);

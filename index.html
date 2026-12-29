@@ -382,7 +382,6 @@ html{scroll-padding-top:205px}
 .me #vc button:disabled{opacity:.35}
 .me #vc :is(small,em,i){font-size:inherit;font-style:normal;color:inherit}
 .me #vc .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.me .dash{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--gap)}
 .me .blk{min-width:0;padding:.625rem var(--pad);border-radius:var(--r);background:var(--card)}
 
 /* Tytuły: białe czeka, zielone gotowe. */
@@ -436,7 +435,6 @@ html{scroll-padding-top:205px}
 .me .hero>.bar{flex:none;width:100%}
 
 /* Do klikania: jedzenie, suplementy, płyny, sól */
-.me .touch{display:grid;align-content:start;gap:var(--gap)}
 .me .tabs{display:grid;grid-template-columns:1fr 1fr;gap:.25rem;margin:0 -.375rem;padding:.1875rem;border-radius:.625rem;background:var(--paper)}
 .me #vc .tabs button{height:1.75rem;border-radius:.4375rem}
 .me #vc .tabs button[aria-selected=true]{background:var(--tile)}
@@ -464,31 +462,80 @@ html{scroll-padding-top:205px}
 .me #vc :is(.portion-tick,[data-supp-day],[data-supp-week])[aria-pressed=true]:before{border-color:var(--have);background:var(--have) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2306120b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8.5l2.75 2.75L12 5.5'/%3E%3C/svg%3E") center/100% no-repeat}
 .me #vc :is(.portion-tick,[data-supp-day])[aria-pressed=true]{color:var(--have)}
 
-/* Jeden panel do zaznaczania: pasek dnia, kwadraciki, jedzenie i płyny, rozdzielone kreską. */
-.me #vc .wakebar{border-radius:var(--r) var(--r) 0 0}
-.me #vc .wakebar .inside[data-done]{color:var(--have)}
-.me #vc .wakebar .meds small{grid-column:1/-1;color:var(--muted);font-size:.75rem;line-height:1rem}
-.me #vc .wakebar+.journal{margin-top:calc(-1 * var(--gap));border-top:1px solid var(--line);border-radius:0}
-.me #vc .touch{margin-top:calc(-1 * var(--gap));gap:0}
-.me #vc .touch>.blk{border-top:1px solid var(--line);border-radius:0}
-.me #vc .touch>.blk:last-child{border-radius:0 0 var(--r) var(--r)}
-.me #vc .walk{border-radius:var(--r) var(--r) 0 0}
-.me #vc .walk+*,.me #trening{margin-top:0}
+/* Droga przez dzień: jeden panel, cienka linia i trzy przystanki od rana do wieczora. */
+.me #vc .path{padding-block:.375rem .5rem}
+.me #vc .wakebar{display:flex;flex-wrap:wrap;align-items:center;gap:0 1.25rem}
+.me #vc .wakebar button{min-height:2rem;color:var(--ink)}
+.me #vc .wake{display:flex;align-items:center;gap:.375rem}
+.me #vc .wake span{color:var(--muted)}
+.me #vc .wake strong{font-weight:600}
+.me #vc .wake .start,.me #vc .wakebar .fresh{color:var(--have)}
+.me #vc .wakebar .fresh{flex-basis:100%;text-align:left}
+.me #vc .stop>h3.done{color:var(--have)}
+.me #vc .more-link{margin-left:auto}
+.me #vc .more-link:after{content:"";display:inline-block;width:.375rem;height:.375rem;margin:0 .125rem .0625rem .5rem;border:solid var(--muted);border-width:1.5px 1.5px 0 0;rotate:45deg}
+.me #vc .stop{position:relative;padding:.5rem 0 0 1.25rem}
+.me .stop:before{content:"";position:absolute;left:.21875rem;top:0;bottom:0;width:1px;background:var(--track)}
+.me .stop:has([data-stop="0"]):before{top:1.125rem}
+.me .stop:last-child:before{bottom:auto;height:1.125rem}
+.me #vc .stop>h3{position:relative;display:flex;gap:.3em;height:1.375rem;line-height:1.375rem}
+.me #vc .stop>h3:before{content:"";position:absolute;left:-1.25rem;top:.4375rem;width:.5rem;height:.5rem;border-radius:50%;background:var(--card);box-shadow:inset 0 0 0 1.5px var(--muted)}
+.me #vc .stop>h3.now{color:var(--ink);font-weight:600}
+.me #vc .stop>h3.now:before{background:var(--ink);box-shadow:0 0 0 .1875rem var(--track)}
+.me #vc .stop>h3.done:before{background:var(--have);box-shadow:none}
+.me #vc .stop>h3 small{font-weight:400}
+.me #vc .stop>h3 em{margin-left:auto;color:var(--muted);font-size:.75rem;font-weight:400}
+/* Jeden rodzaj kwadracika w całej drodze, cztery równe kolumny. */
+.me .marks{--cols:minmax(0,1fr) minmax(0,1fr) minmax(0,.85fr);display:grid;grid-template-columns:8.25rem var(--cols)}
+.me .marks.bp{grid-template-columns:9.5rem var(--cols)}
+.me #vc .marks button{display:flex;align-items:center;gap:.4375rem;min-height:1.75rem;text-align:left;color:var(--muted)}
+.me #vc .marks .name{color:var(--ink)}
+.me #vc .marks .name.done{color:var(--have)}
+.me #vc .sq:before{content:"";flex:none;width:.875rem;height:.875rem;box-sizing:border-box;border:1px solid var(--muted);border-radius:.25rem}
+.me #vc .sq small{display:block;font-size:.75rem;line-height:1rem}
+.me #vc .marks:has(small) .sq{align-items:start;padding-block:.25rem}
+.me #vc .marks:has(small) .sq:before{margin-top:.1875rem}
+.me #vc .sq.due-now{color:var(--ink)}
+.me #vc .sq.due-now:before{border-color:var(--ink)}
+.me #vc .sq.due{color:#e0645f}
+.me #vc .sq.due:before{border-color:#e0645f}
+.me #vc .sq[aria-pressed=true]{color:var(--have)}
+.me #vc .sq[aria-pressed=true]:before{border-color:var(--have);background:var(--have) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2306120b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8.5l2.75 2.75L12 5.5'/%3E%3C/svg%3E") center/100% no-repeat}
+.me #vc .sq[aria-pressed=true]:disabled{opacity:1}
+.me #vc .flip{display:flex}
+.me #vc .marks .into{justify-content:center;align-items:start;min-width:1.5rem;padding-top:.25rem}
+.me .daily-goals{padding-block:.5rem .375rem}
 @media(min-width:700px){
   .me #vc .fluids{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:1.25rem}
   .me #vc .fluid{grid-template-columns:minmax(0,1fr) 1.25rem 1.25rem auto auto;grid-row:1}
   .me #vc .fluid:first-child{grid-column:1}
   .me #vc .fluid:last-child{grid-column:2}
+  /* Spacer leży na początku paska treningu; pasek zostawia mu miejsce (--lead). */
+  .me #vc .dash>.walk{grid-area:3/1;z-index:1;justify-self:start;align-self:start;padding-right:0;background:none}
+  .me #vc .dash>.walk:has(.journal){justify-self:stretch;padding-right:var(--pad);background:var(--card)}
+  .me .w:has(.walk .journal) #trening{grid-row:4}
+  .me .w:has(.walk .journal) .dash>:not(.cal,.path,.walk){grid-row:auto}
+  .me #trening{grid-area:3/1}
 }
-/* Sekcje dnia; płyny i sól jako mały liczniczek. */
+/* Płyny i sól jako mały liczniczek. */
 .me #vc h2.zone{margin-top:.375rem;color:var(--muted);font-size:var(--f4);font-weight:400}
-.me #vc .walk button{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:2.75rem;color:var(--ink)}
-.me #vc .walk b.ok{color:var(--have)}
 .me #vc .fluids h2{color:var(--muted);font-size:var(--f4);font-weight:400}
 .me #vc .fluids h2.done{color:var(--have)}
-.me #vc .fluids .figures,.me #vc .fluids .val{font-size:.75rem}
+.me #vc .fluids .val{font-size:.75rem}
 .me #vc .fluids .portion-tick{color:var(--muted);font-size:.75rem}
 .me #vc .fluids .portion-tick[aria-pressed=true]{color:var(--have)}
+/* Ruch stoi pod drogą, nad tym, co liczy się samo: spacer i trening w jednym pasku. */
+.me .w{display:grid;grid-template-columns:minmax(0,1fr);row-gap:var(--gap)}
+.me :is(#vc,.dash){display:contents}
+.me .dash>*{order:3}
+.me .dash>:is(.cal,.path){order:0}
+.me #vc .dash>.walk{order:1;padding-block:0}
+.me #vc .walk .marks{display:block}
+.me #vc .walk button{min-height:2.75rem;color:var(--ink)}
+.me #vc .walk .sq[aria-pressed=true]{color:var(--have)}
+.me #vc .walk .marks .into{align-items:center;padding-top:0;color:var(--muted)}
+.me #trening{order:2}
+.me #sync{order:4}
 
 /* Suplementy: jedenaście równych wierszy, tyle samo miejsca co siedem celów. */
 .me .supps{display:grid;grid-template-columns:9rem minmax(0,1fr);align-items:center;padding-top:.1875rem}
@@ -513,43 +560,25 @@ html{scroll-padding-top:205px}
 .me .more .stat{grid-template-columns:minmax(0,1fr) auto auto}
 .me #vc .more:not(.goal-edit)>summary{display:flex;align-items:center;gap:.375rem;width:fit-content;min-height:0;margin-top:.5rem;padding:0;color:var(--ink);font-size:inherit;list-style:none;cursor:pointer}
 
-/* Jeden pasek dnia. Szczegóły tylko po otwarciu. */
-.me #vc .wakebar{display:flex;gap:.875rem;align-items:center;padding-block:.125rem}
-.me #vc .wakebar button{display:flex;align-items:center;gap:.375rem;min-height:2.375rem;color:var(--ink)}
-.me #vc .wakebar .wake{flex:none}
-.me #vc .wakebar .meds{flex:1;display:grid;grid-template-columns:auto auto;justify-content:center;column-gap:.875rem}
-.me #vc .wakebar button.med{min-height:1.625rem}
-.me #vc .wakebar .wake span{color:var(--muted)}
-.me #vc .wakebar .wake strong{font-weight:600}
-.me #vc .wakebar .start{color:var(--have)}
-.me #vc .wakebar .med:before{content:"";width:.875rem;height:.875rem;border:1px solid var(--muted);border-radius:.25rem}
-.me #vc .wakebar button.med.off{color:var(--muted)}
-.me #vc .wakebar button.med.due{color:#e0645f}
-.me #vc .wakebar .med.due:before{border-color:#e0645f}
-.me #vc .wakebar button.med[aria-pressed=true]{color:var(--have)}
-.me #vc .wakebar .med[aria-pressed=true]:before{content:"✓";line-height:.875rem;background:var(--have);border-color:var(--have);color:var(--on-have)}
-.me #vc .wakebar .inside:after,.me #vc .journal .go:after{content:"";display:inline-block;width:.375rem;height:.375rem;border:solid var(--muted);border-width:1.5px 1.5px 0 0;transform:rotate(45deg);margin-right:.125rem}
-.me #vc .wakebar .inside[aria-expanded=true]:after{transform:rotate(135deg)}
-.me #vc .journal{color-scheme:dark;padding-block:.25rem .625rem;font-size:var(--f4);font-variant-numeric:tabular-nums;white-space:normal}
+/* Formularz pod klikniętym rzędem. */
+.me #vc .journal{color-scheme:dark;margin:.25rem 0 .5rem;padding:.25rem .75rem .75rem;border-radius:.625rem;background:var(--paper);font-size:var(--f4);font-variant-numeric:tabular-nums;white-space:normal}
 .me #vc .journal :is(button,input,textarea,select){margin:0;border:none;border-radius:.625rem;min-width:0;background:var(--tile);font:inherit;color:var(--ink);padding:.625rem;min-height:2.625rem;box-sizing:border-box}
 .me #vc .journal button{cursor:pointer}
 .me #vc .journal :is(input,textarea,select){width:100%;font-size:1rem}
-.me #vc .journal textarea{resize:vertical;min-height:4rem}
-.me #vc .journal header,.me #vc .journal .go,.me #vc .journal .line{display:flex;align-items:center;justify-content:space-between;gap:.625rem}
-.me #vc .journal header{margin-bottom:.75rem;font-size:var(--f3);font-weight:600}
-.me #vc .journal header button,.me #vc .journal .go{background:none;padding:0}
-.me #vc .journal header button{width:2.5rem;color:var(--muted);font-size:var(--f2)}
-.me #vc .journal .go,.me #vc .journal .line{width:100%;min-height:2rem;border-top:1px solid var(--line);border-radius:0;text-align:left}
-.me #vc .journal .go span{margin-left:auto;max-width:76%;text-align:right;font-weight:600}
-.me #vc .journal>.go:first-child{border-top:0}
-.me #vc .journal .go:hover,.me #vc .journal .go:focus-visible,.me #vc .journal .line b{color:var(--have)}
-.me #vc .journal .go b{font-weight:500}
+.me #vc .journal textarea{resize:vertical;min-height:2.75rem}
+.me #vc .journal header,.me #vc .journal .line{display:flex;align-items:center;justify-content:space-between;gap:.625rem}
+.me #vc .journal header{margin-bottom:.25rem;font-size:var(--f3);font-weight:600}
+.me #vc .journal header button{background:none;padding:0}
+.me #vc .journal header button{width:2.5rem;margin-right:-.625rem;color:var(--muted);font-size:var(--f2)}
+.me #vc .journal .line{width:100%;min-height:2rem;border-top:1px solid var(--line);border-radius:0;text-align:left}
+.me #vc .journal .line b{color:var(--have)}
 .me #vc .journal .soft,.me #vc .journal label{font-size:var(--f4);color:var(--muted);line-height:1.45}
 .me #vc .journal .soft{display:block;margin:.75rem 0 0}
 .me #vc .journal .stack,.me #vc .journal label{display:grid;gap:.375rem;min-width:0}
-.me #vc .journal .stack{gap:.875rem}
+.me #vc .journal .stack{gap:.625rem}
+.me #vc .journal .pair.trio{grid-template-columns:repeat(3,minmax(0,1fr))}
 .me #vc .journal .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.625rem}
-.me #vc .journal .primary{background:var(--have);color:var(--on-have);font-weight:600;width:100%}
+.me #vc .journal .primary{min-height:2.25rem;padding:.375rem;background:var(--have);color:var(--on-have);font-weight:600;width:100%}
 .me #vc .journal .logline{overflow-wrap:anywhere;white-space:pre-wrap}
 .me #vc .journal .line button{background:none;color:var(--muted);padding-inline:0;flex:none}
 .me #vc .journal details summary{cursor:pointer;color:var(--muted);padding-block:.5rem}
@@ -561,25 +590,19 @@ html{scroll-padding-top:205px}
 .me #vc .journal .note:empty{display:none}
 .me #vc .journal .note{margin-top:.75rem}
 .me #vc .journal a.primary{display:block;padding:.625rem;border-radius:.625rem;text-align:center;text-decoration:none}
-.me #vc .journal{padding-block:.625rem}
-.me #vc .journal .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.375rem}
-.me #vc .journal button.tile{display:grid;place-content:center;justify-items:center;min-height:2.75rem;padding:.25rem;font-size:.75rem;line-height:1rem;color:var(--muted)}
-.me #vc .journal button.tile b{font-weight:400}
-.me #vc .journal button.tile.done{color:var(--have)}
-.me #vc .journal .flip{position:relative;display:grid}
-.me #vc .journal button.into{position:absolute;top:0;right:0;width:1.75rem;min-height:1.75rem;padding:0;background:none;color:var(--muted)}
-.me #vc .journal button.plain{display:block;min-height:1.75rem;margin-top:.25rem;padding:0;background:none;color:var(--muted);font-size:.75rem}
-.me #vc .journal>.primary{margin-top:.375rem;min-height:2.25rem;padding:.375rem}
-@media(max-width:420px){
- .me #vc .wakebar{gap:.625rem;padding-inline:.625rem}
- .me #vc .wakebar button{min-height:2.75rem}
- .me #vc .wakebar{flex-wrap:wrap;row-gap:0}
- .me #vc .wakebar .wake{flex:1}
- .me #vc .wakebar .meds{order:1;flex-basis:100%;justify-content:space-between}
- .me #vc .wakebar button.med{min-height:2.25rem}
+@media(max-width:699px){
+  .me #vc .marks{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .me #vc .marks.bp{grid-template-columns:repeat(3,auto);justify-content:space-between}
+  .me #vc .marks.bp .name{grid-column:1/-1;min-height:2rem}
+  .me #vc .path :is(.marks,.wakebar) button{min-height:2.5rem}
+  /* Spacer i trening jako jeden panel w dwóch rzędach. */
+  .me #vc .dash>.walk{margin-bottom:calc(-1 * var(--gap));border-bottom:1px solid var(--line);border-radius:var(--r) var(--r) 0 0}
+  .me #trening iframe{border-radius:0 0 var(--r) var(--r)}
 }
-@media(max-width:355px){
- .me #vc .wakebar .wake span{display:none}
+@media(max-width:350px){
+  .me #vc .stop>h3 em{display:none}
+  .me #vc .marks:has(small) .sq{padding-block:.5rem .25rem}
+  .me #vc .marks .into{min-width:2.5rem;padding-top:.5rem}
 }
 /* Posiłki: zwinięte, po kliknięciu lista od największej liczby kcal. */
 .me #vc .meals{padding-block:0}
@@ -594,7 +617,6 @@ html{scroll-padding-top:205px}
 .me #sync{display:block;margin-top:.25rem;font-size:var(--f4);color:var(--muted);text-align:center}
 .me #sync:empty{display:none}
 /* Trening: osobna strona w ramce, w trakcie ćwiczeń na cały ekran. */
-.me #trening{margin-top:var(--gap)}
 .me #trening iframe{display:block;width:100%;height:2.75rem;border:0;color-scheme:dark}
 .me #trening iframe.full{position:fixed;inset:0;z-index:10;height:100%;height:100dvh}
 .me.training{overflow:hidden}
@@ -622,8 +644,6 @@ html{scroll-padding-top:205px}
 @media(min-width:700px){
   .me{scrollbar-gutter:stable both-edges;font-size:clamp(16px,min(1.25vw,2vh),24px)}
   .me .w{max-width:none;width:32rem;padding:.75rem 0 .5rem}
-  .me .dash{grid-template-columns:19.5rem minmax(0,1fr)}
-  .me .dash>*{grid-column:1/-1}
   .me .read{grid-template-columns:repeat(2,minmax(0,1fr));align-content:start}
   .me .read{gap:.5rem;padding:.875rem 0 .25rem .75rem}
   .me #vc .meals ul{display:grid;grid-template-rows:repeat(var(--rows),auto);grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1.25rem;grid-auto-flow:column}
@@ -2711,7 +2731,7 @@ const goalMet=(log,[,k,min,unit])=>got(log,k,unit)>=min;
 function dayPanel(log){
   const food=[DAILY.filter(x=>goalMet(log,x)).length,DAILY.length],supp=suppLeft().all,full=([done,all])=>done>=all;
   const tab=(id,name,n)=>`<button type="button" role="tab" data-tab="${id}"${doneClass(full(n))} aria-selected="${dayTab===id}">${tally(name,...n)}</button>`;
-  return `<section class="blk daily-goals"><h2 class="sr${full(food)&&full(supp)?' done':''}">Cele dzienne</h2><div class="tabs" role="tablist">${tab('food','Jedzenie',food)}${tab('supp','Suplementy',supp)}</div>${dayTab==='food'?goalList(log):suppPanel()}</section>`;
+  return `<section class="daily-goals"><h2 class="sr${full(food)&&full(supp)?' done':''}">Cele dzienne</h2><div class="tabs" role="tablist">${tab('food','Jedzenie',food)}${tab('supp','Suplementy',supp)}</div>${dayTab==='food'?goalList(log):suppPanel()}</section>`;
 }
 // Jeden tydzień na górze. Czerwony: brak kalorii. Pomarańczowy: kalorie dobite. Zielony: kalorie, wszystkie paski i cele dzienne.
 function dayState(k){
@@ -2759,60 +2779,97 @@ const rhythm=MAMA?null:(()=>{
   }
   // klucz zapisu, nazwa, co ile dni (brak = bez przypominania)
   const MEDS=[['bup','Bupropion',1],['klo','Klomifen',2],['elv','Elvanse',1]];
-  // Ile z sześciu kwadracików dnia jest już kompletnych.
-  const filled=d=>[new Set((d.bp||[]).filter(e=>[0,1,3].includes(e.slot)).map(e=>e.slot)).size>=3,d.ph?.length,d.bath?.length,d.wc?.length,d.feel||d.dominance||d.drive,d.slept].filter(Boolean).length;
-  function bar(){
-    const k=awake(gSel),d=read(k),now=gSel===today(),live=d.wake&&!d.end&&now&&d.wake<=Date.now();
-    const time=d.wake?(live?elapsed(Date.now()-d.wake):d.end?elapsed(d.end-d.wake):hm(d.wake)):now?'Start':'Ustaw';
-    return '<section class="blk wakebar"><button class="wake" data-rhythm="'+(k!==gSel?'home':!d.wake&&now?'start':'sleep')+'"><span>'+(!live&&d.wake&&!d.end?'Pobudka':'Jawa')+'</span><strong class="'+(!d.wake?'start':'')+'">'+time+'</strong></button>'+
-      '<div class="meds"><small>Po wstaniu</small>'+MEDS.map(([med,name,every])=>{
+  // Pory ciśnienia, które się liczą: na czczo, 3 h i 15–17 h po wstaniu.
+  const TIMES=[[0,'Na czczo',0],[1,'Po 3 h',3],[3,'15–17 h',15]];
+  const slotsOf=d=>new Set((d.bp||[]).map(e=>e.slot));
+  const feels=d=>!!(d.feel||d.dominance||d.drive);
+  // Godziny jawy wybranego dnia; null, gdy dzień nie trwa.
+  const hours=(k,d)=>gSel===today()&&d.wake&&!d.end&&d.wake<=Date.now()?(Date.now()-d.wake)/hr:null;
+  // Kwadracik jest wszędzie taki sam: szary czeka, zielony zrobiony.
+  const mark=(act,name,on,cls='',data='',sub='')=>'<button type="button" class="sq'+(cls?' '+cls:'')+'" data-rhythm="'+act+'"'+data+' aria-pressed="'+!!on+'"><span>'+name+(sub?'<small>'+sub+'</small>':'')+'</span></button>';
+  // Prysznic, Kupa i Spacer: klik zapisuje teraz, drugi klik cofa; strzałka otwiera historię.
+  const flip=(d,id,name,ago)=>'<div class="flip">'+mark('flip',name,d[id]?.length,'',' data-kind="'+id+'"',ago==null?'':ago.replace(' temu','')||'—')+'<button class="into" data-rhythm="'+id+'" aria-label="'+name+': historia">›</button></div>';
+  // Żywe części drogi: po zapisie i z upływem czasu podmieniają się same, bez ruszania pasków jedzenia.
+  const PARTS={
+    top(k,d){
+      const now=gSel===today(),live=d.wake&&!d.end&&now&&d.wake<=Date.now();
+      const time=d.wake?(live?elapsed(Date.now()-d.wake):d.end?elapsed(d.end-d.wake):hm(d.wake)):now?'Start':'Ustaw';
+      return '<div class="wakebar"><button class="wake" data-rhythm="'+(!d.wake&&now?'start':'sleep')+'"><span>'+(!live&&d.wake&&!d.end?'Pobudka':'Jawa')+'</span><strong class="'+(d.wake?'':'start')+'">'+time+'</strong></button>'+
+        '<button class="more-link" data-rhythm="plan">Plan dnia</button>'+
+        (k!==gSel&&now?'<button class="fresh" data-rhythm="new">Zacznij dzisiejszy dzień</button>':'')+'</div>';
+    },
+    bp(k,d){
+      const got=slotsOf(d),h=hours(k,d),due=h==null?null:TIMES.findLast(x=>h>=x[2]),n=TIMES.filter(([i])=>got.has(i)).length;
+      return '<div class="marks bp"><button class="name'+(n===3?' done':'')+'" data-rhythm="bp">Ciśnienie '+n+'/3</button>'+
+        TIMES.map(x=>mark('bp',x[1],got.has(x[0]),x===due&&!got.has(x[0])?'due-now':'',' data-slot="'+x[0]+'"')).join('')+'</div>';
+    },
+    rise(k,d){
+      return '<div class="marks">'+MEDS.map(([med,name,every])=>{
         // Co drugi dzień: nie trzeba, gdy wzięte wczoraj. Przed 29.12.2026 nic nie świeci na czerwono.
-        const off=every===2&&!!read(addDays(k,-1))[med],due=!!every&&!off&&k>='2026-12-29';
-        return '<button class="med'+(due?' due':off?' off':'')+'" data-rhythm="med" data-med="'+med+'" aria-pressed="'+!!d[med]+'">'+name+'</button>';
-      }).join('')+'</div><button class="inside" data-rhythm="home" aria-expanded="'+open+'"'+(filled(d)===6?' data-done':'')+'>Dzień '+filled(d)+'/6</button></section>';
+        const off=every===2&&!!read(addDays(k,-1))[med],due=!off&&k>='2026-12-29';
+        return mark('med',name,d[med],'med'+(due?' due':off?' off':''),' data-med="'+med+'"');
+      }).join('')+mark('sleep','Sen',d.slept)+'</div>';
+    },
+    day(k,d){
+      return '<div class="marks">'+mark('mood','Samopoczucie',feels(d))+mark('ph','pH moczu',d.ph?.length)+flip(d,'bath','Prysznic',since('bath',k))+flip(d,'wc','Kupa',since('wc',k))+'</div>';
+    },
+    bed(k,d){
+      const n=gSel===today()?read(night()):{},set=pending(n);
+      return '<div class="marks">'+mark(set?'night':'bed',set?'Pobudka ustawiona':'Idę spać',set||d.end,'',gSel===today()&&(set||!n.wake)?'':' disabled')+'</div>';
+    },
+    walk(k,d){return '<div class="marks">'+flip(d,'walk','Spacer')+'</div>'}
+  };
+  const STOPS=['Po wstaniu','W ciągu dnia','Wieczór'];
+  const part=name=>{const k=awake(gSel);return PARTS[name](k,read(k)).replace('>',' data-part="'+name+'">')};
+  // Przystanek: biały i „teraz”, gdy trwa, zielony z ptaszkiem, gdy wszystko w nim gotowe.
+  function stopHead(i){
+    const k=awake(gSel),d=read(k),h=hours(k,d),now=h==null?(gSel===today()&&!d.wake?0:-1):h>=15?2:h>=3?1:0,log=LOG[gSel]||[],ticks=readLocal('nawod-'+gSel,[]);
+    const off=!!read(addDays(k,-1)).klo,supp=suppLeft().all;
+    const all=[
+      ()=>[...MEDS.filter(([med,,every])=>d[med]||!(every===2&&off)).map(([med])=>d[med]),d.slept],
+      ()=>[feels(d),d.ph?.length,d.bath?.length,d.wc?.length,waterOf(log)>=WATER_GOAL&&['p1','p2'].every(p=>ticks.includes(p)),vOf(log,'sol')>=SALT_GOAL,DAILY.every(x=>goalMet(log,x)),supp[0]>=supp[1]],
+      ()=>[d.end||gSel===today()&&pending(read(night()))]
+    ][i](),n=all.filter(Boolean).length,done=n===all.length;
+    return '<h3 data-stop="'+i+'" class="'+(done?'done':'')+(now===i?' now':'')+'">'+STOPS[i]+' <small>'+(done?'✓':n+'/'+all.length)+(now===i?' · teraz':'')+'</small>'+(i===1?'<em>w dowolnej chwili</em>':'')+'</h3>';
   }
+  const stop=(i,body)=>'<section class="stop">'+stopHead(i)+body+'</section>';
   const panel=document.createElement('section');
-  panel.className='blk journal';panel.setAttribute('aria-label','Dzień');
-  let day,page='home',idx=-1,open=false,ask=false;
-  function walk(){
-    const n=(read(awake(gSel)).walk||[]).length;
-    return '<section class="blk walk"><button data-rhythm="walk" aria-label="Spacer"><span>Spacer</span><b class="'+(n?'ok':'')+'">'+(n?'✓':'—')+'</b></button></section>';
-  }
+  panel.className='journal';
+  let day,page='',idx=-1,open=false,anchor='top',slotPick=null;
   function refresh(){
-    const stroll=document.querySelector('.walk');
-    if(stroll&&stroll.outerHTML!==walk())stroll.outerHTML=walk();
-    const el=document.querySelector('.wakebar');
-    if(!el)return;
-    const tpl=document.createElement('template');tpl.innerHTML=bar();
-    const next=tpl.content.firstElementChild;
-    if(el.innerHTML!==next.innerHTML){
-      const focus=el.contains(document.activeElement)?document.activeElement.className:null;
-      el.replaceWith(next);if(focus)next.querySelector('.'+focus)?.focus({preventScroll:true});
-    }
+    const swap=(el,html)=>{
+      if(!el)return;
+      const tpl=document.createElement('template');tpl.innerHTML=html;
+      const next=tpl.content.firstElementChild;
+      if(el.outerHTML===next.outerHTML)return;
+      const old=el.contains(document.activeElement)?[...el.querySelectorAll('button')].indexOf(document.activeElement):-1;
+      el.replaceWith(next);if(old>=0)next.querySelectorAll('button')[old]?.focus({preventScroll:true});
+    };
+    for(const name in PARTS)swap(document.querySelector('[data-part='+name+']'),part(name));
+    STOPS.forEach((_,i)=>swap(document.querySelector('[data-stop="'+i+'"]'),stopHead(i)));
   }
   function write(k,d){
     try{localStorage.setItem(key(k),JSON.stringify(d))}
     catch{alert('Brak miejsca na zapis w tej przeglądarce.');return false}
     refresh();return true;
   }
-  const label={sleep:'Sen i pobudka',plan:'Plan dnia',bp:'Ciśnienie',ph:'pH moczu',bath:'Prysznic',wc:'Kupa',walk:'Spacer',mood:'Samopoczucie',night:'Następna pobudka'};
+  const label={sleep:'Sen i pobudka',plan:'Plan dnia',bp:'Ciśnienie',ph:'pH moczu',bath:'Prysznic',wc:'Kupa',walk:'Spacer',mood:'Samopoczucie',night:'Następna pobudka',ask:'Kupa'};
   const slots=['Na czczo','Po 3 h','Po 8 h · opcja','Po 15–17 h','Inny pomiar'];
   const offsets=[0,3,8,15];
   const stamp=t=>dkey(t)+'T'+hm(t);
   const localDate=k=>new Date(k+'T12:00').toLocaleDateString('pl-PL',{day:'numeric',month:'long'});
   const field=(title,n,type,val='',extra='')=>'<label>'+title+'<input name="'+n+'" type="'+type+'" value="'+clean(val)+'" '+extra+'></label>';
-  const note=(title,n,v)=>'<label>'+title+'<textarea name="'+n+'" maxlength="1200" rows="2">'+clean(v)+'</textarea></label>';
+  const note=(title,n,v)=>'<label>'+title+'<textarea name="'+n+'" maxlength="1200" rows="1">'+clean(v)+'</textarea></label>';
   const button=(act,txt,cls='')=>'<button type="button" class="'+cls+'" data-act="'+act+'">'+txt+'</button>';
   const line=(a,b)=>'<div class="line"><span>'+a+'</span><b>'+b+'</b></div>';
   const pair=(a,b)=>'<div class="pair">'+a+b+'</div>';
   const soft=s=>'<div class="soft">'+s+'</div>';
   const form=(s,title='Zapisz')=>'<form class="stack" autocomplete="off">'+s+'<button class="primary">'+title+'</button></form>';
-  const go=(id,small)=>button(id,'<b>'+label[id]+'</b><span>'+clean(small)+'</span>','go');
-  function times(kind){
+  function times(kind,k0=day){
     const all=[];
     for(const name of Object.keys(localStorage))if(name.startsWith(key(''))){
       const k=name.slice(key('').length);
-      if(k<=day)for(const e of read(k)[kind]||[])if(e.t<=clock(day))all.push(e.t);
+      if(k<=k0)for(const e of read(k)[kind]||[])if(e.t<=clock(k0))all.push(e.t);
     }
     return all;
   }
@@ -2824,10 +2881,10 @@ const rhythm=MAMA?null:(()=>{
     const t=times(kind).sort((a,b)=>a-b).slice(-10);
     return t.length>1?Math.round((t.at(-1)-t[0])/(t.length-1)/hr)+' h':'—';
   }
-  function since(kind){
-    const last=times(kind).reduce((a,b)=>Math.max(a,b),0);
+  function since(kind,k0=day){
+    const last=times(kind,k0).reduce((a,b)=>Math.max(a,b),0);
     if(!last)return '';
-    const minutes=Math.floor((clock(day)-last)/60000);
+    const minutes=Math.floor((clock(k0)-last)/60000);
     return minutes>=1440?Math.floor(minutes/1440)+' d '+Math.floor(minutes%1440/60)+' h temu':minutes>=60?Math.floor(minutes/60)+' h '+minutes%60+' min temu':minutes+' min temu';
   }
   function thresholds(d){
@@ -2850,23 +2907,9 @@ const rhythm=MAMA?null:(()=>{
   const last=(d,kind)=>(d[kind]||[]).at(-1);
   const pressure=e=>e.sys+'/'+e.dia+(e.pulse?' · puls '+e.pulse:'');
   const acid=e=>e.ph.toLocaleString('pl-PL');
-  // Na wierzchu same kwadraciki: szare, póki brakuje wpisów, zielone po komplecie. Dane są po kliknięciu.
-  function home(d){
-    const n=read(night()),num=kind=>(d[kind]||[]).length;
-    const tile=(id,name,got,all)=>button(id,'<b>'+name+'</b><span>'+(got>=all?'✓':got+'/'+all)+'</span>',got>=all?'tile done':'tile');
-    // Prysznic i Kupa: klik zapisuje teraz, drugi klik cofa; strzałka otwiera historię.
-    const flip=(id,name)=>'<div class="flip">'+button('flip-'+id,'<b>'+name+'</b><span>'+(since(id).replace(' temu','')||'—')+'</span>',num(id)?'tile done':'tile')+button(id,'›','into')+'</div>';
-    const bed=gSel!==today()?'':pending(n)?button('night','Pobudka ustawiona ✓','primary'):n.wake?'':button('bed','Idę spać','primary');
-    return (day!==gSel&&gSel===today()?button('new','Zacznij dzisiejszy dzień','primary'):'')+
-      '<div class="tiles">'+tile('bp','Ciśnienie',new Set((d.bp||[]).filter(e=>[0,1,3].includes(e.slot)).map(e=>e.slot)).size,3)+
-      tile('ph','pH moczu',num('ph'),1)+flip('bath','Prysznic')+flip('wc','Kupa')+
-      tile('mood','Samopoczucie',d.feel||d.dominance||d.drive?1:0,1)+tile('sleep','Sen',d.slept?1:0,1)+'</div>'+
-      (ask&&num('wc')?form(note('Jaka była? (możesz pominąć)','wctext',last(d,'wc').text)):'')+
-      button('plan','Plan dnia','plain')+bed;
-  }
   function sleepNext(){
     const n=read(night());
-    if(!pending(n))return button('back','Wróć','primary');
+    if(!pending(n))return button('close','Zamknij','primary');
     const alarm=/iPhone|iPad/.test(navigator.userAgent)?'<a class="primary" href="shortcuts://run-shortcut?name=Dobranoc&input=text&text='+encodeURIComponent(hm(n.wake))+'">Budzik i lampka w iPhonie</a>':'';
     return (n.bed?line('Do łóżka',hm(n.bed)):'')+form(field('Pobudka','wake','time',hm(n.wake),'required'),'Zmień pobudkę')+alarm+
       button('unbed','Jeszcze nie śpię')+soft('Propozycja: 8 h snu i 15 min na zaśnięcie.');
@@ -2893,54 +2936,56 @@ const rhythm=MAMA?null:(()=>{
     const end=Math.min(now,d.wake&&d.wake<now?d.wake+24*hr-1:at(addDays(day,1),'00:00')-1);
     const time=item.t|| (active?now:0);
     const when=field('Kiedy','when','datetime-local',time?stamp(time):'','required min="'+day+'T00:00" max="'+stamp(end)+'"');
-    const slot=item.slot??slotAt(d,now);
+    const slot=item.slot??slotPick??slotAt(d,now);
     const pick='<div class="slots">'+slots.map((s,i)=>'<label><input type="radio" name="slot" value="'+i+'" '+(slot===i?'checked':'')+'><span>'+s+(list.some(e=>e.slot===i)?' ✓':'')+'</span><b>'+pressureTime(d,i)+'</b></label>').join('')+'</div>';
     const number=(title,n)=>field(title,n,'number',item[n],'required min="1" max="999" inputmode="numeric"');
-    const fields=bp?pair(number('Górne · mmHg','sys'),number('Dolne · mmHg','dia'))+field('Puls','pulse','number',item.pulse,'min="30" max="220" inputmode="numeric"')+note('Opis','note',item.note):
+    const fields=bp?'<div class="pair trio">'+number('Górne','sys')+number('Dolne','dia')+field('Puls','pulse','number',item.pulse,'min="30" max="220" inputmode="numeric"')+'</div>'+note('Opis','note',item.note):
       ph?field('pH moczu','ph','number',item.ph,'required min="4" max="9.5" step="0.1" inputmode="decimal"'):wc?note('Opis','text',item.text):'';
     const quick=idx<0&&active&&quickKind?button('now',wc?'Zapisz teraz':'Prysznic teraz','primary'):'';
     const history=list.map((e,i)=>'<div class="line"><span class="logline">'+dated(e.t,day)+'  '+
       (bp?pressure(e)+' · '+slots[e.slot]+(e.note?'\n'+clean(e.note):''):ph?'pH '+acid(e):clean(e.text))+'</span>'+button('edit-'+i,'Edytuj')+'</div>').reverse().join('');
     return (bp&&!d.wake?soft('Ustaw pobudkę, aby wyliczyć godziny pomiarów.'):'')+
       (quickKind&&page!=='walk'?line('W tym tygodniu',week(page))+line('Średnio co',every(page)):'')+
-      '<div class="stack">'+(quick?quick+'<details><summary>Inna godzina'+(wc?' lub opis':'')+'</summary>'+form(when+fields,'Dodaj wpis')+'</details>':form((bp?pick:'')+when+fields,idx<0?'Dodaj wpis':'Zapisz zmianę'))+
+      '<div class="stack">'+(quick?quick+'<details><summary>Inna godzina'+(wc?' lub opis':'')+'</summary>'+form(when+fields,'Dodaj wpis')+'</details>':form((bp?slotPick!=null&&idx<0?'<input type="hidden" name="slot" value="'+slotPick+'">':pick:'')+fields+when,idx<0?'Dodaj wpis':'Zapisz zmianę'))+
       (idx>=0?pair(button(page,'Anuluj'),button('remove','Usuń wpis')):'')+'</div>'+
       (bp?soft('Przed pomiarem usiądź spokojnie na 5 min. Po wysiłku lub kofeinie odczekaj co najmniej 30 min.'):'')+history;
   }
   function draw(p,i=-1){
     page=p;idx=i;
-    const d=read(day),main=p==='home';
-    const content=main?home(d):p==='night'?sleepNext():p==='sleep'?sleep(d):p==='plan'?plan(d):p==='mood'?
+    const d=read(day);
+    const content=p==='night'?sleepNext():p==='sleep'?sleep(d):p==='plan'?plan(d):p==='ask'?form(note('Jaka była? (możesz pominąć)','wctext',last(d,'wc')?.text)):p==='mood'?
       form(note('Jak się dziś czujesz?','feel',d.feel)+note('Testosteron · subiektywne odczucie','drive',d.drive)+note('Dominacja','dominance',d.dominance)):events(d);
-    panel.innerHTML=(main?'':'<header>'+button('back','‹')+'<span>'+label[p]+'</span>'+button('close','×')+'</header>')+content+'<div role="status" class="note"></div>';
-    if(!main){
-      panel.querySelector('header button').setAttribute('aria-label','Wróć');
-      panel.querySelector('header button:last-child').setAttribute('aria-label','Zwiń');
-    }
+    panel.setAttribute('aria-label',label[p]);
+    panel.innerHTML='<header><span>'+label[p]+(p==='bp'&&slotPick!=null&&i<0?' · '+TIMES.find(x=>x[0]===slotPick)[1].toLowerCase():'')+'</span>'+button('close','×')+'</header>'+content+'<div role="status" class="note"></div>';
+    panel.querySelector('header button').setAttribute('aria-label','Zwiń');
   }
+  // Formularz otwiera się tuż pod klikniętym rzędem.
   function mount(focused){
-    const bar=document.querySelector('#vc .wakebar');
-    if(!open||!bar)return panel.remove();
-    if(awake(gSel)!==day){day=awake(gSel);draw('home')}
-    bar.after(panel);focused?.focus({preventScroll:true});
+    const row=document.querySelector('#vc [data-part='+anchor+']');
+    if(!open||!row||awake(gSel)!==day){open=false;return panel.remove()}
+    row.after(panel);focused?.focus({preventScroll:true});
   }
   const focused=()=>panel.contains(document.activeElement)?document.activeElement:null;
   function show(p,i=-1){
     open=true;draw(p,i);refresh();mount();
-    if(p!=='home')panel.querySelector('button')?.focus({preventScroll:true});
+    panel.querySelector('header button').focus({preventScroll:true});
     panel.scrollIntoView({block:'nearest'});
   }
-  function hide(){open=false;panel.remove();refresh();document.querySelector('.wakebar .inside')?.focus({preventScroll:true})}
-  function storeDay(d,p='home'){if(write(day,d))show(p)}
+  function hide(){
+    const back=panel.contains(document.activeElement);
+    open=false;panel.remove();refresh();
+    if(back)document.querySelector('[data-part='+anchor+'] [data-rhythm="'+(page==='ask'?'flip':page)+'"]')?.focus({preventScroll:true});
+  }
+  function storeDay(d,p){if(write(day,d))p?show(p):hide()}
   function addEvent(d,item){
-    const list=d[page]??=[];
-    if(idx<0)list.push(item);else list[idx]=item;
-    list.sort((a,b)=>a.t-b.t);storeDay(d,page);
+    const list=d[page]??=[],fresh=idx<0;
+    if(fresh)list.push(item);else list[idx]=item;
+    list.sort((a,b)=>a.t-b.t);storeDay(d,fresh?null:page); // nowy wpis od razu widać po zielonym kwadraciku
   }
   function error(s){const el=panel.querySelector('.note');el.textContent=s;el.scrollIntoView({block:'nearest'})}
   function goToBed(){
     const k=night(),n=read(k),now=Date.now();
-    if(n.wake&&n.wake<=now)return error('Pobudka na ten dzień jest już zapisana.');
+    if(n.wake&&n.wake<=now)return;
     const cur=awake(today()),c=read(cur);
     if(cur!==k&&c.wake&&!c.end&&!write(cur,{...c,end:now}))return;
     // 8 h snu i 15 min na zaśnięcie, w górę do pełnych 5 min.
@@ -2951,17 +2996,17 @@ const rhythm=MAMA?null:(()=>{
     const k=night(),{bed,wake,planned,...rest}=read(k);
     if(!write(k,rest))return;
     for(const p of [today(),addDays(today(),-1)]){const r=read(p);if(bed&&r.end===bed)write(p,{...r,end:null})}
-    day=awake(gSel);show('home');
+    day=awake(gSel);hide();
   }
   panel.addEventListener('change',e=>{
     if(page!=='bp'||e.target.name!=='when'||idx>=0)return;
     const n=slotAt(read(day),new Date(e.target.value).getTime());
-    panel.querySelector('[name=slot][value="'+n+'"]').checked=true;
+    if(slotPick==null)panel.querySelector('[name=slot][value="'+n+'"]').checked=true;
   });
   panel.addEventListener('submit',e=>{
     e.preventDefault();
     const v=Object.fromEntries(new FormData(e.target)),d=read(day);
-    if(page==='home'){ask=false;return storeDay({...d,wc:(d.wc||[]).map((x,i,a)=>i===a.length-1?{...x,text:v.wctext}:x)})}
+    if(page==='ask'){return storeDay({...d,wc:(d.wc||[]).map((x,i,a)=>i===a.length-1?{...x,text:v.wctext}:x)})}
     if(page==='mood')return storeDay({...d,...v});
     if(page==='night'){
       const k=night(),n=read(k),wake=at(k,v.wake);
@@ -2985,17 +3030,8 @@ const rhythm=MAMA?null:(()=>{
     const a=e.target.closest('[data-act]')?.dataset.act;if(!a)return;
     const d=read(day);
     if(a==='close')return hide();
-    if(a==='back')return show('home');
-    if(a==='bed')return goToBed();
-    if(a.startsWith('flip-')){
-      const kind=a.slice(5),list=d[kind]||[];
-      if(!list.length&&day!==awake(today()))return show(kind);
-      ask=kind==='wc'&&!list.length;
-      return storeDay({...d,[kind]:list.length?list.slice(0,-1):[{t:Date.now(),text:''}]});
-    }
     if(a==='unbed')return stillUp();
     if(a==='up')return storeDay({...d,wake:Date.now(),planned:false});
-    if(a==='new'){day=today();if(write(day,{...read(day),wake:Date.now()}))show('home');return}
     if(a==='end'||a==='resume')return storeDay({...d,end:a==='end'?Date.now():null});
     if(a==='now')return addEvent(d,{t:Date.now(),text:panel.querySelector('[name=text]')?.value||''});
     if(a.startsWith('edit-'))return show(page,+a.slice(5));
@@ -3048,7 +3084,6 @@ const rhythm=MAMA?null:(()=>{
     }
     localStorage.setItem(DONE,list.at(-1).n);
     renderDash();
-    if(open&&page==='home')draw('home');
   }
   // fresh: od razu z API GitHuba; co minutę z opublikowanego pliku, który nie ma limitu zapytań.
   async function inbox(fresh){
@@ -3075,14 +3110,27 @@ const rhythm=MAMA?null:(()=>{
   $('vc').addEventListener('click',e=>{
     const a=e.target.closest('[data-rhythm]')?.dataset.rhythm;if(!a)return;
     day=awake(gSel);
-    if(a==='med'){const d=read(day),med=e.target.closest('[data-med]').dataset.med;write(day,{...d,[med]:!d[med]});document.querySelector('.wakebar [data-med='+med+']')?.focus({preventScroll:true});return}
-    if(a==='start')return write(day,{...read(day),wake:Date.now()});
-    if(a==='home'&&open&&page==='home')return hide();
-    show(a);
+    const b=e.target.closest('[data-rhythm]'),d=read(day),at=b.closest('[data-part]').dataset.part;
+    if(a==='med')return write(day,{...d,[b.dataset.med]:!d[b.dataset.med]});
+    if(a==='start')return write(day,{...d,wake:Date.now()});
+    if(a==='new'){day=today();return write(day,{...read(day),wake:Date.now()})}
+    if(a==='bed'){anchor=at;return goToBed()}
+    if(a==='flip'){
+      const kind=b.dataset.kind,list=d[kind]||[];
+      if(open)hide();
+      if(list.length)return write(day,{...d,[kind]:list.slice(0,-1)});
+      anchor=at;
+      if(day!==awake(today()))return show(kind);
+      if(write(day,{...d,[kind]:[{t:Date.now(),text:''}]})&&kind==='wc')show('ask');
+      return;
+    }
+    const pick=b.dataset.slot;
+    if(open&&page===a&&anchor===at&&pick==(slotPick??undefined))return hide();
+    slotPick=pick==null?null:+pick;anchor=at;show(a);
   });
   addEventListener('storage',e=>{if(e.key?.startsWith(key('')))refresh()});
-  setInterval(()=>{if(document.hidden)return;refresh();if(open&&page==='home'&&!panel.contains(document.activeElement?.closest?.('form')))draw('home')},15000);
-  return {bar,walk,mount,focused};
+  setInterval(()=>{if(!document.hidden)refresh()},15000);
+  return {part,stop,mount,focused};
 })();
 function paintDash(){
   const root=$('vc'),log=LOG[gSel]||[],day=kcalDay(gSel);
@@ -3102,7 +3150,7 @@ function paintDash(){
   const fluid=(name,id,size,value,goal,unit,ready)=>{
     const btn=(dir,sign,word,off)=>`<button type="button" data-step="${dir*size}" data-id="${id}" aria-label="${name} ${word}" ${locked||(off?'disabled':'')}>${sign}</button>`;
     return `<div class="fluid"><h2${doneClass(ready)}>${name}${ready?' <small>✓</small>':''}</h2>${btn(-1,'−','minus',!value)}${btn(1,'+','plus')}${figures(litres(value),goal+' '+unit,value>=goal)}</div>`};
-  const fluids=`<section class="blk fluids">${fluid('Płyny','woda',250,water,WATER_GOAL,'L',water>=WATER_GOAL&&done.includes('p1')&&done.includes('p2'))}${portion('p1','1','kreatyna, tauryna, sól')}${portion('p2','2','kreatyna, sól')}${fluid('Sól','sol',1,salt,SALT_GOAL,'g',salt>=SALT_GOAL)}</section>`;
+  const fluids=`<section class="fluids">${fluid('Płyny','woda',250,water,WATER_GOAL,'L',water>=WATER_GOAL&&done.includes('p1')&&done.includes('p2'))}${portion('p1','1','kreatyna, tauryna, sól')}${portion('p2','2','kreatyna, sól')}${fluid('Sól','sol',1,salt,SALT_GOAL,'g',salt>=SALT_GOAL)}</section>`;
   const stat=n=>{const x=measure(log,n);return `<li class="stat"><span>${n.name}</span>${figures(x.value,x.goal,x.ok)}${meterBar(x.share||0,x.ok)}</li>`};
   const [minPanel,vitPanel]=MAIN.map(([title,list],i)=>{
     const aim=list.filter(n=>n.goal),ok=aim.filter(n=>measure(log,n).ok).length;
@@ -3114,14 +3162,17 @@ function paintDash(){
   next.innerHTML=`
     <div class="dash">
     <header class="cal"><button class="arrow" data-week="-1" aria-label="Poprzedni tydzień">‹</button><h1>${weekRange(weekMon)}</h1><button class="arrow" data-week="1" aria-label="Następny tydzień" ${weekMon>=monday(TODAY)?'disabled':''}>›</button><nav class="week-days" aria-label="Dni">${weekDays(weekMon)}</nav></header>
-    ${rhythm.bar()}
-    <div class="touch">${dayPanel(log)}${fluids}</div>
+    <div class="blk path">
+      ${rhythm.part('top')}${rhythm.part('bp')}
+      ${rhythm.stop(0,rhythm.part('rise'))}
+      ${rhythm.stop(1,rhythm.part('day')+fluids+dayPanel(log))}
+      ${rhythm.stop(2,rhythm.part('bed'))}
+    </div>
+    <section class="blk walk" aria-label="Ruch">${rhythm.part('walk')}</section>
     <h2 class="zone">Liczy się samo</h2>
     <section class="hero"><p class="energy"><b${day.ok?' class="ok"':''}>${plain(Math.round(day.kcal))}</b> <em>/ ${KCAL_GOAL}</em> kcal${day.ok?' ✓':''}</p><dl class="macros">${facts}</dl>${meterBar(day.share,day.ok)}</section>
     <div class="read">${minPanel}${vitPanel}</div>
     ${foodList(log)}
-    <h2 class="zone">Ruch</h2>
-    ${rhythm.walk()}
     </div>`;
   for(const x of next.querySelectorAll('details[data-fold]'))x.open=open.includes(x.dataset.fold);
   if(fill)return keepRow(root,next);
@@ -3242,6 +3293,8 @@ if(!MAMA){
     doc.documentElement.style.background=getComputedStyle(document.body).backgroundColor;
     const size=()=>{
       doc.documentElement.style.setProperty('--fs',getComputedStyle(document.documentElement).fontSize); // to samo pismo co dashboard
+      doc.documentElement.style.setProperty('--lead',innerWidth<700?'':'8em'); // miejsce na Spacer w tym samym pasku
+      doc.documentElement.style.setProperty('--top',innerWidth<700?'0':'');
       frame.style.height=guide.hidden?doc.body.offsetHeight+'px':'';
     };
     new frame.contentWindow.ResizeObserver(size).observe(doc.body);
@@ -3257,7 +3310,7 @@ if(!MAMA){
     }).observe(guide,{attributeFilter:['hidden']});
     size();frame.contentWindow.setDay(gSel);
   });
-  box.hidden=false;frame.src='trening.html?v=2026-12-29'; // przy zmianie trening.html podbij v, inaczej przeglądarka trzyma starą do 10 min
+  box.hidden=false;frame.src='trening.html?v=2026-12-29b'; // przy zmianie trening.html podbij v, inaczej przeglądarka trzyma starą do 10 min
   // Hantelek w kalendarzu pojawia się od razu po zapisaniu treningu.
   addEventListener('storage',e=>{if(e.key==='treningi')renderDash()});
 }
