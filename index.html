@@ -545,6 +545,12 @@ html{scroll-padding-top:205px}
 .me #vc .journal .note:empty{display:none}
 .me #vc .journal .note{margin-top:.75rem}
 .me #vc .journal a.primary{display:block;padding:.625rem;border-radius:.625rem;text-align:center;text-decoration:none}
+.me #vc .journal{padding-block:.625rem}
+.me #vc .journal .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.375rem}
+.me #vc .journal button.tile{display:grid;place-content:center;justify-items:center;min-height:2.75rem;padding:.25rem;font-size:.75rem;line-height:1rem;color:var(--muted)}
+.me #vc .journal button.tile b{font-weight:400}
+.me #vc .journal button.tile.done{color:var(--have)}
+.me #vc .journal button.plain{display:block;min-height:1.75rem;margin-top:.25rem;padding:0;background:none;color:var(--muted);font-size:.75rem}
 .me #vc .journal>.primary{margin-top:.375rem;min-height:2.25rem;padding:.375rem}
 @media(max-width:420px){
  .me #vc .wakebar{gap:.625rem;padding-inline:.625rem}
@@ -2820,14 +2826,16 @@ const rhythm=MAMA?null:(()=>{
   const last=(d,kind)=>(d[kind]||[]).at(-1);
   const pressure=e=>e.sys+'/'+e.dia+(e.pulse?' · puls '+e.pulse:'');
   const acid=e=>e.ph.toLocaleString('pl-PL');
+  // Na wierzchu same kwadraciki: szare, póki brakuje wpisów, zielone po komplecie. Dane są po kliknięciu.
   function home(d){
-    const bp=last(d,'bp'),ph=last(d,'ph'),n=read(night());
-    const bed=gSel!==today()?'':pending(n)?go('night',hm(n.wake)):n.wake?'':button('bed','Idę spać','primary');
+    const n=read(night()),num=kind=>(d[kind]||[]).length;
+    const tile=(id,name,got,all)=>button(id,'<b>'+name+'</b><span>'+(got>=all?'✓':got+'/'+all)+'</span>',got>=all?'tile done':'tile');
+    const bed=gSel!==today()?'':pending(n)?button('night','Pobudka ustawiona ✓','primary'):n.wake?'':button('bed','Idę spać','primary');
     return (day!==gSel&&gSel===today()?button('new','Zacznij dzisiejszy dzień','primary'):'')+
-      go('bp',bp?pressure(bp):'')+go('ph',ph?acid(ph):'')+go('bath',week('bath'))+go('wc',since('wc'))+
-      go('mood',d.feel||d.dominance||d.drive?'✓':'')+
-      go('sleep',d.wake?(d.slept?'Sen '+d.slept+' · ':'')+'Od '+hm(d.wake):'')+go('plan',d.wake?'12 h · '+hm(d.wake+12*hr)+'　16 h · '+hm(d.wake+16*hr):'')+
-      bed;
+      '<div class="tiles">'+tile('bp','Ciśnienie',new Set((d.bp||[]).filter(e=>[0,1,3].includes(e.slot)).map(e=>e.slot)).size,3)+
+      tile('ph','pH moczu',num('ph'),1)+tile('bath','Prysznic',num('bath'),1)+tile('wc','Kupa',num('wc'),1)+
+      tile('mood','Samopoczucie',d.feel||d.dominance||d.drive?1:0,1)+tile('sleep','Sen',d.slept?1:0,1)+'</div>'+
+      button('plan','Plan dnia','plain')+bed;
   }
   function sleepNext(){
     const n=read(night());
