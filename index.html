@@ -2751,7 +2751,7 @@ const rhythm=MAMA?null:(()=>{
     catch{alert('Brak miejsca na zapis w tej przeglądarce.');return false}
     refresh();return true;
   }
-  const label={sleep:'Sen i pobudka',plan:'Plan dnia',bp:'Ciśnienie',ph:'pH moczu',bath:'Prysznic',wc:'Kupa',mood:'Samopoczucie',night:'Następna pobudka'};
+  const label={sleep:'Sen i pobudka',plan:'Plan dnia',bp:'Ciśnienie',ph:'pH moczu',bath:'Prysznic',wc:'Kupa',walk:'Spacer',mood:'Samopoczucie',night:'Następna pobudka'};
   const slots=['Na czczo','Po 3 h','Po 8 h · opcja','Po 15–17 h','Inny pomiar'];
   const offsets=[0,3,8,15];
   const stamp=t=>dkey(t)+'T'+hm(t);
@@ -2806,7 +2806,7 @@ const rhythm=MAMA?null:(()=>{
     const bp=last(d,'bp'),ph=last(d,'ph'),n=read(night());
     const bed=gSel!==today()?'':pending(n)?go('night',hm(n.wake)):n.wake?'':button('bed','Idę spać','primary');
     return (day!==gSel&&gSel===today()?button('new','Zacznij dzisiejszy dzień','primary'):'')+
-      go('bp',bp?pressure(bp):'')+go('ph',ph?acid(ph):'')+go('bath',week('bath'))+go('wc',since('wc'))+
+      go('bp',bp?pressure(bp):'')+go('ph',ph?acid(ph):'')+go('bath',week('bath'))+go('wc',since('wc'))+go('walk',since('walk'))+
       go('mood',d.feel||d.dominance||d.drive?'✓':'')+
       go('sleep',d.wake?(d.slept?'Sen '+d.slept+' · ':'')+'Od '+hm(d.wake):'')+go('plan',d.wake?'12 h · '+hm(d.wake+12*hr)+'　16 h · '+hm(d.wake+16*hr):'')+
       bed+(localStorage.getItem(KEYNAME)?button('phone','<b>Kopiuj link dla telefonu</b>','go')+soft('Wpisy z czatu pojawiają się tu same.'):soft('Zapis tylko w tej przeglądarce.'));
@@ -2835,7 +2835,7 @@ const rhythm=MAMA?null:(()=>{
       (d.wake+16*hr>=at(addDays(day,1),'00:00')?soft('(+1) oznacza następny dzień.'):'');
   }
   function events(d){
-    const list=d[page]||[],item=list[idx]||{},bp=page==='bp',ph=page==='ph',wc=page==='wc',quickKind=wc||page==='bath',now=Date.now();
+    const list=d[page]||[],item=list[idx]||{},bp=page==='bp',ph=page==='ph',wc=page==='wc'||page==='walk',quickKind=wc||page==='bath',now=Date.now();
     const active=day===today()||day===awake(today());
     const end=Math.min(now,d.wake&&d.wake<now?d.wake+24*hr-1:at(addDays(day,1),'00:00')-1);
     const time=item.t|| (active?now:0);
