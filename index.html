@@ -3648,11 +3648,18 @@ if(!MAMA){
   // Otwarta strona może pochodzić z pamięci przeglądarki, więc liczy się data wczytanego pliku.
   let version;
   const loaded=Date.parse(document.lastModified);
+  // Tuż po publikacji serwer potrafi jeszcze oddać starą stronę: ten sam plik próbuje się wczytać raz na 10 min.
+  const reload=file=>{
+    const [was,at]=JSON.parse(sessionStorage.getItem('przeladowane')||'[]');
+    if(was===file&&Date.now()-at<6e5)return;
+    sessionStorage.setItem('przeladowane',JSON.stringify([file,Date.now()]));
+    location.reload();
+  };
   const fresh=async()=>{
-    if(document.hidden||fill||document.activeElement?.closest('.journal'))return;
+    if(document.hidden||fill||document.documentElement.classList.contains('training')||document.activeElement?.closest('.journal'))return; // trwającego treningu nic nie przerywa
     try{
       const h=(await fetch(location.pathname,{method:'HEAD',cache:'no-store'})).headers,tag=h.get('etag');
-      if(version&&tag&&tag!==version||Date.parse(h.get('last-modified'))>loaded)location.reload();
+      if(version&&tag&&tag!==version||Date.parse(h.get('last-modified'))>loaded)reload(tag||h.get('last-modified'));
       version=version||tag;
     }catch{}
   };
