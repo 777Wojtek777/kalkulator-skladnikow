@@ -3430,7 +3430,7 @@ const rhythm=MAMA?null:(()=>{
   // Zadania dnia wpisane z czatu: lista zadania {t, text, done}; odhaczone znikają, oko je pokazuje.
   // Zadania bez terminu mają stale:true, title i pełny text; stoją w każdym dniu, aż zostaną odhaczone, i nie liczą się do dnia.
   const jobs=k=>(read(k).zadania||[]).filter(x=>!x.stale);
-  const backlog=()=>Object.keys(localStorage).filter(n=>n.startsWith(key(''))).map(n=>n.slice(key('').length)).flatMap(k=>(read(k).zadania||[]).filter(x=>x.stale).map(x=>({...x,k}))).sort((a,b)=>a.t-b.t);
+  const backlog=()=>Object.keys(localStorage).filter(n=>n.startsWith(key(''))).map(n=>n.slice(key('').length)).flatMap(k=>(read(k).zadania||[]).filter(x=>x.stale).map(x=>({...x,k}))).sort((a,b)=>b.t-a.t);
   let jobOpen='';
   function tasks(){
     const row=x=>{
