@@ -500,10 +500,10 @@ html{scroll-padding-top:205px}
 .me #vc .food>:not(.picks){margin-inline:var(--pad)}
 .me #vc .food>:last-child:not(.picks){margin-bottom:.625rem}
 .me #vc .goals{display:grid;gap:.5rem;padding-top:.125rem}
-.me .goal{display:grid;grid-template-columns:minmax(0,1fr) var(--btn) auto auto;align-items:center}
-.me .goal>span:first-child{grid-column:1}
-.me .goal>[data-more]{grid-column:2}
-.me .goal>.val{grid-column:3}
+.me .goal{display:grid;grid-template-columns:auto minmax(0,1fr) var(--btn) auto auto;align-items:center}
+.me .goal>span:not(.aim){grid-column:2}
+.me .goal>[data-more]{grid-column:3}
+.me .goal>.val{grid-column:4}
 .me .goal>.aim{color:var(--muted)}
 .me #vc .goal>.aim em{color:var(--muted)}
 .me .goal>[data-fill]{grid-column:1/-1;margin-top:.25rem}
@@ -578,6 +578,8 @@ html{scroll-padding-top:205px}
 .me .read h2{display:flex;align-items:center;justify-content:space-between;margin-bottom:.125rem}
 .me #vc .skip{position:relative;display:flex;align-items:center;gap:.5rem;touch-action:manipulation}
 .me #vc .skip:after{content:"";position:absolute;inset:-.625rem -.625rem -.5rem -.875rem}
+.me #vc .goal>.skip{grid-area:1/1;z-index:1;margin-right:.5rem}
+.me #vc .goal>.skip:after{inset:-.5rem -.375rem -.1875rem -.75rem}
 .me #vc .food>.skip{margin:.625rem .625rem .125rem auto;width:max-content;color:var(--muted)}
 .me #vc .skip[aria-pressed=true]{color:var(--have)}
 .me .stat{display:grid;grid-template-columns:minmax(0,1fr) auto auto}
@@ -1139,7 +1141,7 @@ function merge(R){R=R||{};DEL=[...new Set(DEL.concat(R.del||[]))];const dset=new
   const days=new Set(Object.keys(LOG).concat(Object.keys(R.log||{})));const out={};
   days.forEach(d=>{const m=new Map();(R.log&&R.log[d]||[]).concat(LOG[d]||[]).forEach(e=>{const k=ekey(e);if(!dset.has(k))m.set(k,e)});const a=[...m.values()].sort((x,y)=>(x.t||0)-(y.t||0));if(a.length)out[d]=a});
   LOG=out;const S=R.stock||{};for(const id in S)if(!STOCK[id]||S[id].t>STOCK[id].t)STOCK[id]=S[id]}
-async function syncPull(){try{const R=await pull();merge(R);save();renderGoals();$('sync').textContent=''}catch(e){$('sync').textContent='Nie udało się odświeżyć. Widzisz ostatnie zapisane dane.'}}
+async function syncPull(){try{const R=await pull();merge(R);save();if(!MAMA&&!pulled&&!fill)settled=null;pulled=true;renderGoals();$('sync').textContent=''}catch(e){$('sync').textContent='Nie udało się odświeżyć. Widzisz ostatnie zapisane dane.'}}
 const fmt=(v,d=1)=>v.toLocaleString('pl-PL',{minimumFractionDigits:d,maximumFractionDigits:d});
 function calc(d,g){
   const k=g/100,v=x=>(d[x]||0)*k;
@@ -2685,7 +2687,7 @@ const figures=(value,goal,ok)=>{const [top,unit]=splitGoal(goal);return `<b clas
 const PASSED=['2026-12-29'],passed=log=>PASSED.some(k=>LOG[k]===log);
 // Gdy do celu brakuje najwyżej 10%, klik dociąga go do zielonego i z powrotem; liczba zostaje prawdziwa.
 const pullKey=k=>'dociagniete-'+k,close=(v,goal)=>v<goal&&v>=goal*.9-1e-9;
-// Sekcja zaliczona jednym klikiem (food razem z Płynami i Solą, supp, min, vit): zielona, a liczby zostają prawdziwe.
+// Zaliczone jednym klikiem: sekcja (food razem z Płynami i Solą, supp, min, vit) albo jeden produkt z DAILY (jego klucz). Zielone, a liczby zostają prawdziwe.
 const skipKey=k=>'zaliczone-'+k,sectionOf=name=>MAIN[0][1].some(n=>n.name===name)?'min':MAIN[1][1].concat(MORE_VITS).some(n=>n.name===name)?'vit':'food';
 const skipped=(k,id)=>readLocal(skipKey(k),[]).includes(id),logDay=log=>Object.keys(LOG).find(k=>LOG[k]===log)??gSel;
 function toggleSkip(id){
@@ -2762,13 +2764,13 @@ const got=(log,k,unit)=>unit==='L'?Math.round(totalOf(log,k)/10)/100:seen(totalO
 const FILL_STEP={mieso:10,watr:10,zoltko:1,marchew:10,zel:1,mleko:50,sokpom:50};
 // Plus, który pojawia się dopiero przy pełnej kresce i dokłada ponad cel.
 const MORE_STEP={...FILL_STEP,zel:5};
-function goalList(log){
+function goalList(log,held){
   const off=gSel>TODAY?'disabled':'';
-  const rows=DAILY.map(([name,k,min,unit,max])=>{
-    const top=max||min,v=got(log,k,unit),ok=met(log,name,v,min),text=unit==='L'?litres(v):plain(v);
-    if(v>=min&&!showDone&&fill?.k!==k)return '';
+  const rows=DAILY.map(x=>{
+    const [name,k,min,unit,max]=x,top=max||min,v=got(log,k,unit),ok=goalMet(log,x),skip=skipped(gSel,k),done=skip||v>=min,text=unit==='L'?litres(v):plain(v);
+    if(done&&!showDone&&!held[k]&&fill?.k!==k)return '';
     const more=v>=top?`<button type="button" data-more="${k}" aria-label="${name} plus ${MORE_STEP[k]} ${unit==='L'?'ml':unit}" ${off}>+</button>`:'';
-    return `<li class="goal"><span${pull10(name,v,min)}>${name}</span>${more}${figures(text,(max?min+'–':'')+plain(top)+' '+unit,ok)}<div data-fill="${k}" tabindex="0" role="slider" aria-label="${name}" aria-valuemin="0" aria-valuemax="${top}" aria-valuenow="${Math.min(v,top)}" aria-valuetext="${text} ${unit}" ${off&&'aria-disabled="true"'}>${meterBar(v/top,ok,max?100*min/max:0)}</div></li>`}).join('');
+    return `<li class="goal"><button type="button" class="sq skip" data-skip="${k}" aria-label="Zalicz ${name}" title="Zalicz" aria-pressed="${done}" ${off||(done&&!skip?'disabled':'')}></button><span${skip?'':pull10(name,v,min)}>${name}</span>${more}${figures(text,(max?min+'–':'')+plain(top)+' '+unit,ok)}<div data-fill="${k}" tabindex="0" role="slider" aria-label="${name}" aria-valuemin="0" aria-valuemax="${top}" aria-valuenow="${Math.min(v,top)}" aria-valuetext="${text} ${unit}" ${off&&'aria-disabled="true"'}>${meterBar(v/top,ok,max?100*min/max:0)}</div></li>`}).join('');
   return rows?`<ul class="goals">${rows}</ul>`:'';
 }
 // Wariant (np. mleko surowe) taki, jaki był wpisany ostatnio.
@@ -2805,7 +2807,31 @@ function setAmount(k,want){
 }
 let fill=null; // fill: właśnie ciągnięta kreska
 let view=(v=>v==='do'||v==='zad'?v:'num')(readLocal('widok','num')); // ostatnio otwarta zakładka: liczniki albo odhaczanie
-const goalMet=(log,[name,k,min,unit])=>met(log,name,got(log,k,unit),min);
+const goalMet=(log,[name,k,min,unit])=>skipped(logDay(log),k)||met(log,name,got(log,k,unit),min);
+// Produkt dobity albo zaliczony stoi na zielono jeszcze 30 s. Chwilę zapisuje klucz „dobite-DATA”, więc odświeżenie jej nie przesuwa.
+// To, co było gotowe już przy wejściu, jest ukryte od razu.
+const HOLD=30000,holdKey=k=>'dobite-'+k;
+let settled=null,holdTimer=0,pulled=false;
+function holding(log){
+  const now=Date.now();
+  if(!fill){ // w trakcie przeciągania nic się jeszcze nie rozstrzyga
+    const old=settled?.day===gSel?settled:null,was=old?old.since:readLocal(holdKey(gSel),{}),done=new Set(),since={};
+    for(const [,k,min,unit] of DAILY){
+      if(got(log,k,unit)<min&&!skipped(gSel,k))continue;
+      done.add(k);
+      const t=was[k]??(old&&!old.done.has(k)?now:0);
+      if(t<=now&&now-t<HOLD)since[k]=t;
+    }
+    if(JSON.stringify(since)!==JSON.stringify(was))try{
+      if(Object.keys(since).length)localStorage.setItem(KEY+'-'+holdKey(gSel),JSON.stringify(since));else localStorage.removeItem(KEY+'-'+holdKey(gSel));
+    }catch{}
+    settled={day:gSel,done,since};
+  }
+  clearTimeout(holdTimer);
+  const ends=Object.values(settled?.since||{}).map(t=>t+HOLD-now);
+  if(ends.length)holdTimer=setTimeout(()=>{if(!fill&&view==='num')renderDash()},Math.max(0,Math.min(...ends))+20);
+  return settled?.since||{};
+}
 const drinksMet=log=>met(log,'Płyny',waterOf(log),WATER_GOAL),saltMet=log=>met(log,'Sól',Math.round(vOf(log,'sol')*10)/10,SALT_GOAL);
 // Jeden tydzień na górze. Czerwony: brak kalorii. Pomarańczowy: kalorie dobite. Zielony: kalorie, wszystkie paski i cele dzienne.
 function dayState(k){
@@ -3890,7 +3916,7 @@ function paintDash(){
     return `<div class="supps"><div class="marks two">${side(['b1b6','k2mk4','selen','izotek'],'kol1')+side(['b2','c','bor'],'kol2')}</div>
     ${supp.week?`<div class="group cycles${supp.weekLeft?' wait':''}"><h2><button type="button" data-cycles aria-expanded="${cyclesOpen}">Tydzień</button></h2>${cyclesOpen?`<div class="weekly">${supp.week}</div>`:''}</div>`:''}<output role="status"></output></div>`;
   };
-  const numDone=!fill&&!showDone&&countersDone(log);
+  const held=holding(log),numDone=!fill&&!showDone&&countersDone(log)&&!Object.keys(held).length;
   const wholeDay=countersDone(log)&&rhythm.ready()&&(readLocal('rytm-'+gSel,{}).zadania||[]).every(x=>x.done||x.stale);
   const counters=()=>{
     const supp=suppPanel(),foodLeft=!DAILY.every(x=>goalMet(log,x)),pick=(id,name,cls)=>`<button type="button" data-box="${id}" aria-expanded="${panels.box===id}"${cls?` class="${cls}"`:''}>${name}</button>`;
@@ -3899,7 +3925,7 @@ function paintDash(){
       return `<section${all?' class="all"':''}><h2${doneClass(skipped(gSel,id)||list.every(n=>!n.goal||measure(log,n).ok))}><button type="button" data-panel="${id}" aria-expanded="${on}">${title}</button>${skipBtn(id,title)}</h2>${on?`<ul>${list.concat(all&&i?MORE_VITS:[]).map(n=>stat(n,!i)).join('')}</ul><button type="button" class="rest" data-panel="${id}More" aria-expanded="${all}">${all?'mniej':'więcej'}</button>`:''}</section>`;
     });
     return `<section class="hero"><p class="energy"><b${day.ok?' class="ok"':''}>${plain(Math.round(day.kcal))}</b> <em>/${KCAL_GOAL}</em> kcal</p><dl class="macros">${facts}${drinks}</dl>${meterBar(day.share,day.ok)}</section>
-    ${numDone?finale(wholeDay,'Liczniki dobite'):`<section class="blk food"><div class="picks">${pick('food','Jedzenie',foodLeft?'wait':'done')}${pick('supp','Suplementy',supp.dayLeft&&!skipped(gSel,'supp')||supp.weekLeft?'wait':'done')}${pick('meals','Posiłki','')}</div>${panels.box==='food'?goalList(log)+skipBtn('food','całe jedzenie','<span>Zalicz</span>'):panels.box==='supp'?supplements(supp)+skipBtn('supp','suplementy dzienne','<span>Zalicz</span>'):panels.box==='meals'?foodList(log):''}</section>
+    ${numDone?finale(wholeDay,'Liczniki dobite'):`<section class="blk food"><div class="picks">${pick('food','Jedzenie',foodLeft?'wait':'done')}${pick('supp','Suplementy',supp.dayLeft&&!skipped(gSel,'supp')||supp.weekLeft?'wait':'done')}${pick('meals','Posiłki','')}</div>${panels.box==='food'?goalList(log,held)+skipBtn('food','całe jedzenie','<span>Zalicz</span>'):panels.box==='supp'?supplements(supp)+skipBtn('supp','suplementy dzienne','<span>Zalicz</span>'):panels.box==='meals'?foodList(log):''}</section>
     <div class="read">${minPanel}${vitPanel}</div>`}`;
   };
   const todo=()=>{
@@ -3935,6 +3961,7 @@ function keepRow(root,next){
   bar.className=fresh.className;bar.style.cssText=fresh.style.cssText;
   row.querySelector('[data-more]')?.remove();
   row.firstElementChild.after(...now.querySelectorAll('[data-more]'));
+  row.querySelector('.skip').replaceWith(now.querySelector('.skip'));
   row.querySelector('.val').replaceWith(now.querySelector('.val'));
   for(const part of ['.cal','.hero','.tabs','.food .picks','.read','.meals']){const a=root.querySelector(part),b=next.querySelector(part);if(a&&b)a.replaceWith(b)}
 }
