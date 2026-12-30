@@ -511,7 +511,7 @@ html{scroll-padding-top:205px}
 .me #vc .read .rest{min-height:1.625rem;color:var(--muted)}
 .me #vc .cycles.wait h2 button{color:#d9b168}
 .me .marks,.me .weekly{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--col)}
-.me .weekly{grid-template-rows:repeat(3,auto);grid-auto-flow:column}
+.me .weekly{grid-template-columns:minmax(0,1fr)}
 .me #vc .marks button{display:flex;align-items:center;gap:.4375rem;min-height:1.625rem;text-align:left;color:var(--ink)}
 .me #vc .marks small{margin-left:.375rem;color:var(--muted)}
 .me #vc :is(.sq,[data-supp-week]):before{content:"";flex:none;width:.875rem;height:.875rem;box-sizing:border-box;border:1.25px solid var(--muted);border-radius:.3125rem}
@@ -535,8 +535,7 @@ html{scroll-padding-top:205px}
 .me #vc .journal input[type=number]{appearance:textfield}
 .me #vc .journal input::-webkit-inner-spin-button{display:none}
 .me #vc .marks .sup-phase{margin-left:.75rem;color:var(--muted)}
-.me #vc .cyc{display:grid;grid-template-columns:3rem auto;justify-content:start;align-items:center;min-height:1.625rem;color:var(--ink)}
-.me #vc .cyc:nth-child(n+4){grid-template-columns:4.5rem auto}
+.me #vc .cyc{display:grid;grid-template-columns:4.5rem auto;justify-content:start;align-items:center;min-height:1.625rem;color:var(--ink)}
 .me #vc .cyc.done{color:var(--have)}
 .me .sup-dots{display:flex}
 .me #vc [data-supp-week]{display:grid;place-items:center start;width:1.375rem;height:1.625rem}
@@ -3033,6 +3032,7 @@ const rhythm=MAMA?null:(()=>{
       if(!archive('bed',b.endDay||k,b))return;
       if(b.endDay)write(b.endDay,{...read(b.endDay),end:null});
       if(b.nextDay)write(b.nextDay,without(read(b.nextDay),['bed','wake','planned']));
+      if(b.wake>Date.now())ring('odwolaj',{}).catch(quiet);
       day=gSel;
     }
   }
@@ -3054,7 +3054,7 @@ const rhythm=MAMA?null:(()=>{
       }
       if(data.nextDay){
         const n=read(data.nextDay);
-        if(!n.wake||n.planned)write(data.nextDay,{...n,...(data.bed?{bed:data.bed}:{}),wake:data.wake,planned:true});
+        if((!n.wake||n.planned)&&write(data.nextDay,{...n,...(data.bed?{bed:data.bed}:{}),wake:data.wake,planned:true})&&data.wake>Date.now())ring('ustaw',{wake:data.wake}).catch(quiet);
       }
     }else if(kind==='train'){
       const all=trainings();
@@ -3146,6 +3146,17 @@ const rhythm=MAMA?null:(()=>{
     panel.scrollIntoView({block:'nearest'});
   }
   function hide(){open=false;panel.remove();refresh()}
+  // Budzik gra program na komputerze Wojtka (127.0.0.1). Na telefonie zostaje okienko z godziną.
+  const PC=/Windows/.test(navigator.userAgent),CLOCK='http://127.0.0.1:8977/';
+  const ring=(path,body,ms=5000)=>!PC?Promise.reject():fetch(CLOCK+path,{...(body?{method:'POST',body:JSON.stringify(body)}:{}),...(ms?{signal:AbortSignal.timeout(ms)}:{})}).then(x=>x.ok?x.json():Promise.reject());
+  const quiet=()=>{};
+  ring('plan',null,0).catch(quiet); // za pierwszym razem przeglądarka pyta tu o zgodę, a nie dopiero przed snem
+  // Koniec dnia teraz, pobudka pod datą, do której należy.
+  function goBed(wake){
+    const now=Date.now(),k=!read(today()).wake&&dkey(wake)===today()?today():night(),cur=addDays(k,-1),c=read(cur);
+    if(!c.end&&!write(cur,{...c,end:now}))return false;
+    return write(k,{...read(k),bed:now,wake,planned:true});
+  }
   function error(s){panel.querySelector('.note').textContent=s}
   // Godzina z okienka należy do wybranego dnia jawy, także po północy.
   function moment(d,v){
@@ -3176,12 +3187,10 @@ const rhythm=MAMA?null:(()=>{
       ok=write(day,{...d,wake,planned:wake>Date.now()});
     }else if(kind==='bed'){
       if(tonight()){
-        const now=Date.now(),here=at(today(),v.wake);
-        // Bez pobudki tego dnia sen należy jeszcze do poprzedniego: pobudka może być dziś.
-        const k=!read(today()).wake&&here>now?today():night(),near=at(dkey(now),v.wake),wake=near>now?near:at(addDays(dkey(now),1),v.wake),cur=addDays(k,-1),c=read(cur);
+        const now=Date.now(),near=at(dkey(now),v.wake),wake=near>now?near:at(addDays(dkey(now),1),v.wake);
         if(wake<=now||wake-now>JAWA_MAX)return error('Zła godzina.');
-        if(!c.end&&!write(cur,{...c,end:now}))return;
-        if(!write(k,{...read(k),bed:now,wake,planned:true}))return;
+        if(!goBed(wake))return;
+        ring('ustaw',{wake}).catch(quiet);
         day=gSel;
         return /iPhone|iPad/.test(navigator.userAgent)?show('alarm'):hide();
       }
@@ -3211,7 +3220,7 @@ const rhythm=MAMA?null:(()=>{
       const id=page;untick(b.dataset.id);
       return seen&&gSel===day&&filled(id)&&(!isTally(id)||read(day)[id]?.length)?show(id):hide();
     }
-    if(a==='up'){write(day,{...read(day),wake:Date.now(),planned:false});return hide()}
+    if(a==='up'){if(read(day).wake>Date.now())ring('odwolaj',{}).catch(quiet);write(day,{...read(day),wake:Date.now(),planned:false});return hide()}
     show(a);
   });
   // Wpisy z czatu leżą w repo w wpisy.enc, zaszyfrowane, bo repo jest publiczne. Klucz zna tylko to urządzenie.
@@ -3326,6 +3335,14 @@ const rhythm=MAMA?null:(()=>{
     if(b.getAttribute('aria-pressed')==='true')return untick(a);
     if(a.startsWith('med:'))return write(day,{...read(day),[a.slice(4)]:true});
     if(a==='walk'&&active())return write(day,{...read(day),[a]:(read(day)[a]||[]).concat({t:Date.now(),text:''})});
+    // Jeden klik: komputer zna ustalone godziny snu albo twardą pobudkę. Bez tego okienko pyta o godzinę.
+    if(a==='bed'&&tonight()&&PC){
+      if(b.disabled)return;
+      b.disabled=true;const k=gSel;
+      return ring('ustaw',{}).then(x=>{
+        if(goBed(x.wake)){if(gSel===k){day=k;show('bed')}}else ring('odwolaj',{}).catch(quiet);
+      },()=>{if(gSel===k){day=k;show('bed')}}).finally(()=>{b.disabled=false});
+    }
     show(a);
   });
   addEventListener('storage',e=>{if(e.key?.startsWith(key('')))refresh()});
