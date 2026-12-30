@@ -374,6 +374,25 @@ html{scroll-padding-top:205px}
    Na kartach leży to, co się klika albo przesuwa. Prosto na tle leżą liczby tylko do czytania. */
 .me{--paper:#0d0d0e;--card:#18181b;--tile:#2a2a2f;--track:#35353b;--line:#29292e;--ink:#f1f1f3;--muted:#a3a3ab;--have:#48ad77;--on-have:#06120b;--miss:#963a3a;--kcal:#a35c17;
   --f1:2.25rem;--f2:1.25rem;--f3:1rem;--f4:.875rem;--gap:.4375rem;--pad:.75rem;--r:.75rem;--btn:1.75rem;--row:1.625rem;--col:1.25rem;--val:2.375rem;--aim:4.625rem}
+.me #ognisko{position:fixed;z-index:-1;left:0;bottom:0;width:100%;height:min(24rem,48vh);pointer-events:none;transition:opacity .45s}
+.me #ognisko.off{opacity:0}
+.me .finale{display:grid;justify-items:center;gap:.625rem;padding:2.5rem 0 1.5rem;text-align:center}
+.me .finale svg{width:2.75rem;height:2.75rem;fill:none;stroke:var(--have);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.me .finale.whole svg{width:3.5rem;height:3.5rem}
+.me #vc .finale p{color:var(--ink);font-size:var(--f3);font-weight:600}
+.me #vc .finale.whole p{font-size:1.5rem;line-height:2rem;letter-spacing:-.02em}
+.me #vc .finale small{color:var(--muted)}
+.me .finale circle{stroke-dasharray:132;stroke-dashoffset:0}
+.me .finale path{stroke-dasharray:28}
+.me .finale.new circle{animation:rysuj .9s cubic-bezier(.3,0,.2,1) both}
+.me .finale.new path{animation:rysuj2 .45s .7s ease-out both}
+.me .finale.new :is(p,small){animation:wejdz .7s .9s ease-out both}
+@keyframes rysuj{from{stroke-dashoffset:132}}
+@keyframes rysuj2{from{stroke-dashoffset:28;opacity:0}}
+@keyframes wejdz{from{opacity:0;transform:translateY(.375rem)}}
+@media(prefers-reduced-motion:reduce){.me .finale *{animation:none!important}}
+.me.asleep #ognisko{height:70vh}
+.me body{padding-bottom:9rem}
 .me .nav,.me #vk,.me #vp,.me #vz,.me #ve{display:none}
 .me .w{max-width:28rem;padding:calc(.75rem + env(safe-area-inset-top)) calc(.75rem + env(safe-area-inset-right)) calc(1rem + env(safe-area-inset-bottom)) calc(.75rem + env(safe-area-inset-left))}
 .me #vc{font-size:var(--f4);line-height:1.25rem;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -546,7 +565,11 @@ html{scroll-padding-top:205px}
 
 /* Do czytania: minerały i witaminy */
 .me .read{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:var(--col);padding:.375rem var(--pad) 0}
-.me .read h2{margin-bottom:.125rem}
+.me .read h2{display:flex;align-items:center;justify-content:space-between;margin-bottom:.125rem}
+.me #vc .skip{position:relative;display:flex;align-items:center;gap:.5rem;touch-action:manipulation}
+.me #vc .skip:after{content:"";position:absolute;inset:-.625rem -.625rem -.5rem -.875rem}
+.me #vc .food>.skip{margin:.625rem .625rem .125rem auto;width:max-content;color:var(--muted)}
+.me #vc .skip[aria-pressed=true]{color:var(--have)}
 .me .stat{display:grid;grid-template-columns:minmax(0,1fr) auto auto}
 .me #vc .stat{box-sizing:border-box;align-content:start;height:var(--row);padding-top:.125rem;line-height:1.125rem}
 .me .stat .aim{display:none}
@@ -2652,7 +2675,16 @@ const figures=(value,goal,ok)=>{const [top,unit]=splitGoal(goal);return `<b clas
 const PASSED=['2026-12-29'],passed=log=>PASSED.some(k=>LOG[k]===log);
 // Gdy do celu brakuje najwyżej 10%, klik dociąga go do zielonego i z powrotem; liczba zostaje prawdziwa.
 const pullKey=k=>'dociagniete-'+k,close=(v,goal)=>v<goal&&v>=goal*.9-1e-9;
-const met=(log,name,v,goal)=>passed(log)||v>=goal||close(v,goal)&&readLocal(pullKey(Object.keys(LOG).find(k=>LOG[k]===log)),[]).includes(name);
+// Sekcja zaliczona jednym klikiem (food razem z Płynami i Solą, supp, min, vit): zielona, a liczby zostają prawdziwe.
+const skipKey=k=>'zaliczone-'+k,sectionOf=name=>MAIN[0][1].some(n=>n.name===name)?'min':MAIN[1][1].concat(MORE_VITS).some(n=>n.name===name)?'vit':'food';
+const skipped=(k,id)=>readLocal(skipKey(k),[]).includes(id),logDay=log=>Object.keys(LOG).find(k=>LOG[k]===log)??gSel;
+function toggleSkip(id){
+  const set=new Set(readLocal(skipKey(gSel),[]));if(!set.delete(id))set.add(id);
+  try{localStorage.setItem(KEY+'-'+skipKey(gSel),JSON.stringify([...set]))}catch{alert('Brak miejsca na zapis w tej przeglądarce.')}
+  renderDash();
+}
+const skipBtn=(id,name,text='')=>`<button type="button" class="sq skip" data-skip="${id}" aria-label="Zalicz ${name}" title="Zalicz" aria-pressed="${skipped(gSel,id)}" ${gSel>TODAY?'disabled':''}>${text}</button>`;
+const met=(log,name,v,goal)=>passed(log)||v>=goal||skipped(logDay(log),sectionOf(name))||close(v,goal)&&readLocal(pullKey(logDay(log)),[]).includes(name);
 const pull10=(name,v,goal)=>close(v,goal)&&gSel<=TODAY?` data-pull="${name}"`:'';
 function togglePull(name){
   const set=new Set(readLocal(pullKey(gSel),[]));if(!set.delete(name))set.add(name);
@@ -2767,8 +2799,7 @@ const goalMet=(log,[name,k,min,unit])=>met(log,name,got(log,k,unit),min);
 const drinksMet=log=>met(log,'Płyny',waterOf(log),WATER_GOAL),saltMet=log=>met(log,'Sól',Math.round(vOf(log,'sol')*10)/10,SALT_GOAL);
 // Jeden tydzień na górze. Czerwony: brak kalorii. Pomarańczowy: kalorie dobite. Zielony: kalorie, wszystkie paski i cele dzienne.
 function dayState(k){
-  if(k===TODAY)return kcalDay(k).ok?'kcal':''; // dziś tylko pomarańczowy, czerwony i zielony dopiero po następnej pobudce
-  if(!kcalDay(k).ok)return 'miss';
+  if(!kcalDay(k).ok)return k===TODAY?'':'miss'; // czerwony dopiero po następnej pobudce, zielony od razu po komplecie
   const log=LOG[k]||[];
   if(passed(log))return 'ok';
   return TEN.every(n=>!n.goal||measure(log,n).ok)&&DAILY.every(x=>goalMet(log,x))&&drinksMet(log)?'ok':'kcal';
@@ -3368,7 +3399,7 @@ const rhythm=MAMA?null:(()=>{
     const b=e.target.closest('[data-job]');if(!b)return;
     const d=read(gSel);write(gSel,{...d,zadania:jobs(gSel).map(x=>x.t===+b.dataset.job?{...x,done:!x.done}:x)});
   });
-  return {tasks,tasksDone:()=>jobs(gSel).length>0&&jobs(gSel).every(x=>x.done),part,stops,alive,mount,focused,fold:()=>early.clear(),archive,again,trainings,ready:()=>[0,1,2].every(ready)};
+  return {tasks,tasksDone:()=>jobs(gSel).length>0&&jobs(gSel).every(x=>x.done),part,stops,alive,mount,focused,fold:()=>early.clear(),archive,again,trainings,ready:()=>[0,1,2].every(ready),share:()=>[0,1,2].filter(ready).length/3,asleep:()=>{const n=read(night()),d=read(today());return pending(n)||d.end?n.bed||d.end||Date.now():0}};
 })();
 function toggleSupp(id){
   const key='supp-day-'+gSel,set=new Set(readLocal(key,[]));
@@ -3420,12 +3451,396 @@ function restorePortion(id,k,data){
   localStorage.setItem(KEY+'-nawod-'+k,JSON.stringify([...new Set(readLocal('nawod-'+k,[])).add(id)]));
   save();
 }
+/* ===== Ognisko ===== Żar pali się zawsze, z dobijanymi celami rośnie ogień, komplet dnia bucha i płonie do pobudki. */
+const campfire=MAMA?null:(()=>{
+  const cv=document.createElement('canvas');cv.id='ognisko';cv.setAttribute('aria-hidden','true');
+  const gl=cv.getContext('webgl',{premultipliedAlpha:true,antialias:false,powerPreference:'low-power'});
+  if(!gl)return null;
+  const VS='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+  const FS=[`precision highp float;
+uniform vec2 R;uniform float T,heat,flame,burst;
+float h1(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+vec4 h4(vec2 p){vec4 q=fract(vec4(p.xyxy)*vec4(.1031,.1030,.0973,.1099));q+=dot(q,q.wzxy+33.33);return fract((q.xxyz+q.yzzw)*q.zywx);}
+float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+1.),f.x),f.y);}
+float fbm(vec2 p){float s=0.,a=.533;for(int i=0;i<4;i++){s+=a*ns(p);p=mat2(1.6,1.2,-1.2,1.6)*p+17.3;a*=.5;}return s;}
+vec3 bb(float x){x=max(x,0.);return vec3(1.05*x,.235*pow(x,1.75),.028*pow(x,2.7));}
+float crack(vec2 p){vec2 i=floor(p),f=fract(p);float a=9.,b=9.;
+for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(float(x),float(y));vec4 h=h4(i+g);vec2 o=abs(g+h.xy*.75+.12-f);float d=max(o.x,o.y)*.75+.25*(o.x+o.y);if(d<a){b=a;a=d;}else if(d<b)b=d;}
+return b-a;}
+float W;
+vec4 win;
+vec2 wid;float kind,contact,llen;
+void logg(vec2 p,vec2 a,vec2 b,float r,float seed,float fr){
+vec2 d=b-a;float l=length(d);d/=l;vec2 q=p-a;float u=dot(q,d),v=dot(q,vec2(-d.y,d.x));if(d.x<0.)v=-v;
+r*=1.+.16*(ns(vec2(u*9.,seed))-.5)+.07*(ns(vec2(u*45.,seed+4.))-.5);
+float vv=v/r,e=(u-l)/(r*.42),cap=e*e+vv*vv,ragged=(ns(vec2(vv*4.,seed))-.5)*r*.9;
+float o=max(abs(v)-r,max(-u+ragged,u-l));
+if(cap<1.&&u>l-r*.42){kind=3.;win=vec4(e,vv,r,fr);wid=vec2(seed);contact=1.;llen=l;}
+else if(o<0.){kind=2.;win=vec4(u,vv,r,fr);wid=vec2(seed);contact=1.;llen=l;}
+else contact=min(contact,max(o,0.)/.055);}
+float flames(vec2 p,float s,float amp,float wd,out float tip){
+float y=p.y/amp,x=p.x/wd;tip=0.;if(y<-.3||y>1.7||abs(x)>1.4)return 0.;
+float yy=max(y,0.);
+x+=(ns(vec2(p.x*3.+s,p.y*3.2-T*1.25))-.5)*.42*yy*(.35/wd+.3)+(ns(vec2(p.x*9.-s,p.y*8.-T*2.3))-.5)*.16*min(yy*2.,1.)*(.35/wd+.3);
+float px=x*wd;
+float n=fbm(vec2(px*10.+s,p.y*2.6/(.55+amp)-T*1.35));float fil=1.-abs(2.*ns(vec2(px*19.+n*3.+s,p.y*3.2-T*1.7))-1.);
+float loc=ns(vec2(px*9.+s*3.1,T*.42+s))*.65+ns(vec2(px*21.+s,T*.8))*.35;
+float env=max(1.-x*x,0.);
+float hl=env*(.1+1.5*smoothstep(mix(.42,.12,clamp(flame+burst,0.,1.)),.85,loc));
+float d=hl-yy+(n-.5)*(.35+1.05*yy);
+tip=yy;return smoothstep(0.,.4,d)*smoothstep(1.65,1.15,y)*smoothstep(-.25,.45,y)*(.12+.75*n*n*1.6+.5*fil*fil*n);}
+void main(){
+vec2 p=gl_FragCoord.xy/R.y;float asp=R.x/R.y;p.x-=asp*.5;
+W=min(asp*.47,1.12);float sc=min(1.,W/.95),fl=clamp(flame+burst*.8,0.,1.6);
+float ax=abs(p.x)/W;
+float flick=.86+.28*ns(vec2(T*2.1,3.));
+vec3 col=vec3(0);float al=0.;
+float lit=(.25*heat+.95*fl*flick);
+float fadeT=pow(smoothstep(1.,.3,p.y),1.7)*exp(-ax*ax*.55);
+for(int k=0;k<2;k++){float kk=float(k),s=mix(.17,.33,kk),i=floor(p.x/s+kk*.37);vec4 h=h4(vec2(i,7.+kk));
+float w=s*mix(.07,.17,h.x),c=(i+.5+(h.y-.5)*.55-kk*.37)*s+(p.y-.3)*(h.z-.5)*.12,x=(p.x-c)/w;
+x+=(ns(vec2(p.y*9.,i))-.5)*.25;
+float m=smoothstep(1.,.8,abs(x))*step(.25,h.w);
+float bark=.35+.9*ns(vec2(x*3.+i*9.,p.y*16.))*ns(vec2(x*7.+i,p.y*60.));
+float side=clamp(.5-x*sign(c)*.6,0.,1.);
+vec3 tc=vec3(.115,.047,.018)*bark*side*lit*mix(.45,1.,kk)*fadeT;
+float ma=m*fadeT*.85;col=mix(col,tc*m,m);al=mix(al,ma,m);}
+float gy=.2+.05*(ns(vec2(p.x*4.,2.))-.5)+.02*(ns(vec2(p.x*21.,5.))-.5);
+float gm=smoothstep(gy+.03,gy-.07,p.y);
+if(gm>0.){vec2 g=vec2(p.x*14.,p.y*46.);float a=fbm(g),b=ns(g*4.3);
+float fall=exp(-ax*ax*1.5);
+vec3 gc=vec3(.10,.052,.028)*a*a*(.4+b)*fall*(.35*heat+.9*fl*flick)*1.6+vec3(.004);
+float ga=gm*smoothstep(1.55,.75,ax);col=mix(col,gc,ga);al=mix(al,1.,ga);}
+kind=0.;contact=1.;win=vec4(0);
+vec2 w=(vec2(ns(p*19.),ns(p*19.+40.))-.5)*.013+(vec2(ns(p*62.),ns(p*62.+9.))-.5)*.0045,pw=p+w;
+if(p.y<.47)for(int r=0;r<11;r++){float fi=float(r),fr=fi/10.,odd=mod(fi,2.);
+float s=mix(.05,.115,fr)*mix(1.,.62,odd),off=h1(vec2(fi,3.))*9.,b0=floor(pw.x/s+off);
+for(int k=-1;k<=1;k++){float id=b0+float(k);vec4 h=h4(vec2(id,fi*13.+1.)),g=h4(vec2(id+50.,fi*7.+5.));
+float cx=(id+.5+(h.x-.5)*.5-off)*s,xx=abs(cx)/W,pres=1.-smoothstep(.42,.98,xx+(h.w-.5)*.42);
+if(pres<.08)continue;
+float mound=.45+.55*exp(-xx*xx*3.2);
+vec2 c=vec2(cx,mix(.262,-.005,pow(fr,.85))*mound+(h.y-.5)*s*.7);
+float sz=s*mix(.46,1.02,g.x*g.x)*mix(.45,1.,pres),an=(g.y-.5)*1.6,ca=cos(an),sa=sin(an);
+vec2 q=(pw-c)/sz;q=vec2(ca*q.x+sa*q.y,-sa*q.x+ca*q.y);q.y*=1.+1.*g.z;
+vec4 kk=1.02+.5*fract(g*7.3+h.x);q.x+=.5*(g.w-.5)*q.y;
+float d=max(max(abs(q.x+.12*(h.z-.5))*kk.x,abs(q.y)*kk.y),max(abs(q.x*.62+q.y*.78)*kk.z,abs(q.x*.8-q.y*.6)*kk.w));d=mix(d,length(q),.16);
+if(d<1.){kind=1.;win=vec4(q,sz,fr);wid=vec2(id,fi);contact=1.;llen=an;}
+else contact=min(contact,(d-1.)*sz/.05);}
+vec2 lp=p+w*.18;
+if(r==2)logg(lp,vec2(.50,.335)*vec2(sc,1.),vec2(-.40,.205)*vec2(sc,1.),.040,3.,fr);
+if(r==4)logg(lp,vec2(-.66,.29)*vec2(sc,1.),vec2(.16,.165)*vec2(sc,1.),.050,11.,fr);
+if(r==6)logg(lp,vec2(.74,.215)*vec2(sc,1.),vec2(.10,.105)*vec2(sc,1.),.046,23.,fr);
+}
+float fr=win.w,big=ns(vec2(p.x*3.3+T*.018,p.y*5.-T*.022)),big2=ns(vec2(p.x*7.-T*.03,p.y*11.+4.));
+float F=exp(-ax*ax*3.4)*smoothstep(-.03,.13,p.y)*(.35+.85*big+.35*big2)*heat*1.25;
+if(kind>.5){
+vec3 N;float alb,ash,e=0.,ao=1.,grain=ns(p*150.),mid=ns(p*48.+wid),fine=ns(p*330.);
+float near=exp(-contact*3.6),br=.5+.5*sin(T*(.22+.3*h1(wid+2.))+h1(wid)*40.),lum=mix(.28,1.25,h1(wid+9.))*mix(.62,1.12,br);
+vec3 tint=vec3(1);
+if(kind<1.5){
+vec2 q=win.xy;float z=9.,z2=9.;N=vec3(0,0,1);
+for(int j=0;j<6;j++){vec4 h=h4(wid*3.1+float(j)*5.7);float a=(float(j)+h.x*.9)*1.047;vec3 n=normalize(vec3(cos(a),sin(a),.35+1.1*h.y));
+float zz=(.62+.3*h.z-dot(q,n.xy))/n.z;if(zz<z){z2=z;z=zz;N=n;}else if(zz<z2)z2=zz;}
+float ce=cos(llen),se=sin(llen);N.xy=vec2(ce*N.x-se*N.y,se*N.x+ce*N.y);
+vec2 sq=vec2(ce*q.x-se*q.y,se*q.x+ce*q.y);
+N=normalize(mix(N,vec3(sq,sqrt(max(1.-dot(q,q)*.8,.05))),.22));
+N=normalize(N+vec3(grain-.5,mid-.5,0.)*.5);
+float edge=1.-smoothstep(0.,.16,z2-z);
+ash=smoothstep(.38,.8,N.y*.42+mid*.55+h1(wid+4.)*.42+edge*.12-.1);
+alb=mix(.028+.03*grain,.23+.2*grain,ash*.85);
+float under=smoothstep(.35,-.85,sq.y);
+float cr=0.;if(h1(wid+21.)>.45){float c=crack(q*1.7+wid);cr=(1.-smoothstep(.0,.13,c))*smoothstep(.3,.75,mid+.25*under);}
+float patchy=smoothstep(.2,.85,mid*.65+grain*.35);
+e=F*lum*(under*1.25*patchy+near*1.15+cr*.9+.32*patchy*patchy*(1.-ash*.6));
+e*=1.-.55*ash*(1.-near);
+ao=.35+.65*smoothstep(-1.,.4,sq.y);
+}else{
+float u=win.x,v=win.y,r=win.z,sd=wid.x;
+if(kind<2.5){
+float cy=clamp(v,-1.,1.);N=vec3(0.,cy,sqrt(1.-cy*cy));
+float th=asin(cy);vec2 lu=vec2(u/r,th);
+float g1=ns(vec2(lu.x*1.6,th*13.+sd)),g2=ns(vec2(lu.x*4.5,th*34.+sd)),g3=ns(vec2(lu.x*.7,th*5.+sd));
+float split=smoothstep(.05,.22,th+.35*(g3-.5)+.15*sin(sd));
+float burn=smoothstep(.25,.85,u/llen*1.05+.35*(ns(vec2(lu.x*1.3,sd))-.5)+.42*(.35-cy));
+float c=crack(vec2(lu.x*1.7,th*2.6)+sd+.25*vec2(g3,g1)),cr=1.-smoothstep(.02,.17,c);
+vec3 wood=mix(vec3(.12,.085,.062)*(.35+g1),vec3(.42,.27,.155)*(.4+.75*g1*(.5+g2)),split);
+wood*=.55+.45*smoothstep(.12,.4,g2);
+ash=burn*smoothstep(.5,.9,cy*.35+mid*.75+.12);
+vec3 ch=mix(vec3(.026+.022*grain)*(1.-.75*cr),vec3(.3+.2*grain),ash*.75*(1.-cr));
+tint=mix(wood,ch,burn);alb=1.;
+N=normalize(N+vec3((g2-.5)*.25,(g1-.5)*.7-burn*(smoothstep(.0,.3,c)-.5)*.35,0.));
+float un=smoothstep(.15,-.95,cy);
+e=F*mix(.7,1.1,br)*(burn*(cr*(.25+1.25*un)*smoothstep(.25,.7,mid+un*.3)+un*un*.75*grain)+near*.95*(.35+.65*burn));
+ao=.3+.7*smoothstep(-1.,.35,cy);
+}else{
+float rr=length(win.xy),c=crack(vec2(u*2.2,v*2.4)+sd),ring=.5+.5*sin(rr*26.+4.*mid);
+N=normalize(vec3(.35,.1+(grain-.5)*.5,.9));ash=smoothstep(.45,.8,mid*.7+rr*.3);
+tint=mix(vec3(.03)*(.6+.6*ring),vec3(.32),ash*.55);alb=1.;
+e=F*mix(.55,1.1,br)*((1.-smoothstep(0.,.2,c))*1.2+.55*mid*smoothstep(.5,-.9,v)+near);ao=.8;
+}
+}
+e*=.72+.5*fine;
+vec2 L=normalize(vec2(-p.x*1.4,.38-p.y+.05));
+float up=max(dot(N,normalize(vec3(L*.9,.55))),0.),lo=max(dot(N,normalize(vec3(-p.x*.8,-.55,.6))),0.);
+float fall=1./(1.+ax*ax*3.2);
+vec3 li=vec3(1.,.42,.14)*(up*min(fl,1.1)*flick*.72*fall+lo*F*.75+.24*heat*fall*(.3+.7*max(N.y*.6+N.z*.5,0.)))+vec3(.045,.050,.060)*(.35+.65*max(N.y,0.));
+li+=vec3(1.,.27,.05)*near*F*.5;
+vec3 s=tint*alb*li*ao*(.75+.4*fine)+bb(e*1.55);
+float ed=smoothstep(1.2,.8,ax);
+col=mix(col,s,ed);al=mix(al,1.,ed);
+}else{
+float in_=smoothstep(.27*(.45+.55*exp(-ax*ax*3.2))+.012,.2*(.45+.55*exp(-ax*ax*3.2)),p.y);
+float g=ns(p*34.+vec2(0.,-T*.05)),ck=crack(pw*vec2(38.,58.)),bl2=smoothstep(.03,.4,ck);float ex=F*in_*(mix(.95,.4,bl2)*(.35+1.1*g)+.25*ns(p*170.)*g);
+float m=in_*smoothstep(1.,.6,ax);col=mix(col,vec3(.008,.006,.005)+bb(ex*1.4),m);al=mix(al,1.,m);
+}
+float by=(p.y-.15);float bl=exp(-ax*ax*3.6-by*by*(by>0.?22.:60.))*heat*(.6+.5*big);
+col+=vec3(.15,.036,.006)*bl;
+float hz=exp(-ax*ax*2.2-max(by,0.)*3.6)*fl*flick*smoothstep(1.,.5,p.y);col+=vec3(.115,.040,.010)*hz;
+if(fl>.005){float amp=mix(.13,.52,smoothstep(0.,1.,flame))+burst*.2,wd=W*mix(.52,.5,flame)+.04*burst;float st=smoothstep(0.,.12,fl),t0,t1,t2;
+float a=flames(p-vec2(.03,.20),1.7,amp,wd,t0),b=flames(p-vec2(-.05*sc,.145),8.3,amp*.86,wd*.86,t1),c=flames(p-vec2(.09*sc,.10),21.,amp*.55,wd*.7,t2);
+float str=mix(1.,1.2,clamp(fl,0.,1.));
+vec3 f=bb(a*mix(2.5,.95,min(t0*1.1,1.))*str)+bb(b*mix(2.6,1.,min(t1*1.1,1.))*str)+bb(c*1.25*str)*.7;
+f*=vec3(1.,1.35,1.5)*st*smoothstep(1.,.76,p.y);
+float o=clamp((a+b*.8)*mix(.2,.5,clamp(fl,0.,1.)),0.,.8)*st;col=col*(1.-o*.65)+f;al=max(al,o*.5*smoothstep(1.,.82,p.y));}
+for(int i=0;i<12;i++){float fi=float(i),per=3.5+4.*h1(vec2(fi,1.)),tt=T/per+h1(vec2(fi,2.)),n=floor(tt),f=tt-n;vec4 h=h4(vec2(n,fi+30.));
+if(h.w>.18+.35*heat*.5+.6*fl)continue;
+vec2 c=vec2((h.x-.5)*W*.9+(h.y-.5)*.35*f+.035*sin(f*9.+h.z*20.)*f,.2+f*(.35+.5*h.z+.2*burst));
+vec2 d=p-c;d.x+=d.y*(h.y-.5)*.8;d.y*=.42;float rr=.0017*(1.-.5*f)+.6/R.y;
+col+=bb(2.2*(1.-f))*exp(-dot(d,d)/(rr*rr))*smoothstep(0.,.08,f)*smoothstep(1.,.6,f)*smoothstep(1.,.85,p.y);}
+col=1.-exp(-col*1.75);col=pow(col,vec3(.92));
+col+=(h1(gl_FragCoord.xy)-.5)/255.;
+al=clamp(max(al,max(col.r,max(col.g,col.b))*.6),0.,1.);
+gl_FragColor=vec4(max(col,0.),al);
+}`,`precision highp float;
+uniform vec2 R;uniform float T,heat,flame,burst;
+float h1(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+vec4 h4(vec2 p){vec4 q=fract(vec4(p.xyxy)*vec4(.1031,.1030,.0973,.1099));q+=dot(q,q.wzxy+33.33);return fract((q.xxyz+q.yzzw)*q.zywx);}
+float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+1.),f.x),f.y);}
+float fbm(vec2 p){float s=0.,a=.533;for(int i=0;i<4;i++){s+=a*ns(p);p=mat2(1.6,1.2,-1.2,1.6)*p+17.3;a*=.5;}return s;}
+vec3 bb(float x){x=max(x,0.);return vec3(1.05*x,.235*pow(x,1.75),.028*pow(x,2.7));}
+float crack(vec2 p){vec2 i=floor(p),f=fract(p);float a=9.,b=9.;
+for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(float(x),float(y));vec4 h=h4(i+g);vec2 o=abs(g+h.xy*.75+.12-f);float d=max(o.x,o.y)*.75+.25*(o.x+o.y);if(d<a){b=a;a=d;}else if(d<b)b=d;}
+return b-a;}
+float W;
+vec4 win;
+vec2 wid;float kind,contact,llen;
+void logg(vec2 p,vec2 a,vec2 b,float r,float seed,float fr){
+vec2 d=b-a;float l=length(d);d/=l;vec2 q=p-a;float u=dot(q,d),v=dot(q,vec2(-d.y,d.x));if(d.x<0.)v=-v;
+r*=1.+.16*(ns(vec2(u*9.,seed))-.5)+.07*(ns(vec2(u*45.,seed+4.))-.5);
+float vv=v/r,e=(u-l)/(r*.42),cap=e*e+vv*vv,ragged=(ns(vec2(vv*4.,seed))-.5)*r*.9;
+float o=max(abs(v)-r,max(-u+ragged,u-l));
+if(cap<1.&&u>l-r*.42){kind=3.;win=vec4(e,vv,r,fr);wid=vec2(seed);contact=1.;llen=l;}
+else if(o<0.){kind=2.;win=vec4(u,vv,r,fr);wid=vec2(seed);contact=1.;llen=l;}
+else contact=min(contact,max(o,0.)/.055);}
+float flames(vec2 p,float s,float amp,float wd,out float tip){
+float y=p.y/amp,x=p.x/wd;tip=0.;if(y<-.3||y>1.7||abs(x)>1.4)return 0.;
+float yy=max(y,0.);
+x+=(ns(vec2(p.x*3.+s,p.y*3.2-T*1.25))-.5)*.42*yy*(.35/wd+.3)+(ns(vec2(p.x*9.-s,p.y*8.-T*2.3))-.5)*.16*min(yy*2.,1.)*(.35/wd+.3);
+float px=x*wd;
+float n=fbm(vec2(px*10.+s,p.y*2.6/(.55+amp)-T*1.35));float fil=1.-abs(2.*ns(vec2(px*19.+n*3.+s,p.y*3.2-T*1.7))-1.);
+float loc=ns(vec2(px*9.+s*3.1,T*.42+s))*.65+ns(vec2(px*21.+s,T*.8))*.35;
+float env=max(1.-x*x,0.);
+float hl=env*(.1+1.5*smoothstep(mix(.42,.12,clamp(flame+burst,0.,1.)),.85,loc));
+float d=hl-yy+(n-.5)*(.35+1.05*yy);
+tip=yy;return smoothstep(0.,.4,d)*smoothstep(1.65,1.15,y)*smoothstep(-.25,.45,y)*(.12+.75*n*n*1.6+.5*fil*fil*n);}
+void main(){
+vec2 p=gl_FragCoord.xy/R.y;float asp=R.x/R.y;p.x-=asp*.5;
+W=min(asp*.47,1.12);float sc=min(1.,W/.95),fl=clamp(flame+burst*.8,0.,1.6);
+float ax=abs(p.x)/W;
+float flick=.86+.28*ns(vec2(T*2.1,3.));
+vec3 col=vec3(0);float al=0.;
+float lit=(.25*heat+.95*fl*flick);
+float fadeT=pow(smoothstep(1.,.3,p.y),1.7)*exp(-ax*ax*.55);
+for(int k=0;k<2;k++){float kk=float(k),s=mix(.17,.33,kk),i=floor(p.x/s+kk*.37);vec4 h=h4(vec2(i,7.+kk));
+float w=s*mix(.07,.17,h.x),c=(i+.5+(h.y-.5)*.55-kk*.37)*s+(p.y-.3)*(h.z-.5)*.12,x=(p.x-c)/w;
+x+=(ns(vec2(p.y*9.,i))-.5)*.25;
+float m=smoothstep(1.,.8,abs(x))*step(.25,h.w);
+float bark=.35+.9*ns(vec2(x*3.+i*9.,p.y*16.))*ns(vec2(x*7.+i,p.y*60.));
+float side=clamp(.5-x*sign(c)*.6,0.,1.);
+vec3 tc=vec3(.115,.047,.018)*bark*side*lit*mix(.45,1.,kk)*fadeT;
+float ma=m*fadeT*.85;col=mix(col,tc*m,m);al=mix(al,ma,m);}
+float gy=.2+.05*(ns(vec2(p.x*4.,2.))-.5)+.02*(ns(vec2(p.x*21.,5.))-.5);
+float gm=smoothstep(gy+.03,gy-.07,p.y);
+if(gm>0.){vec2 g=vec2(p.x*14.,p.y*46.);float a=fbm(g),b=ns(g*4.3);
+float fall=exp(-ax*ax*1.5);
+vec3 gc=vec3(.10,.052,.028)*a*a*(.4+b)*fall*(.35*heat+.9*fl*flick)*1.6+vec3(.004);
+float ga=gm*smoothstep(1.55,.75,ax);col=mix(col,gc,ga);al=mix(al,1.,ga);}
+kind=0.;contact=1.;win=vec4(0);
+vec2 w=(vec2(ns(p*19.),ns(p*19.+40.))-.5)*.013+(vec2(ns(p*62.),ns(p*62.+9.))-.5)*.0045,pw=p+w;
+if(p.y<.47)for(int r=0;r<11;r++){float fi=float(r),fr=fi/10.,odd=mod(fi,2.);
+float s=mix(.05,.115,fr)*mix(1.,.62,odd),off=h1(vec2(fi,3.))*9.,b0=floor(pw.x/s+off);
+for(int k=-1;k<=1;k++){float id=b0+float(k);vec4 h=h4(vec2(id,fi*13.+1.)),g=h4(vec2(id+50.,fi*7.+5.));
+float cx=(id+.5+(h.x-.5)*.5-off)*s,xx=abs(cx)/W,pres=1.-smoothstep(.42,.98,xx+(h.w-.5)*.42);
+if(pres<.08)continue;
+float mound=.45+.55*exp(-xx*xx*3.2);
+vec2 c=vec2(cx,mix(.262,-.005,pow(fr,.85))*mound+(h.y-.5)*s*.7);
+float sz=s*mix(.46,1.02,g.x*g.x)*mix(.45,1.,pres),an=(g.y-.5)*1.6,ca=cos(an),sa=sin(an);
+vec2 q=(pw-c)/sz;q=vec2(ca*q.x+sa*q.y,-sa*q.x+ca*q.y);q.y*=1.+1.*g.z;
+vec4 kk=1.02+.5*fract(g*7.3+h.x);q.x+=.5*(g.w-.5)*q.y;
+float d=max(max(abs(q.x+.12*(h.z-.5))*kk.x,abs(q.y)*kk.y),max(abs(q.x*.62+q.y*.78)*kk.z,abs(q.x*.8-q.y*.6)*kk.w));d=mix(d,length(q),.16);
+if(d<1.){kind=1.;win=vec4(q,sz,fr);wid=vec2(id,fi);contact=1.;llen=an;}
+else contact=min(contact,(d-1.)*sz/.05);}
+vec2 lp=p+w*.18;
+if(r==2)logg(lp,vec2(.50,.335)*vec2(sc,1.),vec2(-.40,.205)*vec2(sc,1.),.040,3.,fr);
+if(r==4)logg(lp,vec2(-.66,.29)*vec2(sc,1.),vec2(.16,.165)*vec2(sc,1.),.050,11.,fr);
+if(r==6)logg(lp,vec2(.74,.215)*vec2(sc,1.),vec2(.10,.105)*vec2(sc,1.),.046,23.,fr);
+}
+float fr=win.w,big=ns(vec2(p.x*3.3+T*.018,p.y*5.-T*.022)),big2=ns(vec2(p.x*7.-T*.03,p.y*11.+4.));
+float F=exp(-ax*ax*3.4)*smoothstep(-.03,.13,p.y)*(.35+.85*big+.35*big2)*heat*1.25;
+if(kind>.5){
+vec3 N;float alb,ash,e=0.,ao=1.,grain=ns(p*150.),mid=ns(p*48.+wid),fine=ns(p*330.);
+float near=exp(-contact*3.6),br=.5+.5*sin(T*(.22+.3*h1(wid+2.))+h1(wid)*40.),lum=mix(.28,1.25,h1(wid+9.))*mix(.62,1.12,br);
+vec3 tint=vec3(1);
+if(kind<1.5){
+vec2 q=win.xy;float z=9.,z2=9.;N=vec3(0,0,1);
+for(int j=0;j<6;j++){vec4 h=h4(wid*3.1+float(j)*5.7);float a=(float(j)+h.x*.9)*1.047;vec3 n=normalize(vec3(cos(a),sin(a),.35+1.1*h.y));
+float zz=(.62+.3*h.z-dot(q,n.xy))/n.z;if(zz<z){z2=z;z=zz;N=n;}else if(zz<z2)z2=zz;}
+float ce=cos(llen),se=sin(llen);N.xy=vec2(ce*N.x-se*N.y,se*N.x+ce*N.y);
+vec2 sq=vec2(ce*q.x-se*q.y,se*q.x+ce*q.y);
+N=normalize(mix(N,vec3(sq,sqrt(max(1.-dot(q,q)*.8,.05))),.22));
+N=normalize(N+vec3(grain-.5,mid-.5,0.)*.5);
+float edge=1.-smoothstep(0.,.16,z2-z);
+ash=smoothstep(.38,.8,N.y*.42+mid*.55+h1(wid+4.)*.42+edge*.12-.1);
+alb=mix(.028+.03*grain,.23+.2*grain,ash*.85);
+float under=smoothstep(.35,-.85,sq.y);
+float cr=0.;if(h1(wid+21.)>.45){float c=crack(q*1.7+wid);cr=(1.-smoothstep(.0,.13,c))*smoothstep(.3,.75,mid+.25*under);}
+float patchy=smoothstep(.2,.85,mid*.65+grain*.35);
+e=F*lum*(under*1.25*patchy+near*1.15+cr*.9+.32*patchy*patchy*(1.-ash*.6));
+e*=1.-.55*ash*(1.-near);
+ao=.35+.65*smoothstep(-1.,.4,sq.y);
+}else{
+float u=win.x,v=win.y,r=win.z,sd=wid.x;
+if(kind<2.5){
+float cy=clamp(v,-1.,1.);N=vec3(0.,cy,sqrt(1.-cy*cy));
+float th=asin(cy);vec2 lu=vec2(u/r,th);
+float g1=ns(vec2(lu.x*1.6,th*13.+sd)),g2=ns(vec2(lu.x*4.5,th*34.+sd)),g3=ns(vec2(lu.x*.7,th*5.+sd));
+float split=smoothstep(.05,.22,th+.35*(g3-.5)+.15*sin(sd));
+float burn=smoothstep(.25,.85,u/llen*1.05+.35*(ns(vec2(lu.x*1.3,sd))-.5)+.42*(.35-cy));
+float c=crack(vec2(lu.x*1.7,th*2.6)+sd+.25*vec2(g3,g1)),cr=1.-smoothstep(.02,.17,c);
+vec3 wood=mix(vec3(.12,.085,.062)*(.35+g1),vec3(.42,.27,.155)*(.4+.75*g1*(.5+g2)),split);
+wood*=.55+.45*smoothstep(.12,.4,g2);
+ash=burn*smoothstep(.5,.9,cy*.35+mid*.75+.12);
+vec3 ch=mix(vec3(.026+.022*grain)*(1.-.75*cr),vec3(.3+.2*grain),ash*.75*(1.-cr));
+tint=mix(wood,ch,burn);alb=1.;
+N=normalize(N+vec3((g2-.5)*.25,(g1-.5)*.7-burn*(smoothstep(.0,.3,c)-.5)*.35,0.));
+float un=smoothstep(.15,-.95,cy);
+e=F*mix(.7,1.1,br)*(burn*(cr*(.25+1.25*un)*smoothstep(.25,.7,mid+un*.3)+un*un*.75*grain)+near*.95*(.35+.65*burn));
+ao=.3+.7*smoothstep(-1.,.35,cy);
+}else{
+float rr=length(win.xy),c=crack(vec2(u*2.2,v*2.4)+sd),ring=.5+.5*sin(rr*26.+4.*mid);
+N=normalize(vec3(.35,.1+(grain-.5)*.5,.9));ash=smoothstep(.45,.8,mid*.7+rr*.3);
+tint=mix(vec3(.03)*(.6+.6*ring),vec3(.32),ash*.55);alb=1.;
+e=F*mix(.55,1.1,br)*((1.-smoothstep(0.,.2,c))*1.2+.55*mid*smoothstep(.5,-.9,v)+near);ao=.8;
+}
+}
+e*=.72+.5*fine;
+vec2 L=normalize(vec2(-p.x*1.4,.38-p.y+.05));
+float up=max(dot(N,normalize(vec3(L*.9,.55))),0.),lo=max(dot(N,normalize(vec3(-p.x*.8,-.55,.6))),0.);
+float fall=1./(1.+ax*ax*3.2);
+vec3 li=vec3(1.,.42,.14)*(up*min(fl,1.1)*flick*.72*fall+lo*F*.75+.24*heat*fall*(.3+.7*max(N.y*.6+N.z*.5,0.)))+vec3(.045,.050,.060)*(.35+.65*max(N.y,0.));
+li+=vec3(1.,.27,.05)*near*F*.5;
+vec3 s=tint*alb*li*ao*(.75+.4*fine)+bb(e*1.55);
+float ed=smoothstep(1.2,.8,ax);
+col=mix(col,s,ed);al=mix(al,1.,ed);
+}else{
+float in_=smoothstep(.27*(.45+.55*exp(-ax*ax*3.2))+.012,.2*(.45+.55*exp(-ax*ax*3.2)),p.y);
+float g=ns(p*34.+vec2(0.,-T*.05)),ck=crack(pw*vec2(38.,58.)),bl2=smoothstep(.03,.4,ck);float ex=F*in_*(mix(.95,.4,bl2)*(.35+1.1*g)+.25*ns(p*170.)*g);
+float m=in_*smoothstep(1.,.6,ax);col=mix(col,vec3(.008,.006,.005)+bb(ex*1.4),m);al=mix(al,1.,m);
+}
+float by=(p.y-.15);float bl=exp(-ax*ax*3.6-by*by*(by>0.?22.:60.))*heat*(.6+.5*big);
+col+=vec3(.15,.036,.006)*bl;
+float hz=exp(-ax*ax*2.2-max(by,0.)*3.6)*fl*flick*smoothstep(1.,.5,p.y);col+=vec3(.115,.040,.010)*hz;
+if(fl>.005){float amp=mix(.13,.52,smoothstep(0.,1.,flame))+burst*.2,wd=W*mix(.52,.5,flame)+.04*burst;float st=smoothstep(0.,.12,fl),t0,t1,t2;
+float a=flames(p-vec2(.03,.20),1.7,amp,wd,t0),b=flames(p-vec2(-.05*sc,.145),8.3,amp*.86,wd*.86,t1),c=flames(p-vec2(.09*sc,.10),21.,amp*.55,wd*.7,t2);
+float str=mix(1.,1.2,clamp(fl,0.,1.));
+vec3 f=bb(a*mix(2.5,.95,min(t0*1.1,1.))*str)+bb(b*mix(2.6,1.,min(t1*1.1,1.))*str)+bb(c*1.25*str)*.7;
+f*=vec3(1.,1.35,1.5)*st*smoothstep(1.,.76,p.y);
+float o=clamp((a+b*.8)*mix(.2,.5,clamp(fl,0.,1.)),0.,.8)*st;col=col*(1.-o*.65)+f;al=max(al,o*.5*smoothstep(1.,.82,p.y));}
+for(int i=0;i<12;i++){float fi=float(i),per=3.5+4.*h1(vec2(fi,1.)),tt=T/per+h1(vec2(fi,2.)),n=floor(tt),f=tt-n;vec4 h=h4(vec2(n,fi+30.));
+if(h.w>.18+.35*heat*.5+.6*fl)continue;
+vec2 c=vec2((h.x-.5)*W*.9+(h.y-.5)*.35*f+.035*sin(f*9.+h.z*20.)*f,.2+f*(.35+.5*h.z+.2*burst));
+vec2 d=p-c;d.x+=d.y*(h.y-.5)*.8;d.y*=.42;float rr=.0017*(1.-.5*f)+.6/R.y;
+col+=bb(2.2*(1.-f))*exp(-dot(d,d)/(rr*rr))*smoothstep(0.,.08,f)*smoothstep(1.,.6,f)*smoothstep(1.,.85,p.y);}
+col=1.-exp(-col*1.75);col=pow(col,vec3(.92));
+col+=(h1(gl_FragCoord.xy)-.5)/255.;
+al=clamp(max(al,max(col.r,max(col.g,col.b))*.6),0.,1.);
+gl_FragColor=vec4(max(col,0.),al);
+vec3 n=gl_FragColor.rgb;float warm=clamp((n.r-n.b)*2.2,0.,1.),L=(n.r*.34+n.g*.52+n.b*.3)*(1.+.75*smoothstep(.3,.12,gl_FragCoord.y/R.y)),c3=smoothstep(.45,1.,L);
+vec3 red=vec3(min(1.,L*1.02+.10*n.r+.1*c3),.012*L+.17*c3*c3,.016*L+.10*c3*c3);
+gl_FragColor.rgb=mix(n*.75,red,warm);
+}`]; // 0: ognisko, 1: czerwony ogień po „Idę spać”
+  const make=(type,src)=>{const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))console.warn('ognisko',gl.getShaderInfoLog(s));return s};
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+  // Każdy ogień buduje się dopiero, gdy jest potrzebny.
+  const built=[];
+  function program(i){
+    if(built[i]!==undefined)return built[i];
+    const p=gl.createProgram();gl.attachShader(p,make(gl.VERTEX_SHADER,VS));gl.attachShader(p,make(gl.FRAGMENT_SHADER,FS[i]));gl.bindAttribLocation(p,0,'a');gl.linkProgram(p);
+    return built[i]=gl.getProgramParameter(p,gl.LINK_STATUS)?{p,U:Object.fromEntries(['R','T','heat','flame','burst'].map(n=>[n,gl.getUniformLocation(p,n)]))}:null;
+  }
+  document.body.prepend(cv);
+  const still=matchMedia('(prefers-reduced-motion:reduce)');
+  const NIGHT=15*60000; // nocny ogień gaśnie po kwadransie, żeby karta nie grzała się całą noc
+  let want=null,now=null,mode=0,burstAt=-1e9,sleepAt=0,last=0,raf=0,lost=false,swap=0;
+  function size(){const k=Math.min(1,1100/innerWidth)*(mode?.6:.75),w=Math.max(1,Math.round(cv.clientWidth*k)),h=Math.max(1,Math.round(cv.clientHeight*k));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}}
+  function draw(t){
+    const x=program(mode);if(!x)return;
+    size();const b=(t-burstAt)/1000,len=mode?8:5,burst=b<0||b>len?0:Math.min(1,b/(mode?.9:.35))*Math.pow(1-b/len,1.6),{U}=x;
+    gl.useProgram(x.p);gl.viewport(0,0,cv.width,cv.height);gl.uniform2f(U.R,cv.width,cv.height);gl.uniform1f(U.T,(t/1000)%3600);
+    gl.uniform1f(U.heat,now.heat);gl.uniform1f(U.flame,now.flame);gl.uniform1f(U.burst,burst);gl.drawArrays(gl.TRIANGLES,0,3);
+  }
+  function tick(t){
+    raf=0;if(lost||document.hidden)return;
+    if(mode&&Date.now()-sleepAt>NIGHT)return cv.classList.add('off');
+    if(t-last>=40){const dt=Math.min(.2,(t-last)/1000);last=t;for(const k in now)now[k]+=(want[k]-now[k])*Math.min(1,dt*1.2);draw(t)}
+    if(!still.matches)raf=requestAnimationFrame(tick);
+  }
+  const wake=()=>{if(!raf&&!lost&&now)raf=requestAnimationFrame(tick)};
+  document.addEventListener('visibilitychange',wake);addEventListener('resize',wake);
+  cv.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;cv.hidden=true});
+  function light(next,fresh,at){
+    clearTimeout(swap.id);swap=0;mode=next;sleepAt=at;document.documentElement.classList.toggle('asleep',!!next);cv.classList.remove('off');
+    if(fresh&&!still.matches)burstAt=performance.now();wake();
+  }
+  // part: ile dnia zrobione (0–1), full: komplet, fresh: komplet właśnie teraz, warm: wczoraj był komplet, bed: godzina „Idę spać” albo 0.
+  return {set(part,full,fresh,warm,bed){
+    want=bed?{heat:1,flame:.85}:{heat:Math.min(1,(warm?.68:.5)+.4*part),flame:full?1:part<.12?0:.08+.55*part*part};
+    const next=bed?1:0,first=!now;now??={...want};
+    if(first)return light(next,false,bed);
+    if(next!==mode||swap){if(!swap||swap.next!==next){clearTimeout(swap.id);cv.classList.add('off');swap={next,id:setTimeout(()=>{now={...want};light(next,!!next,bed)},450)}}return}
+    if(fresh)burstAt=still.matches?-1e9:performance.now();
+    wake();
+  }};
+})();
+// Stan ogniska zależy od trwającego dnia, nie od oglądanego.
+let fireDay='',fireFull=false;
+function feedFire(ready,log,supp){
+  if(!campfire||gSel!==TODAY)return;
+  const key=k=>KEY+'-ogien-'+k,avg=a=>a.reduce((x,y)=>x+y,0)/(a.length||1),cap=v=>Math.max(0,Math.min(1,v||0));
+  const tasks=(readLocal('rytm-'+TODAY,{}).zadania||[]).every(x=>x.done),full=ready.num&&ready.do&&tasks;
+  const goals=TEN.filter(n=>n.goal).map(n=>{const m=measure(log,n);return m.ok?1:cap(m.share)}).concat(DAILY.map(x=>goalMet(log,x)?1:cap(got(log,x[1],x[3])/x[2])),drinksMet(log)?1:cap(waterOf(log)/WATER_GOAL),saltMet(log)?1:cap(vOf(log,'sol')/SALT_GOAL));
+  const part=full?1:.98*avg([cap(kcalDay(TODAY).share),avg(goals),avg(goals),skipped(TODAY,'supp')?1:cap(supp[0]/(supp[1]||1)),rhythm.share()]);
+  let was=false,warm=false;
+  try{was=localStorage.getItem(key(TODAY))==='1';warm=localStorage.getItem(key(addDays(TODAY,-1)))==='1';if(full!==was)full?localStorage.setItem(key(TODAY),'1'):localStorage.removeItem(key(TODAY))}catch{}
+  const fresh=full&&!was&&!(fireDay===TODAY&&fireFull);
+  fireDay=TODAY;fireFull=full;campfire.set(part,full,fresh,warm,rhythm.asleep());
+}
+// Zakładka albo cały dzień gotowe: krótki, spokojny znak zamiast pustego miejsca. Reszta jest pod okiem.
+function finale(whole,title){
+  const d=readLocal('rytm-'+gSel,{}),end=d.end||(gSel===TODAY?Date.now():0),h=d.wake&&end>d.wake?Math.floor((end-d.wake)/36e5):0;
+  return `<section class="finale${whole?' whole':''}" role="status"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/><path d="M15.5 24.5l6 6 11.5-12.5"/></svg><p>${whole?'Dzień zaliczony':title}</p>${whole&&h&&h<30?`<small>${h} h jawy za tobą</small>`:''}</section>`;
+}
 // Zakładka zielona, gdy wszystko w niej gotowe.
+function countersDone(log){
+  const supp=suppLeft().day;
+  return (supp[0]>=supp[1]||skipped(gSel,'supp'))&&kcalDay(gSel).ok&&TEN.every(n=>!n.goal||measure(log,n).ok)&&DAILY.every(x=>goalMet(log,x))&&drinksMet(log)&&saltMet(log);
+}
 function paintTabs(root=$('vc')){
   const log=LOG[gSel]||[],supp=suppLeft().day;
-  const ready={num:supp[0]>=supp[1]&&kcalDay(gSel).ok&&TEN.every(n=>!n.goal||measure(log,n).ok)&&DAILY.every(x=>goalMet(log,x))&&drinksMet(log)&&saltMet(log),
+  const ready={num:countersDone(log),
     do:rhythm.ready(),zad:rhythm.tasksDone()};
   for(const b of root.querySelectorAll('[data-tab]')){b.classList.toggle('done',ready[b.dataset.tab]);b.setAttribute('aria-selected',b.dataset.tab===view)}
+  feedFire(ready,log,supp);
 }
 function paintDash(){
   const root=$('vc'),log=LOG[gSel]||[],day=kcalDay(gSel);
@@ -3449,20 +3864,22 @@ function paintDash(){
     return `<div class="supps"><div class="marks two">${side(['b1b6','k2mk4','selen','izotek'],'kol1')+side(['b2','c','bor'],'kol2')}</div>
     ${supp.week?`<div class="group cycles${supp.weekLeft?' wait':''}"><h2><button type="button" data-cycles aria-expanded="${cyclesOpen}">Tydzień</button></h2>${cyclesOpen?`<div class="weekly">${supp.week}</div>`:''}</div>`:''}<output role="status"></output></div>`;
   };
+  const numDone=!fill&&!showDone&&countersDone(log);
+  const wholeDay=countersDone(log)&&rhythm.ready()&&(readLocal('rytm-'+gSel,{}).zadania||[]).every(x=>x.done);
   const counters=()=>{
     const supp=suppPanel(),foodLeft=!DAILY.every(x=>goalMet(log,x)),pick=(id,name,cls)=>`<button type="button" data-box="${id}" aria-expanded="${panels.box===id}"${cls?` class="${cls}"`:''}>${name}</button>`;
     const [minPanel,vitPanel]=MAIN.map(([title,list],i)=>{
       const id=i?'vit':'min',on=!!panels[id],all=on&&!!panels[id+'More'];
-      return `<section${all?' class="all"':''}><h2${doneClass(list.every(n=>!n.goal||measure(log,n).ok))}><button type="button" data-panel="${id}" aria-expanded="${on}">${title}</button></h2>${on?`<ul>${list.concat(all&&i?MORE_VITS:[]).map(n=>stat(n,!i)).join('')}</ul><button type="button" class="rest" data-panel="${id}More" aria-expanded="${all}">${all?'mniej':'więcej'}</button>`:''}</section>`;
+      return `<section${all?' class="all"':''}><h2${doneClass(skipped(gSel,id)||list.every(n=>!n.goal||measure(log,n).ok))}><button type="button" data-panel="${id}" aria-expanded="${on}">${title}</button>${skipBtn(id,title)}</h2>${on?`<ul>${list.concat(all&&i?MORE_VITS:[]).map(n=>stat(n,!i)).join('')}</ul><button type="button" class="rest" data-panel="${id}More" aria-expanded="${all}">${all?'mniej':'więcej'}</button>`:''}</section>`;
     });
     return `<section class="hero"><p class="energy"><b${day.ok?' class="ok"':''}>${plain(Math.round(day.kcal))}</b> <em>/${KCAL_GOAL}</em> kcal</p><dl class="macros">${facts}${drinks}</dl>${meterBar(day.share,day.ok)}</section>
-    <section class="blk food"><div class="picks">${pick('food','Jedzenie',foodLeft?'wait':'done')}${pick('supp','Suplementy',supp.dayLeft||supp.weekLeft?'wait':'done')}${pick('meals','Posiłki','')}</div>${panels.box==='food'?goalList(log):panels.box==='supp'?supplements(supp):panels.box==='meals'?foodList(log):''}</section>
-    <div class="read">${minPanel}${vitPanel}</div>`;
+    ${numDone?finale(wholeDay,'Liczniki dobite'):`<section class="blk food"><div class="picks">${pick('food','Jedzenie',foodLeft?'wait':'done')}${pick('supp','Suplementy',supp.dayLeft&&!skipped(gSel,'supp')||supp.weekLeft?'wait':'done')}${pick('meals','Posiłki','')}</div>${panels.box==='food'?goalList(log)+skipBtn('food','całe jedzenie','<span>Zalicz</span>'):panels.box==='supp'?supplements(supp)+skipBtn('supp','suplementy dzienne','<span>Zalicz</span>'):panels.box==='meals'?foodList(log):''}</section>
+    <div class="read">${minPanel}${vitPanel}</div>`}`;
   };
   const todo=()=>{
     return `<div class="blk path">
       ${rhythm.part('top')}
-      ${rhythm.stops([rhythm.part('rise'),rhythm.part('day')+rhythm.part('act')+rhythm.part('tally'),rhythm.part('bed')])}
+      ${!showDone&&rhythm.ready()?finale(wholeDay,'Wszystko odhaczone'):rhythm.stops([rhythm.part('rise'),rhythm.part('day')+rhythm.part('act')+rhythm.part('tally'),rhythm.part('bed')])}
     </div>
     ${rhythm.part('end')}`;
   };
@@ -3480,6 +3897,7 @@ function paintDash(){
   paintTabs(next);
   for(const x of next.querySelectorAll('details[data-fold]'))x.open=open.includes(x.dataset.fold);
   if(fill)return keepRow(root,next);
+  if(!root.querySelector(next.querySelector('.finale.whole')?'.finale.whole':'.finale'))next.querySelector('.finale')?.classList.add('new');
   const typing=rhythm.focused();
   root.replaceChildren(...next.childNodes);
   rhythm.mount(typing);
@@ -3492,7 +3910,7 @@ function keepRow(root,next){
   row.querySelector('[data-more]')?.remove();
   row.firstElementChild.after(...now.querySelectorAll('[data-more]'));
   row.querySelector('.val').replaceWith(now.querySelector('.val'));
-  for(const part of ['.cal','.hero','.tabs','.picks','.read','.meals']){const a=root.querySelector(part),b=next.querySelector(part);if(a&&b)a.replaceWith(b)}
+  for(const part of ['.cal','.hero','.tabs','.food .picks','.read','.meals']){const a=root.querySelector(part),b=next.querySelector(part);if(a&&b)a.replaceWith(b)}
 }
 if(!MAMA){
   let autoHide;
@@ -3518,6 +3936,7 @@ if(!MAMA){
   $('vc').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.source)toggleSource(e.target.dataset.source)});
   $('vc').addEventListener('click',e=>{
     const name=e.target.closest('[data-source]')?.dataset.source,now=Date.now();
+    const skip=e.target.closest('[data-skip]');if(skip)return toggleSkip(skip.dataset.skip);
     const pull=!e.target.closest('[data-step]')&&e.target.closest('[data-pull]')?.dataset.pull;
     if(name&&sourceTap.name===name&&now-sourceTap.t<500){if(sourceTap.pull)togglePull(name);sourceTap={t:0};return toggleSource(name)} // dwuklik niczego nie dociąga
     sourceTap={name,t:now,pull};
