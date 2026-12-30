@@ -534,7 +534,6 @@ html{scroll-padding-top:205px}
 .me #vc .marks button{display:flex;align-items:center;gap:.4375rem;min-height:1.625rem;text-align:left;color:var(--ink)}
 .me #vc .marks small{margin-left:.375rem;color:var(--muted)}
 .me #vc :is(.sq,[data-supp-week]):before{content:"";flex:none;width:.875rem;height:.875rem;box-sizing:border-box;border:1.25px solid var(--muted);border-radius:.3125rem}
-.me #vc .sq.off{color:var(--muted)}
 .me #vc [data-tallies]{min-height:1.625rem;color:var(--muted);font-size:.75rem;opacity:.75}
 .me #vc .marks .tally{gap:.4375rem;color:var(--muted);touch-action:manipulation;user-select:none;-webkit-user-select:none}
 .me #vc .tally b{font-weight:400}
@@ -2876,9 +2875,9 @@ const rhythm=MAMA?null:(()=>{
     },
     rise(k,d){
       const meds=MEDS.map(([med,name,every])=>{
-        // Co drugi dzień: nie trzeba, gdy wzięte wczoraj. Przed 29.12.2026 nic nie świeci na czerwono.
-        const off=every===2&&!!read(addDays(k,-1))[med],due=!off&&k>='2026-12-29';
-        return todo(d[med],'med:'+med,name,d[med]?'kol0':due?'kol0 due':off?'kol0 off':'kol0');
+        // Co drugi dzień: gdy wzięte poprzedniego dnia jawy, dziś nie ma go na liście wcale, także pod okiem. Przed 29.12.2026 nic nie świeci na czerwono.
+        const off=every===2&&!!read(addDays(k,-1))[med],due=k>='2026-12-29';
+        return off&&!d[med]?'':todo(d[med],'med:'+med,name,due&&!d[med]?'kol0 due':'kol0');
       }).join('');
       return '<div class="marks">'+meds+todo(d.sok,'med:sok','Sok z solą','kol0')+press(d,0,'kol0')+todo(d.walk?.length,'walk',NAMES.walk,'kol0')+(k>=TEETH?todo(d.zeby,'med:zeby','Zęby','kol0'):'')+todo(breakfast(d),'med:sniadanie','Śniadanie','kol0')+
         (fresh(k,d)||showDone||open&&page==='notes'&&day===k?mark('notes','Samopoczucie',felt(d),'kol0',(d.notes||[]).map(e=>sinceWake(e.t,d)).join(' · ')):'')+
@@ -2930,8 +2929,8 @@ const rhythm=MAMA?null:(()=>{
     const k=gSel,d=read(k),h=hours(k,d),now=h==null?(gSel===today()&&!d.wake?0:-1):Date.now()>=dusk(d)?2:h>=3?1:0;
     return '<h3 data-stop="'+i+'" class="'+(ready(i)?'done':'')+(now===i?' now':'')+(due(i)?'':' later')+'"'+(now===i?' aria-current="step"':'')+'>'+(due(i)?STOPS[i]:'<button type="button" data-later="'+i+'" aria-expanded="'+(showDone||early.has(k+i))+'">'+STOPS[i]+'</button>')+'</h3>';
   }
-  // Pusta grupa znika razem z nagłówkiem; sam szary lek w dzień przerwy jej nie trzyma.
-  const alive=html=>(html.match(/class="[^"]*\bsq\b[^"]*"/g)||[]).some(c=>!/\boff\b/.test(c));
+  // Pusta grupa znika razem z nagłówkiem.
+  const alive=html=>/class="[^"]*\bsq\b/.test(html);
   const stops=bodies=>{
     shown=dueNow();
     const list=bodies.map((b,i)=>[i,b]).filter(([i,b])=>i===1||alive(b)).map(([i,b])=>[i,due(i)||showDone||early.has(gSel+i)?b:i===1?(gSel===TODAY&&resting()?part('act'):'')+part('tally'):'']);
