@@ -160,13 +160,13 @@ const stageClass = ['','strength','circuit'];
 const stageNames = ['Rozgrzewka','Siła','Obwód'];
 const icon = id => '<svg aria-hidden="true"><use href="#'+id+'"/></svg>';
 const warm = [
-  ['Seiza + spokojny oddech + rozciąganie boku',120],
-  ['Biodra 90/90',60],
-  ['Wspięcia',60],
-  ['Głęboki przysiad',60],
-  ['Skłon w przód',30],
-  ['Krążenie stawów',30],
-  ['Skręty kręgosłupa',30]
+  ['Seiza + spokojny oddech + rozciąganie boku',240],
+  ['Biodra 90/90',120],
+  ['Wspięcia',120],
+  ['Głęboki przysiad',120],
+  ['Skłon w przód',60],
+  ['Krążenie stawów',60],
+  ['Skręty kręgosłupa',60]
 ];
 const lifts = [
   {title:'Pompki',count:2},
@@ -179,9 +179,11 @@ const breaks = [
   ['Rozciąganie taśm',120],['Dynamiczna praca łydek',180],['Wykroki',120],['Odpoczynek',180],
   ['Odpoczynek',120],['Odpoczynek',180],['Odpoczynek',180]
 ].map(([movement,duration])=>({movement,duration}));
-const steps = warm.map(([title,seconds],i)=>({
-  phase:0, title, seconds, context:'Ćwiczenie '+(i+1)+'/'+warm.length, position:i
-}));
+// Po każdym ćwiczeniu rozgrzewki 10 s przerwy, po ostatnim (przed pompkami) 30 s.
+const steps = warm.flatMap(([title,seconds],i)=>{
+  const step={phase:0, position:i, context:'Ćwiczenie '+(i+1)+'/'+warm.length};
+  return [{...step,title,seconds},{...step,title:'Przerwa',seconds:i<warm.length-1?10:30}];
+});
 let series = 0;
 lifts.forEach(({title,count},lift)=>{
   for(let n=1;n<=count;n++){
