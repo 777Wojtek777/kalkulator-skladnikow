@@ -2678,9 +2678,9 @@ function foodList(log,n,top){
   return `<div class="meals"><ul>${items.join('')||`<li><span>${n&&log.length?'Żaden produkt':'Nic nie wpisane'}</span></li>`}</ul></div>`;
 }
 // Cele dzienne z wybranego dnia: stałe minima Wojtka. „max” to górna granica paska (zielony już od minimum).
-const DAILY=[['Mielone wołowe','mieso',300,'g'],['Wątróbka','watr',20,'g',100],['Żółtka','zoltko',8,'szt.'],['Marchewka','marchew',150,'g'],
+const DAILY=[['Mielone wołowe','mieso',150,'g'],['Wątróbka','watr',20,'g',100],['Żółtka','zoltko',8,'szt.'],['Marchewka','marchew',150,'g'],
   ['Żelatyna','zel',20,'g'],['Mleko','mleko',1.5,'L'],['Sok pomarańczowy','sokpom',2,'L']];
-const WATER_GOAL=5,SALT_GOAL=15; // wszystkie płyny w litrach; sól w gramach
+const WATER_GOAL=5,SALT_GOAL=21; // wszystkie płyny w litrach; sól w gramach
 // Płyny: wszystko, co się pije i co ma gęstość, bez śmietanki.
 const waterOf=log=>Math.round((log||[]).reduce((a,e)=>a+(e.o||e.recipeWater||!byId[e.id]?.dens||/^sm\d/.test(e.id)?0:e.g/byId[e.id].dens),0)/10)/100;
 // Gotowe potrawy liczą się też do celów swoimi składnikami: ile grama składnika jest w 1 g potrawy.
@@ -3369,7 +3369,7 @@ function togglePortion(id){
   }else{
     set.add(id);
     const now=new Date(),m=now.toTimeString().slice(0,5),t=now.getTime();
-    log.push({id:'woda',g:1000,p:id,m,t},{id:'sol',g:10,p:id,m,t},{id:'kreatyna',g:5,p:id,m,t});
+    log.push({id:'woda',g:1000,p:id,m,t},{id:'sol',g:8,p:id,m,t},{id:'kreatyna',g:5,p:id,m,t});
   }
   localStorage.setItem(KEY+'-'+key,JSON.stringify([...set]));
   save();renderDash();
@@ -3752,6 +3752,13 @@ if(MAMA)render();
 else{
   $('vk').hidden=true;
   $('vc').hidden=$('sync').hidden=false;
+  // Jednorazowo dla 29.12: porcje kreatyny po nowemu (1 l wody, 8 g soli), a woda doklikana wcześniej osobno znika.
+  if(!localStorage.getItem(KEY+'-woda-2912')){
+    const day='2026-12-29',old=LOG[day]||[],extra=old.filter(e=>e.id==='woda'&&!e.p&&!e.o);
+    extra.forEach(e=>DEL.push(ekey(e)));
+    if(old.length)LOG[day]=old.filter(e=>!extra.includes(e)).flatMap(e=>!e.p?[e]:e.id==='sol'?[{...e,g:8}]:e.id!=='woda'?[e]:[{...e,g:1000},...(old.some(x=>x.p===e.p&&x.id==='kreatyna')?[]:[{...e,id:'kreatyna',g:5}])]);
+    save();localStorage.setItem(KEY+'-woda-2912','1');
+  }
   gSel=TODAY=nowDay();
   renderDash();
 }
