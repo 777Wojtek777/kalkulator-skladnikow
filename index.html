@@ -481,8 +481,19 @@ html{scroll-padding-top:205px}
 .me:not([data-view=do]) #trening{display:none}
 .me .jobs{padding-block:.625rem}
 .me #vc .jobs p{color:var(--muted)}
-.me #vc .jobs .marks button{align-items:flex-start;padding:.25rem 0;white-space:normal;line-height:1.25rem}
-.me #vc .jobs .marks .sq:before{margin-top:.1875rem}
+.me #vc .jobs h2{margin-bottom:.125rem;color:var(--ink);font-size:var(--f3);font-weight:600;line-height:1.625rem}
+.me #vc .jobs h2.done{color:var(--have)}
+.me #vc .jobs ul{margin:0;padding:0;list-style:none}
+.me #vc .jobs li{display:flex;flex-wrap:wrap;align-items:flex-start;column-gap:.5rem;border-top:1px solid var(--line)}
+.me #vc .jobs li button{display:flex;align-items:flex-start;gap:.5rem;min-height:2rem;padding:.375rem 0;text-align:left;white-space:normal;line-height:1.25rem}
+.me #vc .jobs li .sq:before{margin-top:.1875rem}
+.me #vc .jobs li .sq:has(span){flex:1}
+.me #vc .jobs li .sq:not([aria-pressed=true]),.me #vc .jobs .name{color:var(--ink)}
+.me #vc .jobs .name{flex:1;min-width:0;justify-content:space-between}
+.me #vc .jobs .name:after{content:"";flex:none;width:.375rem;height:.375rem;margin:.375rem .25rem 0;border:solid var(--muted);border-width:0 1.5px 1.5px 0;rotate:45deg}
+.me #vc .jobs .name[aria-expanded=true]:after{margin-top:.5625rem;rotate:225deg}
+.me #vc .jobs [aria-pressed=true]+.name{color:var(--have)}
+.me #vc .jobs li p{flex-basis:100%;margin:0;padding:0 0 .625rem 1.375rem;line-height:1.25rem;white-space:pre-line;overflow-wrap:anywhere}
 
 /* Liczniki: jedzenie z suwakami, płyny i sól */
 .me .food{display:grid;gap:.375rem;padding:0}
@@ -2874,12 +2885,14 @@ const rhythm=MAMA?null:(()=>{
         (now&&d.wake&&(d.end||dkey(Date.now())>k&&Date.now()-d.wake>=15*hr)?'<button class="fresh" data-rhythm="new">Nowy dzień</button>':'')+'</div>';
     },
     rise(k,d){
+      // Odhaczone zostają na liście, dopóki całe Rano nie jest gotowe. Godzinę mają tylko Spacer i Śniadanie.
+      const keep=!ready(0),todo=(on,id,name,cls,sub)=>on&&!showDone&&!keep?'':mark(id,name,on,cls,sub);
       const meds=MEDS.map(([med,name,every])=>{
         // Co drugi dzień: gdy wzięte poprzedniego dnia jawy, dziś nie ma go na liście wcale, także pod okiem. Przed 29.12.2026 nic nie świeci na czerwono.
         const off=every===2&&!!read(addDays(k,-1))[med],due=k>='2026-12-29';
         return off&&!d[med]?'':todo(d[med],'med:'+med,name,due&&!d[med]?'kol0 due':'kol0');
       }).join('');
-      return '<div class="marks">'+meds+todo(d.sok,'med:sok','Sok z solą','kol0')+press(d,0,'kol0')+todo(d.walk?.length,'walk',NAMES.walk,'kol0')+(k>=TEETH?todo(d.zeby,'med:zeby','Zęby','kol0'):'')+todo(breakfast(d),'med:sniadanie','Śniadanie','kol0')+
+      return '<div class="marks">'+meds+todo(d.sok,'med:sok','Sok z solą','kol0')+todo(inPora(d,0).length,'bp:0','Ciśnienie','kol0')+todo(d.walk?.length,'walk',NAMES.walk,'kol0',d.walk?.length?hm(d.walk.at(-1).t):'')+(k>=TEETH?todo(d.zeby,'med:zeby','Zęby','kol0'):'')+todo(breakfast(d),'med:sniadanie','Śniadanie','kol0',breakfast(d)&&d.sniadanieT?hm(d.sniadanieT):'')+
         (fresh(k,d)||showDone||open&&page==='notes'&&day===k?mark('notes','Samopoczucie',felt(d),'kol0',(d.notes||[]).map(e=>sinceWake(e.t,d)).join(' · ')):'')+
         '</div>';
     },
@@ -3051,7 +3064,7 @@ const rhythm=MAMA?null:(()=>{
   function untick(id,k=day){
     const d=read(k),[kind,sub]=id.split(':');
     if(kind==='train')return toggleTrain();
-    if(kind==='med')return write(k,{...d,[sub]:false});
+    if(kind==='med')return write(k,{...d,[sub]:false,...(sub==='sniadanie'?{sniadanieT:null}:{})});
     if(LISTS.includes(kind)){
       const mine=e=>e.t===+sub,gone=(d[kind]||[]).filter(mine);
       return archive(kind,k,gone)&&write(k,{...d,[kind]:d[kind].filter(e=>!mine(e))});
@@ -3363,7 +3376,7 @@ const rhythm=MAMA?null:(()=>{
     }
     if(filled(a))return show(a); // z danymi: najpierw pokaż, co wpisano
     if(b.getAttribute('aria-pressed')==='true')return untick(a);
-    if(a.startsWith('med:'))return write(day,{...read(day),[a.slice(4)]:true});
+    if(a.startsWith('med:'))return write(day,{...read(day),[a.slice(4)]:true,...(a==='med:sniadanie'&&active()?{sniadanieT:Date.now()}:{})});
     if(a==='walk'&&active())return write(day,{...read(day),[a]:(read(day)[a]||[]).concat({t:Date.now(),text:''})});
     // Jeden klik: komputer zna ustalone godziny snu albo twardą pobudkę. Bez tego okienko pyta o godzinę.
     if(a==='bed'&&tonight()&&PC){
@@ -3389,14 +3402,28 @@ const rhythm=MAMA?null:(()=>{
     laterTap={};if(!early.delete(id))early.add(id);renderDash();
   });
   // Zadania dnia wpisane z czatu: lista zadania {t, text, done}; odhaczone znikają, oko je pokazuje.
-  const jobs=k=>read(k).zadania||[];
+  // Zadania bez terminu mają stale:true, title i pełny text; stoją w każdym dniu, aż zostaną odhaczone, i nie liczą się do dnia.
+  const jobs=k=>(read(k).zadania||[]).filter(x=>!x.stale);
+  const backlog=()=>Object.keys(localStorage).filter(n=>n.startsWith(key(''))).map(n=>n.slice(key('').length)).flatMap(k=>(read(k).zadania||[]).filter(x=>x.stale).map(x=>({...x,k}))).sort((a,b)=>a.t-b.t);
+  let jobOpen='';
   function tasks(){
-    const all=jobs(gSel),list=all.filter(x=>showDone||!x.done);
-    return '<div class="blk jobs">'+(list.length?'<div class="marks">'+list.map(x=>'<button type="button" class="kol0 sq" data-job="'+x.t+'" aria-pressed="'+!!x.done+'"><span>'+clean(x.text)+'</span></button>').join('')+'</div>':'<p>'+(all.length?'Zrobione':'Brak zadań')+'</p>')+'</div>';
+    const row=x=>{
+      const id=x.k+'|'+x.t,more=!!x.title&&x.title!==x.text,on=more&&jobOpen===id;
+      return '<li><button type="button" class="sq" data-job="'+id+'" aria-pressed="'+!!x.done+'"'+(more?' aria-label="'+clean(x.title)+'"':'')+'>'+(more?'':'<span>'+clean(x.text)+'</span>')+'</button>'+
+        (more?'<button type="button" class="name" data-job-more="'+id+'" aria-expanded="'+on+'">'+clean(x.title)+'</button>':'')+(on?'<p>'+clean(x.text)+'</p>':'')+'</li>';
+    };
+    const card=(name,all,empty)=>{
+      const list=all.filter(x=>showDone||!x.done);
+      return !all.length&&!empty?'':'<section class="blk jobs"><h2'+(all.length&&all.every(x=>x.done)?' class="done"':'')+'>'+name+'</h2>'+(list.length?'<ul>'+list.map(row).join('')+'</ul>':'<p>'+(all.length?'Zrobione':'Brak zadań')+'</p>')+'</section>';
+    };
+    return card(gSel===TODAY?'Dziś':'Ten dzień',jobs(gSel).map(x=>({...x,k:gSel})),true)+card('Bez terminu',backlog());
   }
   $('vc').addEventListener('click',e=>{
+    const m=e.target.closest('[data-job-more]');
+    if(m){jobOpen=jobOpen===m.dataset.jobMore?'':m.dataset.jobMore;return renderDash()}
     const b=e.target.closest('[data-job]');if(!b)return;
-    const d=read(gSel);write(gSel,{...d,zadania:jobs(gSel).map(x=>x.t===+b.dataset.job?{...x,done:!x.done}:x)});
+    const [k,t]=b.dataset.job.split('|'),d=read(k);
+    write(k,{...d,zadania:d.zadania.map(x=>x.t===+t?{...x,done:!x.done}:x)});
   });
   return {tasks,tasksDone:()=>jobs(gSel).length>0&&jobs(gSel).every(x=>x.done),part,stops,alive,mount,focused,fold:()=>early.clear(),archive,again,trainings,ready:()=>[0,1,2].every(ready),share:()=>[0,1,2].filter(ready).length/3,asleep:()=>{const n=read(night()),d=read(today());return pending(n)||d.end?n.bed||d.end||Date.now():0}};
 })();
@@ -3816,7 +3843,7 @@ let fireDay='',fireFull=false;
 function feedFire(ready,log,supp){
   if(!campfire||gSel!==TODAY)return;
   const key=k=>KEY+'-ogien-'+k,avg=a=>a.reduce((x,y)=>x+y,0)/(a.length||1),cap=v=>Math.max(0,Math.min(1,v||0));
-  const tasks=(readLocal('rytm-'+TODAY,{}).zadania||[]).every(x=>x.done),full=ready.num&&ready.do&&tasks;
+  const tasks=(readLocal('rytm-'+TODAY,{}).zadania||[]).every(x=>x.done||x.stale),full=ready.num&&ready.do&&tasks;
   const goals=TEN.filter(n=>n.goal).map(n=>{const m=measure(log,n);return m.ok?1:cap(m.share)}).concat(DAILY.map(x=>goalMet(log,x)?1:cap(got(log,x[1],x[3])/x[2])),drinksMet(log)?1:cap(waterOf(log)/WATER_GOAL),saltMet(log)?1:cap(vOf(log,'sol')/SALT_GOAL));
   const part=full?1:.98*avg([cap(kcalDay(TODAY).share),avg(goals),avg(goals),skipped(TODAY,'supp')?1:cap(supp[0]/(supp[1]||1)),rhythm.share()]);
   let was=false,warm=false;
@@ -3864,7 +3891,7 @@ function paintDash(){
     ${supp.week?`<div class="group cycles${supp.weekLeft?' wait':''}"><h2><button type="button" data-cycles aria-expanded="${cyclesOpen}">Tydzień</button></h2>${cyclesOpen?`<div class="weekly">${supp.week}</div>`:''}</div>`:''}<output role="status"></output></div>`;
   };
   const numDone=!fill&&!showDone&&countersDone(log);
-  const wholeDay=countersDone(log)&&rhythm.ready()&&(readLocal('rytm-'+gSel,{}).zadania||[]).every(x=>x.done);
+  const wholeDay=countersDone(log)&&rhythm.ready()&&(readLocal('rytm-'+gSel,{}).zadania||[]).every(x=>x.done||x.stale);
   const counters=()=>{
     const supp=suppPanel(),foodLeft=!DAILY.every(x=>goalMet(log,x)),pick=(id,name,cls)=>`<button type="button" data-box="${id}" aria-expanded="${panels.box===id}"${cls?` class="${cls}"`:''}>${name}</button>`;
     const [minPanel,vitPanel]=MAIN.map(([title,list],i)=>{
