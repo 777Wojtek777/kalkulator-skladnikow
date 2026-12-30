@@ -2608,7 +2608,7 @@ $('vc').addEventListener('change',event=>{
   changeCounter(input.dataset.total,input.valueAsNumber);
 });
 /* ===== Dashboard Wojtka ===== Tylko pokazuje. Jedzenie wpisuje agent do dane.json. */
-// per100: ilość w 100 g produktu, goal: minimum dnia ustalone przez Wojtka (28.12.2026). Bez goal to sam licznik.
+// per100: ilość w 100 g produktu, goal: minimum dnia ustalone przez Wojtka (minerały 30.12.2026). Bez goal to sam licznik.
 // Magnez i fosfor w „Reszta”: Health Canada DRI z 19.11.2025.
 const mineral=(name,goal,per100,unit='mg')=>({name,goal,per100,unit});
 const micro=i=>id=>MICRO[id]?.[i];
@@ -2619,9 +2619,9 @@ const vitamin=name=>{
 };
 const added=(name,goal,id)=>mineral(name,goal,x=>x===id?100:0,'g'); // to, co dyktowane w gramach
 const MAIN=[
-  ['Minerały',[mineral('Potas',8000,id=>MINERALS[id]?.[0]),mineral('Sód',7000,id=>MINERALS[id]?.[1]),
-    mineral('Magnez',420,micro(0)),
-    mineral('Wapń',1800,micro(2)),mineral('Fosfor',1000,micro(3)),mineral('Cynk',15,id=>ZINC[id]),{...mineral('Miedź',3,micro(1)),decimal:true}]],
+  ['Minerały',[mineral('Potas',10000,id=>MINERALS[id]?.[0]),mineral('Sód',8000,id=>MINERALS[id]?.[1]),
+    mineral('Magnez',600,micro(0)),
+    mineral('Wapń',3000,micro(2)),mineral('Fosfor',2000,micro(3)),mineral('Cynk',20,id=>ZINC[id]),{...mineral('Miedź',3,micro(1)),decimal:true}]],
   ['Witaminy',['A','B1','B2','B6','B9'].map(vitamin)]
 ];
 const TEN=MAIN.flatMap(([,list])=>list);
@@ -3412,7 +3412,7 @@ function paintDash(){
   const water=waterOf(log),salt=Math.round(vOf(log,'sol')*10)/10;
   const intake=(name,value,goal,plus='')=>`<div class="intake"><dt>${name}</dt><dd${value>=goal?' class="ok"':''}>${plain(value)}<small>/${goal}</small>${plus}</dd></div>`;
   const drinks=intake('Płyny',water,WATER_GOAL)+intake('Sól',salt,SALT_GOAL,`<button type="button" data-step="1" data-id="sol" aria-label="Sól plus 1 g" ${gSel>TODAY?'disabled':''}>+</button>`);
-  const stat=(n,src)=>{const x=measure(log,n);return `<li class="stat"${src?` data-source="${n.name}" tabindex="0" aria-expanded="${sourceOpen===n.name}"`:''}><span>${n.name}</span>${figures(x.value,x.goal,x.ok)}${n.goal?meterBar(x.share||0,x.ok):''}</li>${src&&sourceOpen===n.name?`<li class="source">${foodList(log,n,5)}</li>`:''}`};
+  const stat=(n,src)=>{const x=measure(log,n);return `<li class="stat"${src?` data-source="${n.name}" tabindex="0" aria-expanded="${sourceOpen===n.name}"`:''}><span>${n.name}</span>${figures(x.value,x.goal,x.ok)}${n.goal?meterBar(x.share||0,x.ok):''}</li>${src&&sourceOpen===n.name?`<li class="source">${foodList(log,n,8)}</li>`:''}`};
   // Lewa kolumna: B1, K2, Selen i jod, Izotek. Prawa: B2 i B6, Wit. C, na samym dole Bor. Kreatyny i Magnez stoją w „Do odhaczenia”.
   const supplements=supp=>{
     const side=(ids,c)=>ids.map(id=>supp.day[id].replace('class="','class="'+c+' ')).join('');
@@ -3482,7 +3482,7 @@ if(!MAMA){
   document.addEventListener('keydown',e=>{if(e.key==='Escape')hideCarbs()});
   for(const name of ['scroll','blur','resize'])addEventListener(name,hideCarbs);
   $('vc').addEventListener('focusout',e=>{if(e.target.isConnected&&e.target.closest('[data-carbs]'))hideCarbs()});
-  // Dwuklik w minerał: 5 największych źródeł z wybranego dnia, drugi dwuklik chowa.
+  // Dwuklik w minerał: 8 największych źródeł z wybranego dnia, drugi dwuklik chowa.
   let sourceTap={t:0};
   const toggleSource=name=>{sourceOpen=sourceOpen===name?'':name;renderDash()};
   $('vc').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.source)toggleSource(e.target.dataset.source)});
