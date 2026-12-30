@@ -552,6 +552,10 @@ html{scroll-padding-top:205px}
 .me .stat{display:grid;grid-template-columns:minmax(0,1fr) auto auto}
 .me #vc .stat{box-sizing:border-box;align-content:start;height:var(--row);padding-top:.125rem;line-height:1.125rem}
 .me .stat .aim{display:none}
+.me #vc [data-source]{cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.me #vc .source{padding:.125rem 0 .375rem;font-size:.75rem}
+.me #vc .source .meals li{height:1.125rem;line-height:1.125rem;grid-template-columns:minmax(0,1fr) auto minmax(1.75rem,auto)}
+.me #vc .source .meals li b{color:var(--muted)}
 .me .all .stat .aim{display:inline}
 .me .stat .bar{grid-column:1/-1;margin-top:.1875rem;background:var(--line);border-radius:0}
 .me :is(.goal,.fluid,.stat) .aim em{margin-left:.0625rem}
@@ -2629,7 +2633,7 @@ const MORE_VITS=['B3','B5','B7','B12','C','D','E','K'].map(vitamin); // schowane
 const fullName=n=>/^[ACDEK]$/.test(n.name)?'Witamina '+n.name:n.name;
 const ENOUGH=.95; // tylko kalorie: 95% celu liczy się jako osiągnięty. Minima Wojtka liczą się od 100%.
 const KCAL_GOAL=KCAL||DEFAULT_GOALS.kcal;
-let carbsOpen=false,weekFor='',weekMon='';
+let sourceOpen='',carbsOpen=false,weekFor='',weekMon='';
 const monday=k=>addDays(k,-((new Date(k+'T12:00:00').getDay()+6)%7));
 const plain=v=>v.toLocaleString('pl-PL',{maximumFractionDigits:1,useGrouping:false});
 // Ładne liczby: od 1000 do setek, od 100 do dziesiątek, mniejsze do całości. Jedną cyfrę po przecinku mają tylko miedź i witaminy B, bez B7 i B9 w µg.
@@ -2661,8 +2665,10 @@ function kcalDay(k){
   return {kcal,share:kcal/KCAL_GOAL,ok:kcal>=ENOUGH*KCAL_GOAL};
 }
 const amountText=(id,g)=>{const v=seen(g/recipeFactor(id)),unit=recipeUnit(id);return unit==='ml'&&v>=1000?litres(v/1000)+'\u00a0L':plain(v)+'\u00a0'+unit}; // od litra tak jak w celach: „2,35 L”
+const brief=name=>name.length>13?name.split(' ')[0]:name; // wąska kolumna: „Sok pomarańczowy” to „Sok”
 // Każdy produkt dnia raz, od największej wartości. Przy wybranym składniku tylko te, które coś dały, i te bez danych („?”).
-function foodList(log,n){
+// top: tylko tyle największych źródeł, bez produktów bez danych.
+function foodList(log,n,top){
   const rows={},per100=n?n.per100:id=>byId[id].kcal,show=v=>n?nice(v,n.decimal):plain(Math.round(v));
   for(const e of log){
     if(!byId[e.id]||!e.g||e.recipeWater)continue;
@@ -2670,9 +2676,9 @@ function foodList(log,n){
   }
   const all=Object.values(rows).map(r=>({...r,v:r.o||per100(r.id)==null?null:per100(r.id)*r.g/100}));
   const least=.005*all.reduce((a,r)=>a+(r.v||0),0); // źródła poniżej pół procenta tylko zaśmiecają listę
-  const items=all.filter(r=>!n||!r.o&&(r.v==null||r.v>least&&/[1-9]/.test(show(r.v))))
-    .sort((a,b)=>!!a.o-!!b.o||(b.v??-1)-(a.v??-1))
-    .map(r=>`<li><span>${SHORT[r.id]||byId[r.id].n}</span><small>${amountText(r.id,r.g)}${r.o?', inni':''}</small><b>${r.o?'':r.v==null?'?':show(r.v)}</b></li>`);
+  const items=all.filter(r=>!n||!r.o&&(r.v==null?!top:r.v>least&&/[1-9]/.test(show(r.v))))
+    .sort((a,b)=>!!a.o-!!b.o||(b.v??-1)-(a.v??-1)).slice(0,top)
+    .map(r=>`<li><span>${top?brief(SHORT[r.id]||byId[r.id].n):SHORT[r.id]||byId[r.id].n}</span><small>${amountText(r.id,r.g)}${r.o?', inni':''}</small><b>${r.o?'':r.v==null?'?':show(r.v)}</b></li>`);
   return `<div class="meals"><ul>${items.join('')||`<li><span>${n&&log.length?'Żaden produkt':'Nic nie wpisane'}</span></li>`}</ul></div>`;
 }
 // Cele dzienne z wybranego dnia: stałe minima Wojtka. „max” to górna granica paska (zielony już od minimum).
@@ -3412,7 +3418,7 @@ function paintDash(){
     return `<div class="fluid"><span>${name}</span>${btn(-1,'−','minus',!value)}${figures(litres(value),goal+' '+unit,value>=goal)}${btn(1,'+','plus')}</div>`};
   const fluidRows=(water>=WATER_GOAL&&!showDone?'':fluid('Płyny','woda',250,water,WATER_GOAL,'L'))+(salt>=SALT_GOAL&&!showDone?'':fluid('Sól','sol',1,salt,SALT_GOAL,'g'));
   const fluids=fluidRows?`<div class="fluids">${fluidRows}</div>`:'';
-  const stat=n=>{const x=measure(log,n);return `<li class="stat"><span>${n.name}</span>${figures(x.value,x.goal,x.ok)}${n.goal?meterBar(x.share||0,x.ok):''}</li>`};
+  const stat=(n,src)=>{const x=measure(log,n);return `<li class="stat"${src?` data-source="${n.name}" tabindex="0" aria-expanded="${sourceOpen===n.name}"`:''}><span>${n.name}</span>${figures(x.value,x.goal,x.ok)}${n.goal?meterBar(x.share||0,x.ok):''}</li>${src&&sourceOpen===n.name?`<li class="source">${foodList(log,n,5)}</li>`:''}`};
   // Lewa kolumna: B1, K2, Selen i jod, Izotek. Prawa: B2 i B6, Wit. C, na samym dole Bor. Kreatyny i Magnez stoją w „Do odhaczenia”.
   const supplements=supp=>{
     const side=(ids,c)=>ids.map(id=>supp.day[id].replace('class="','class="'+c+' ')).join('');
@@ -3423,7 +3429,7 @@ function paintDash(){
     const supp=suppPanel(),foodLeft=DAILY.some(([,k,min,unit])=>got(log,k,unit)<min)||water<WATER_GOAL||salt<SALT_GOAL,pick=(id,name,cls)=>`<button type="button" data-box="${id}" aria-expanded="${panels.box===id}"${cls?` class="${cls}"`:''}>${name}</button>`;
     const [minPanel,vitPanel]=MAIN.map(([title,list],i)=>{
       const id=i?'vit':'min',on=!!panels[id],all=on&&!!panels[id+'More'];
-      return `<section${all?' class="all"':''}><h2${doneClass(list.every(n=>!n.goal||measure(log,n).ok))}><button type="button" data-panel="${id}" aria-expanded="${on}">${title}</button></h2>${on?`<ul>${list.concat(all&&i?MORE_VITS:[]).map(stat).join('')}</ul><button type="button" class="rest" data-panel="${id}More" aria-expanded="${all}">${all?'mniej':'więcej'}</button>`:''}</section>`;
+      return `<section${all?' class="all"':''}><h2${doneClass(list.every(n=>!n.goal||measure(log,n).ok))}><button type="button" data-panel="${id}" aria-expanded="${on}">${title}</button></h2>${on?`<ul>${list.concat(all&&i?MORE_VITS:[]).map(n=>stat(n,!i)).join('')}</ul><button type="button" class="rest" data-panel="${id}More" aria-expanded="${all}">${all?'mniej':'więcej'}</button>`:''}</section>`;
     });
     return `<section class="hero"><p class="energy"><b${day.ok?' class="ok"':''}>${plain(Math.round(day.kcal))}</b> <em>/${KCAL_GOAL}</em> kcal</p><dl class="macros">${facts}</dl>${meterBar(day.share,day.ok)}</section>
     <section class="blk food"><div class="picks">${pick('food','Jedzenie',foodLeft?'wait':'done')}${pick('supp','Suplementy',supp.dayLeft||supp.weekLeft?'wait':'done')}${pick('meals','Posiłki','')}</div>${panels.box==='food'?goalList(log)+fluids:panels.box==='supp'?supplements(supp):panels.box==='meals'?foodList(log):''}</section>
@@ -3482,7 +3488,15 @@ if(!MAMA){
   document.addEventListener('keydown',e=>{if(e.key==='Escape')hideCarbs()});
   for(const name of ['scroll','blur','resize'])addEventListener(name,hideCarbs);
   $('vc').addEventListener('focusout',e=>{if(e.target.isConnected&&e.target.closest('[data-carbs]'))hideCarbs()});
+  // Dwuklik w minerał: 5 największych źródeł z wybranego dnia, drugi dwuklik chowa.
+  let sourceTap={t:0};
+  const toggleSource=name=>{sourceOpen=sourceOpen===name?'':name;renderDash()};
+  $('vc').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.source)toggleSource(e.target.dataset.source)});
   $('vc').addEventListener('click',e=>{
+    const name=e.target.closest('[data-source]')?.dataset.source,now=Date.now();
+    if(name&&sourceTap.name===name&&now-sourceTap.t<500){sourceTap={t:0};return toggleSource(name)}
+    sourceTap={name,t:now};
+    if(name)return;
     const p=e.target.closest('[data-porcja]');
     if(p)return togglePortion(p.dataset.porcja);
     const c=e.target.closest('[data-carbs]');
