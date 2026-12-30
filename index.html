@@ -439,6 +439,10 @@ html{scroll-padding-top:205px}
 .me #vc .macros dd:not(.pop){color:var(--ink);font-size:var(--f2);font-weight:600;line-height:1.5rem;letter-spacing:-.02em}
 .me #vc .macros dd small{margin-left:.1875rem;color:var(--muted);font-size:var(--f4);font-weight:400;letter-spacing:0}
 .me #vc .macros button{letter-spacing:inherit}
+.me #vc .macros .intake dd.ok{color:var(--have)}
+.me #vc .macros .intake dd small{margin-left:.0625rem}
+.me #vc .macros .intake [data-step]{position:relative;margin-left:.375rem;color:var(--muted);touch-action:manipulation}
+.me #vc .macros .intake [data-step]:after{content:"";position:absolute;inset:-1.25rem -.75rem -.375rem -.375rem}
 .me .carbs button:after{content:"";display:inline-block;width:.3125rem;height:.3125rem;margin:0 .125rem .1875rem .375rem;border:solid var(--muted);border-width:0 1.5px 1.5px 0;rotate:45deg}
 .me #vc .macros .pop{pointer-events:none;white-space:nowrap;display:none;position:absolute;z-index:3;top:calc(100% + .375rem);right:0;padding:.5rem .75rem;border-radius:.5rem;background:var(--tile);box-shadow:0 .5rem 1.5rem #000a;line-height:1.5rem}
 .me #vc .pop b{color:var(--ink);font-weight:600}
@@ -470,18 +474,13 @@ html{scroll-padding-top:205px}
 .me .goal>span:first-child{grid-column:1}
 .me .goal>[data-more]{grid-column:2}
 .me .goal>.val{grid-column:3}
-.me .goal>.aim,.me .fluid>.aim{color:var(--muted)}
-.me #vc :is(.goal,.fluid)>.aim em{color:var(--muted)}
+.me .goal>.aim{color:var(--muted)}
+.me #vc .goal>.aim em{color:var(--muted)}
 .me .goal>[data-fill]{grid-column:1/-1;margin-top:.25rem}
 .me #vc :is([data-more],[data-step]){height:1.25rem;color:var(--ink);font-size:var(--f2);font-weight:300;line-height:1.25rem}
 .me [data-fill] .bar{cursor:ew-resize;touch-action:pan-y}
 .me [data-fill] .bar i{position:absolute;inset:-.3125rem 0 -.5rem}
 .me.filling,.me.filling *{cursor:ew-resize!important;user-select:none}
-.me .fluids{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--col)}
-.me .fluid{display:flex;align-items:center}
-.me .fluid>span:first-child{margin-right:auto}
-.me #vc .fluid [data-step]{width:1.5rem;height:var(--row)}
-.me #vc .fluid [data-step]:last-child{width:1.125rem;text-align:right}
 
 /* Do odhaczenia: droga od rana do wieczora, wszędzie ten sam kwadracik. */
 .me #vc .path{padding-block:.5rem .75rem}
@@ -558,7 +557,7 @@ html{scroll-padding-top:205px}
 .me #vc .source .meals li b{color:var(--muted)}
 .me .all .stat .aim{display:inline}
 .me .stat .bar{grid-column:1/-1;margin-top:.1875rem;background:var(--line);border-radius:0}
-.me :is(.goal,.fluid,.stat) .aim em{margin-left:.0625rem}
+.me :is(.goal,.stat) .aim em{margin-left:.0625rem}
 .me .aim .dt{margin-left:.1875rem}
 
 /* Formularz pod klikniętym rzędem. */
@@ -615,7 +614,7 @@ html{scroll-padding-top:205px}
   /* Wygląd jest drobny, a pole dotyku większe: niewidoczna obwódka :before albo :after. */
   .me{--btn:2.25rem;font-size:14px}
   .me .w{width:100%;max-width:24rem;margin-inline:auto}
-  .me .macros{flex:1 0 100%;justify-content:space-between}
+  .me .macros{flex:1 0 100%;justify-content:space-between;gap:.625rem}
   .me #vc .macros button{margin:-.5rem 0;padding:.5rem 0}
   .me .cal{grid-template-columns:2.25rem 2.25rem minmax(0,1fr) 2.25rem 2.25rem;row-gap:.125rem}
   .me #vc .undo{height:2.25rem}
@@ -628,9 +627,6 @@ html{scroll-padding-top:205px}
   .me #vc .picks button{min-height:2.375rem}
   .me #vc .goal>[data-more]{position:relative;z-index:1;height:2.75rem;margin:-.75rem 0}
   .me [data-fill] .bar i{inset:-1rem 0 -.875rem}
-  .me .fluids{margin-top:.25rem}
-  .me #vc .fluid [data-step]{position:relative;width:1.625rem;height:2rem}
-  .me #vc .fluid [data-step]:after{content:"";position:absolute;inset:-.375rem -.25rem -.5rem}
   .me #vc :is(.marks button,.cyc,[data-supp-week],.wakebar button){min-height:2.25rem}
   .me #vc .marks .go{min-height:1.875rem}
   .me #vc [data-supp-week]{width:1.5rem}
@@ -648,7 +644,7 @@ html{scroll-padding-top:205px}
   .me .w{max-width:none;width:27rem;padding:.5rem 0}
 }
 </style>
-<script>if(new URLSearchParams(location.search).get('profil')!=='mama'){document.documentElement.classList.add("me");document.title=document.querySelector("meta[name=apple-mobile-web-app-title]").content="Dashboard";document.querySelector("meta[name=theme-color]").content="#0d0d0e"}</script>
+<script>if(new URLSearchParams(location.search).get('profil')!=='mama'){document.documentElement.classList.add("me");document.title=document.querySelector("meta[name=apple-mobile-web-app-title]").content="Baza";document.querySelector("meta[name=theme-color]").content="#0d0d0e"}</script>
 </head>
 <body>
 <div class="w">
@@ -2684,8 +2680,9 @@ function foodList(log,n,top){
 // Cele dzienne z wybranego dnia: stałe minima Wojtka. „max” to górna granica paska (zielony już od minimum).
 const DAILY=[['Mielone wołowe','mieso',300,'g'],['Wątróbka','watr',20,'g',100],['Żółtka','zoltko',8,'szt.'],['Marchewka','marchew',150,'g'],
   ['Żelatyna','zel',20,'g'],['Mleko','mleko',1.5,'L'],['Sok pomarańczowy','sokpom',2,'L']];
-const WATER_GOAL=2,SALT_GOAL=15; // płyny to sama woda (także z solą), w litrach; sól w gramach
-const waterOf=log=>(vOf(log,'woda')+vOf(log,'woda_sol'))/1000;
+const WATER_GOAL=5,SALT_GOAL=15; // wszystkie płyny w litrach; sól w gramach
+// Płyny: wszystko, co się pije i co ma gęstość, bez śmietanki.
+const waterOf=log=>Math.round((log||[]).reduce((a,e)=>a+(e.o||e.recipeWater||!byId[e.id]?.dens||/^sm\d/.test(e.id)?0:e.g/byId[e.id].dens),0)/10)/100;
 // Gotowe potrawy liczą się też do celów swoimi składnikami: ile grama składnika jest w 1 g potrawy.
 const PARTS={tiramisu:{zoltko:136/1300},tiramisu_bis:{zoltko:102/927},tiramisu_krem:{zoltko:102/767},galareta:{zel:.008}};
 const totalOf=(log,k)=>vOf(log,k)+vOf((log||[]).flatMap(e=>Object.entries(PARTS[e.id]||{}).map(([id,part])=>({id,g:e.g*part,o:e.o}))),k);
@@ -3280,7 +3277,7 @@ const rhythm=MAMA?null:(()=>{
       const raw=bytes(text.trim()),ck=await crypto.subtle.importKey('raw',bytes(secret),'AES-GCM',false,['decrypt']);
       const data=await crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(0,12)},ck,raw.slice(12));
       apply(JSON.parse(new TextDecoder().decode(data)).ops);
-      document.title='Dashboard · połączony';
+      document.title='Baza · połączona';
     }catch(e){console.warn('wpisy.enc',e)}
   }
   take();
@@ -3372,7 +3369,7 @@ function togglePortion(id){
   }else{
     set.add(id);
     const now=new Date(),m=now.toTimeString().slice(0,5),t=now.getTime();
-    log.push({id:'woda',g:250,p:id,m,t},{id:'sol',g:7.5,p:id,m,t});
+    log.push({id:'woda',g:1000,p:id,m,t},{id:'sol',g:10,p:id,m,t},{id:'kreatyna',g:5,p:id,m,t});
   }
   localStorage.setItem(KEY+'-'+key,JSON.stringify([...set]));
   save();renderDash();
@@ -3411,13 +3408,10 @@ function paintDash(){
     // Glukoza i fruktoza: po najechaniu albo kliknięciu w węgle.
     return `<div class="carbs"><dt>${name}</dt><dd><button data-carbs aria-label="Węgle, glukoza i fruktoza" aria-expanded="${carbsOpen}">${value}</button></dd><dd class="pop"><span>Glukoza <b>${nice(m.glu)} g</b></span><span>Fruktoza <b>${nice(m.fru)} g</b></span></dd></div>`;
   }).join('');
-  const locked=gSel>TODAY?'disabled':'';
+  // Płyny i Sól stoją przy makro zawsze; sól można dołożyć plusem.
   const water=waterOf(log),salt=Math.round(vOf(log,'sol')*10)/10;
-  const fluid=(name,id,size,value,goal,unit)=>{
-    const btn=(dir,sign,word,off)=>`<button type="button" data-step="${dir*size}" data-id="${id}" aria-label="${name} ${word}" ${locked||(off?'disabled':'')}>${sign}</button>`;
-    return `<div class="fluid"><span>${name}</span>${btn(-1,'−','minus',!value)}${figures(litres(value),goal+' '+unit,value>=goal)}${btn(1,'+','plus')}</div>`};
-  const fluidRows=(water>=WATER_GOAL&&!showDone?'':fluid('Płyny','woda',250,water,WATER_GOAL,'L'))+(salt>=SALT_GOAL&&!showDone?'':fluid('Sól','sol',1,salt,SALT_GOAL,'g'));
-  const fluids=fluidRows?`<div class="fluids">${fluidRows}</div>`:'';
+  const intake=(name,value,goal,plus='')=>`<div class="intake"><dt>${name}</dt><dd${value>=goal?' class="ok"':''}>${plain(value)}<small>/${goal}</small>${plus}</dd></div>`;
+  const drinks=intake('Płyny',water,WATER_GOAL)+intake('Sól',salt,SALT_GOAL,`<button type="button" data-step="1" data-id="sol" aria-label="Sól plus 1 g" ${gSel>TODAY?'disabled':''}>+</button>`);
   const stat=(n,src)=>{const x=measure(log,n);return `<li class="stat"${src?` data-source="${n.name}" tabindex="0" aria-expanded="${sourceOpen===n.name}"`:''}><span>${n.name}</span>${figures(x.value,x.goal,x.ok)}${n.goal?meterBar(x.share||0,x.ok):''}</li>${src&&sourceOpen===n.name?`<li class="source">${foodList(log,n,5)}</li>`:''}`};
   // Lewa kolumna: B1, K2, Selen i jod, Izotek. Prawa: B2 i B6, Wit. C, na samym dole Bor. Kreatyny i Magnez stoją w „Do odhaczenia”.
   const supplements=supp=>{
@@ -3426,13 +3420,13 @@ function paintDash(){
     ${supp.week?`<div class="group cycles${supp.weekLeft?' wait':''}"><h2><button type="button" data-cycles aria-expanded="${cyclesOpen}">Tydzień</button></h2>${cyclesOpen?`<div class="weekly">${supp.week}</div>`:''}</div>`:''}<output role="status"></output></div>`;
   };
   const counters=()=>{
-    const supp=suppPanel(),foodLeft=DAILY.some(([,k,min,unit])=>got(log,k,unit)<min)||water<WATER_GOAL||salt<SALT_GOAL,pick=(id,name,cls)=>`<button type="button" data-box="${id}" aria-expanded="${panels.box===id}"${cls?` class="${cls}"`:''}>${name}</button>`;
+    const supp=suppPanel(),foodLeft=DAILY.some(([,k,min,unit])=>got(log,k,unit)<min),pick=(id,name,cls)=>`<button type="button" data-box="${id}" aria-expanded="${panels.box===id}"${cls?` class="${cls}"`:''}>${name}</button>`;
     const [minPanel,vitPanel]=MAIN.map(([title,list],i)=>{
       const id=i?'vit':'min',on=!!panels[id],all=on&&!!panels[id+'More'];
       return `<section${all?' class="all"':''}><h2${doneClass(list.every(n=>!n.goal||measure(log,n).ok))}><button type="button" data-panel="${id}" aria-expanded="${on}">${title}</button></h2>${on?`<ul>${list.concat(all&&i?MORE_VITS:[]).map(n=>stat(n,!i)).join('')}</ul><button type="button" class="rest" data-panel="${id}More" aria-expanded="${all}">${all?'mniej':'więcej'}</button>`:''}</section>`;
     });
-    return `<section class="hero"><p class="energy"><b${day.ok?' class="ok"':''}>${plain(Math.round(day.kcal))}</b> <em>/${KCAL_GOAL}</em> kcal</p><dl class="macros">${facts}</dl>${meterBar(day.share,day.ok)}</section>
-    <section class="blk food"><div class="picks">${pick('food','Jedzenie',foodLeft?'wait':'done')}${pick('supp','Suplementy',supp.dayLeft||supp.weekLeft?'wait':'done')}${pick('meals','Posiłki','')}</div>${panels.box==='food'?goalList(log)+fluids:panels.box==='supp'?supplements(supp):panels.box==='meals'?foodList(log):''}</section>
+    return `<section class="hero"><p class="energy"><b${day.ok?' class="ok"':''}>${plain(Math.round(day.kcal))}</b> <em>/${KCAL_GOAL}</em> kcal</p><dl class="macros">${facts}${drinks}</dl>${meterBar(day.share,day.ok)}</section>
+    <section class="blk food"><div class="picks">${pick('food','Jedzenie',foodLeft?'wait':'done')}${pick('supp','Suplementy',supp.dayLeft||supp.weekLeft?'wait':'done')}${pick('meals','Posiłki','')}</div>${panels.box==='food'?goalList(log):panels.box==='supp'?supplements(supp):panels.box==='meals'?foodList(log):''}</section>
     <div class="read">${minPanel}${vitPanel}</div>`;
   };
   const todo=()=>{
@@ -3468,7 +3462,7 @@ function keepRow(root,next){
   row.querySelector('[data-more]')?.remove();
   row.firstElementChild.after(...now.querySelectorAll('[data-more]'));
   row.querySelector('.val').replaceWith(now.querySelector('.val'));
-  for(const part of ['.cal','.hero','.tabs','.picks','.fluids','.read','.meals']){const a=root.querySelector(part),b=next.querySelector(part);if(a&&b)a.replaceWith(b)}
+  for(const part of ['.cal','.hero','.tabs','.picks','.read','.meals']){const a=root.querySelector(part),b=next.querySelector(part);if(a&&b)a.replaceWith(b)}
 }
 if(!MAMA){
   let autoHide;
