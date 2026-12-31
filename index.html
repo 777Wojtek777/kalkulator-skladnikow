@@ -461,7 +461,7 @@ html{scroll-padding-top:205px}
 .me #vc .macros dd.ok{color:var(--have)}
 .me #vc .macros .intake [data-step]{position:relative;margin-left:.375rem;color:var(--muted);touch-action:manipulation}
 .me #vc .macros .intake [data-step]:after{content:"";position:absolute;inset:-1.25rem -.75rem -.375rem -.375rem}
-.me .carbs button:after{content:"";display:inline-block;width:.3125rem;height:.3125rem;margin:0 .125rem .1875rem .25rem;border:solid var(--muted);border-width:0 1.5px 1.5px 0;rotate:45deg}
+.me .carbs [data-carbs]:after{content:"";display:inline-block;width:.3125rem;height:.3125rem;margin:0 .125rem .1875rem .25rem;border:solid var(--muted);border-width:0 1.5px 1.5px 0;rotate:45deg}
 .me #vc .macros .pop{pointer-events:none;white-space:nowrap;display:none;position:absolute;z-index:3;top:calc(100% + .375rem);right:0;padding:.5rem .75rem;border-radius:.5rem;background:var(--tile);box-shadow:0 .5rem 1.5rem #000a;line-height:1.5rem}
 .me #vc .pop b{color:var(--ink);font-weight:600}
 .me .pop span{display:flex;justify-content:space-between;gap:1rem}
@@ -588,6 +588,9 @@ html{scroll-padding-top:205px}
 .me #vc .goal>.skip:after{inset:-.5rem -.375rem -.1875rem -.75rem}
 .me #vc .food>.skip{margin:.625rem .625rem .125rem auto;width:max-content;color:var(--muted)}
 .me #vc .skip[aria-pressed=true]{color:var(--have)}
+.me #vc .macros .skip{margin:0;padding:0;gap:.25rem;color:inherit}
+.me #vc .macros .skip:before{width:.75rem;height:.75rem;border-radius:.25rem}
+.me #vc .macros .skip:after{inset:-.625rem -.25rem -.125rem}
 .me .stat{display:grid;grid-template-columns:minmax(0,1fr) auto auto}
 .me #vc .stat{box-sizing:border-box;align-content:start;height:var(--row);padding-top:.125rem;line-height:1.125rem}
 .me .stat .aim{display:none}
@@ -657,6 +660,8 @@ html{scroll-padding-top:205px}
   .me .macros{gap:.25rem}
   .me #vc .macros dd:not(.pop){font-size:1.0625rem}
   .me #vc .macros dd small{font-size:.75rem}
+  .me #vc .macros .skip{gap:.1875rem;font-size:.8125rem}
+  .me #vc .macros .skip:before{width:.6875rem;height:.6875rem}
   .me #vc .macros button{margin:-.5rem 0;padding:.5rem 0}
   .me .cal{grid-template-columns:2.25rem 2.25rem minmax(0,1fr) 2.25rem 2.25rem;row-gap:.125rem}
   .me #vc .undo{height:2.25rem}
@@ -2840,7 +2845,7 @@ function holding(log){
   if(ends.length)holdTimer=setTimeout(()=>{if(!fill&&view==='num')renderDash()},Math.max(0,Math.min(...ends))+20);
   return settled?.since||{};
 }
-const drinksMet=log=>met(log,'Płyny',waterOf(log),WATER_GOAL),saltMet=log=>met(log,'Sól',Math.round(vOf(log,'sol')*10)/10,SALT_GOAL);
+const drinksMet=log=>skipped(logDay(log),'m-plyny')||met(log,'Płyny',waterOf(log),WATER_GOAL),saltMet=log=>skipped(logDay(log),'m-sol')||met(log,'Sól',Math.round(vOf(log,'sol')*10)/10,SALT_GOAL);
 // Jeden tydzień na górze. Czerwony: brak kalorii. Pomarańczowy: kalorie dobite. Zielony: kalorie, wszystkie paski i cele dzienne.
 function dayState(k){
   if(!kcalDay(k).ok)return k===TODAY?'':'miss'; // czerwony dopiero po następnej pobudce, zielony od razu po komplecie
@@ -4007,17 +4012,20 @@ function paintDash(){
   const m={p:0,f:0,c:0,glu:0,fru:0};
   for(const e of log)if(!e.o&&byId[e.id]){const v=calc(byId[e.id],e.g);for(const k in m)m[k]+=v[k]}
   if(weekFor!==gSel){weekFor=gSel;weekMon=monday(gSel)}
+  // Nazwa z kwadracikiem zalicza makro na ten dzień (id w kluczu zaliczone-DATA); po dobiciu celu to sam znak.
+  const macro=(id,name,v,goal)=>{const skip=skipped(gSel,id),done=skip||v>=goal;return `<dt><button type="button" class="sq skip" data-skip="${id}" title="Zalicz" aria-label="Zalicz ${name}" aria-pressed="${done}" ${gSel>TODAY||done&&!skip?'disabled':''}>${name}</button></dt>`};
   // Cele makro w gramach tylko barwią liczbę; do zaliczenia dnia się nie liczą.
-  const facts=[['Białko',m.p,120],['Tłuszcz',m.f,100],['Węgle',m.c,500]].map(([name,v,goal])=>{
-    const value=`${plain(Math.round(v))}<small>/${goal}</small>`,ok=Math.round(v)>=goal?' class="ok"':'';
-    if(name!=='Węgle')return `<div><dt>${name}</dt><dd${ok}>${value}</dd></div>`;
+  const facts=[['m-bialko','Białko',m.p,120],['m-tluszcz','Tłuszcz',m.f,100],['m-wegle','Węgle',m.c,500]].map(([id,name,v,goal])=>{
+    const title=macro(id,name,Math.round(v),goal);
+    const value=`${plain(Math.round(v))}<small>/${goal}</small>`,ok=Math.round(v)>=goal||skipped(gSel,id)?' class="ok"':'';
+    if(name!=='Węgle')return `<div>${title}<dd${ok}>${value}</dd></div>`;
     // Glukoza i fruktoza: po najechaniu albo kliknięciu w węgle.
-    return `<div class="carbs"><dt>${name}</dt><dd${ok}><button data-carbs aria-label="Węgle, glukoza i fruktoza" aria-expanded="${carbsOpen}">${value}</button></dd><dd class="pop"><span>Glukoza <b>${nice(m.glu)} g</b></span><span>Fruktoza <b>${nice(m.fru)} g</b></span></dd></div>`;
+    return `<div class="carbs">${title}<dd${ok}><button data-carbs aria-label="Węgle, glukoza i fruktoza" aria-expanded="${carbsOpen}">${value}</button></dd><dd class="pop"><span>Glukoza <b>${nice(m.glu)} g</b></span><span>Fruktoza <b>${nice(m.fru)} g</b></span></dd></div>`;
   }).join('');
   // Płyny i Sól stoją przy makro zawsze; sól można dołożyć plusem.
   const water=waterOf(log),salt=Math.round(vOf(log,'sol')*10)/10;
-  const intake=(name,value,goal,plus='')=>`<div class="intake"${pull10(name,value,goal)}><dt>${name}</dt><dd${met(log,name,value,goal)?' class="ok"':''}>${plain(value)}<small>/${goal}</small>${plus}</dd></div>`;
-  const drinks=intake('Płyny',water,WATER_GOAL)+intake('Sól',salt,SALT_GOAL,`<button type="button" data-step="1" data-id="sol" aria-label="Sól plus 1 g" ${gSel>TODAY?'disabled':''}>+</button>`);
+  const intake=(id,name,value,goal,plus='')=>`<div class="intake"${skipped(gSel,id)?'':pull10(name,value,goal)}>${macro(id,name,value,goal)}<dd${skipped(gSel,id)||met(log,name,value,goal)?' class="ok"':''}>${plain(value)}<small>/${goal}</small>${plus}</dd></div>`;
+  const drinks=intake('m-plyny','Płyny',water,WATER_GOAL)+intake('m-sol','Sól',salt,SALT_GOAL,`<button type="button" data-step="1" data-id="sol" aria-label="Sól plus 1 g" ${gSel>TODAY?'disabled':''}>+</button>`);
   const stat=(n,src)=>{const x=measure(log,n);return `<li class="stat"${x.pull||''}${src?` data-source="${n.name}" tabindex="0" aria-expanded="${sourceOpen===n.name}"`:''}><span>${n.name}</span>${figures(x.value,x.goal,x.ok)}${n.goal?meterBar(x.share||0,x.ok):''}</li>${src&&sourceOpen===n.name?`<li class="source">${foodList(log,n,8)}</li>`:''}`};
   // Lewa kolumna: B1, K2, Selen i jod, Izotek. Prawa: B2 i B6, Wit. C, na samym dole Bor. Kreatyny i Magnez stoją w „Do odhaczenia”.
   const supplements=supp=>{
