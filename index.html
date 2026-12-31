@@ -486,6 +486,13 @@ html{scroll-padding-top:205px}
 .me #vc .jobs ul{margin:0;padding:0;list-style:none}
 .me #vc .jobs li{display:flex;flex-wrap:wrap;align-items:flex-start;column-gap:.5rem;border-top:1px solid var(--line)}
 .me #vc .jobs li button{display:flex;align-items:flex-start;gap:.5rem;min-height:2rem;padding:.375rem 0;text-align:left;white-space:normal;line-height:1.25rem}
+.me #vc .jobs li button{touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.me #vc .jobs .sorting li{transition:transform .16s ease}
+.me #vc .jobs .sorting .held{position:relative;z-index:2;border-color:transparent;transition:none}
+.me #vc .jobs .sorting .held.drop{transition:transform .16s ease}
+.me #vc .jobs .held:before{content:"";position:absolute;inset:0 -.5rem;z-index:-1;border-radius:.5rem;background:var(--tile);box-shadow:0 .25rem 1rem #0008}
+.me.dragging,.me.dragging *{cursor:grabbing!important;user-select:none!important}
+@media(prefers-reduced-motion:reduce){.me #vc .jobs .sorting li{transition:none!important}}
 .me #vc .jobs li .sq:before{margin-top:.1875rem}
 .me #vc .jobs li .sq:has(span){flex:1}
 .me #vc .jobs li .sq:not([aria-pressed=true]),.me #vc .jobs .name{color:var(--ink)}
@@ -2854,6 +2861,7 @@ function weekDays(mon){
   }).join('');
 }
 function renderDash(){
+  if(rhythm?.holdPaint())return; // przestawiane zadanie: strona odświeży się po puszczeniu
   if(!fill)return paintDash();
   // Kreska jeszcze trzymana: strona liczy dzień z nową ilością, zapis dopiero po puszczeniu.
   const real=LOG[gSel];
@@ -3431,18 +3439,26 @@ const rhythm=MAMA?null:(()=>{
   // Zadania bez terminu mają stale:true, title i pełny text; stoją w każdym dniu, aż zostaną odhaczone, i nie liczą się do dnia.
   const jobs=k=>(read(k).zadania||[]).filter(x=>!x.stale);
   const backlog=()=>Object.keys(localStorage).filter(n=>n.startsWith(key(''))).map(n=>n.slice(key('').length)).flatMap(k=>(read(k).zadania||[]).filter(x=>x.stale).map(x=>({...x,k}))).sort((a,b)=>b.t-a.t);
+  // Ręczna kolejność: lista „dzień|t” w kluczu „kolejnosc-DATA” albo „kolejnosc-bez”, razem z odhaczonymi.
+  // Zadanie spoza niej staje w „Bez terminu” na górze, a w zadaniach dnia na końcu.
+  const jobId=x=>x.k+'|'+x.t;
+  const ordered=group=>{
+    const list=group==='bez'?backlog():jobs(group).map(x=>({...x,k:group})),rank=new Map(readLocal('kolejnosc-'+group,[]).map((id,i)=>[id,i]));
+    const at=x=>rank.get(jobId(x))??(group==='bez'?-1:1e9);
+    return list.sort((a,b)=>at(a)-at(b));
+  };
   let jobOpen='';
   function tasks(){
     const row=x=>{
-      const id=x.k+'|'+x.t,more=!!x.title&&x.title!==x.text,on=more&&jobOpen===id;
+      const id=jobId(x),more=!!x.title&&x.title!==x.text,on=more&&jobOpen===id;
       return '<li><button type="button" class="sq" data-job="'+id+'" aria-pressed="'+!!x.done+'"'+(more?' aria-label="'+clean(x.title)+'"':'')+'>'+(more?'':'<span>'+clean(x.text)+'</span>')+'</button>'+
         (more?'<button type="button" class="name" data-job-more="'+id+'" aria-expanded="'+on+'">'+clean(x.title)+'</button>':'')+(on?'<p>'+clean(x.text)+'</p>':'')+'</li>';
     };
-    const card=(name,all,empty)=>{
-      const list=all.filter(x=>showDone||!x.done);
-      return !all.length&&!empty?'':'<section class="blk jobs"><h2'+(all.length&&all.every(x=>x.done)?' class="done"':'')+'>'+name+'</h2>'+(list.length?'<ul>'+list.map(row).join('')+'</ul>':'<p>'+(all.length?'Zrobione':'Brak zadań')+'</p>')+'</section>';
+    const card=(name,group,empty)=>{
+      const all=ordered(group),list=all.filter(x=>showDone||!x.done);
+      return !all.length&&!empty?'':'<section class="blk jobs"><h2'+(all.length&&all.every(x=>x.done)?' class="done"':'')+'>'+name+'</h2>'+(list.length?'<ul data-sort="'+group+'">'+list.map(row).join('')+'</ul>':'<p>'+(all.length?'Zrobione':'Brak zadań')+'</p>')+'</section>';
     };
-    return card(gSel===TODAY?'Dziś':'Ten dzień',jobs(gSel).map(x=>({...x,k:gSel})),true)+card('Bez terminu',backlog());
+    return card(gSel===TODAY?'Dziś':'Ten dzień',gSel,true)+card('Bez terminu','bez');
   }
   $('vc').addEventListener('click',e=>{
     const m=e.target.closest('[data-job-more]');
@@ -3451,7 +3467,98 @@ const rhythm=MAMA?null:(()=>{
     const [k,t]=b.dataset.job.split('|'),d=read(k);
     write(k,{...d,zadania:d.zadania.map(x=>x.t===+t?{...x,done:!x.done}:x)});
   });
-  return {tasks,tasksDone:()=>jobs(gSel).length>0&&jobs(gSel).every(x=>x.done),part,stops,alive,mount,focused,fold:()=>early.clear(),archive,again,trainings,ready:()=>[0,1,2].every(ready),share:()=>[0,1,2].filter(ready).length/3,asleep:()=>{const n=read(night()),d=read(today());return pending(n)||d.end?n.bed||d.end||Date.now():0}};
+  /* ----- Przestawianie zadań: myszą od razu, palcem po przytrzymaniu ----- */
+  const HOLD_TOUCH=300,GLIDE=160,still=matchMedia('(prefers-reduced-motion:reduce)');
+  let drag=null,dirty=false,swallow=false; // drag: chwycone zadanie; dirty: przerysowanie czeka na koniec; swallow: klik po przeciągnięciu nic nie robi
+  const holdPaint=()=>dirty=!!drag;
+  const flush=()=>{if(dirty&&!drag)renderDash()};
+  const disarm=()=>{clearTimeout(drag.hold);drag=null;setTimeout(flush,80)}; // po kliku, żeby przerysowanie go nie zgubiło
+  function lift(){
+    const d=drag,ul=d.li.parentElement;
+    clearTimeout(d.hold);
+    d.on=true;d.s0=scrollY;d.rows=[...ul.children];d.i=d.to=d.rows.indexOf(d.li);
+    d.box=d.rows.map(r=>{const b=r.getBoundingClientRect();return {top:b.top+scrollY,h:b.height}});
+    try{d.li.setPointerCapture(d.id)}catch{}
+    ul.classList.add('sorting');d.li.classList.add('held');document.documentElement.classList.add('dragging');
+    d.raf=requestAnimationFrame(tick);
+  }
+  // Miejsce liczy się zawsze z układu sprzed chwycenia, więc sąsiedzi nie drgają.
+  function place(){
+    const d=drag,own=d.box[d.i],first=d.box[0],last=d.box.at(-1);
+    const dy=Math.max(first.top-own.top,Math.min(last.top+last.h-own.top-own.h,d.y-d.y0+scrollY-d.s0)),top=own.top+dy;
+    d.li.style.transform='translateY('+dy+'px)';d.to=d.i;
+    d.rows.forEach((r,j)=>{
+      if(j===d.i)return;
+      const mid=d.box[j].top+d.box[j].h/2,down=j>d.i&&top+own.h>mid,up=j<d.i&&top<mid;
+      d.to+=down-up;r.style.transform=down?'translateY(-'+own.h+'px)':up?'translateY('+own.h+'px)':'';
+    });
+  }
+  // Przy krawędzi ekranu strona sama się przewija, dopóki lista wystaje.
+  function tick(){
+    const d=drag;if(!d?.on||d.off)return;
+    const EDGE=56,end=d.box.at(-1).top+d.box.at(-1).h-scrollY;
+    if(d.y<EDGE&&d.box[0].top-scrollY<EDGE)scrollBy(0,(d.y-EDGE)/5);
+    else if(d.y>innerHeight-EDGE&&end>innerHeight-8)scrollBy(0,(d.y-innerHeight+EDGE)/5);
+    place();d.raf=requestAnimationFrame(tick);
+  }
+  function drop(back){
+    const d=drag;
+    cancelAnimationFrame(d.raf);d.off=swallow=true;
+    if(back){d.to=d.i;for(const r of d.rows)r.style.transform=''}
+    const between=d.to>d.i?d.box.slice(d.i+1,d.to+1):d.box.slice(d.to,d.i),way=between.reduce((a,b)=>a+b.h,0);
+    d.li.classList.add('drop');d.li.style.transform='translateY('+(d.to>d.i?way:-way)+'px)';
+    if(d.to!==d.i)saveOrder(d);
+    setTimeout(()=>{if(drag===d){settle();flush()}},still.matches?0:GLIDE+20);
+  }
+  // Zapis liczony ze świeżej listy: w trakcie mogło dojść albo zniknąć inne zadanie.
+  function saveOrder({li,rows,i,to}){
+    const id=r=>r?.querySelector('[data-job]').dataset.job,me=id(li),group=li.parentElement.dataset.sort,ids=ordered(group).map(jobId);
+    dirty=true;
+    if(!ids.includes(me))return;
+    const rest=ids.filter(x=>x!==me),others=rows.filter(r=>r!==li),prev=rest.indexOf(id(others[to-1])),next=rest.indexOf(id(others[to]));
+    const at=(to>i||next<0)&&prev>=0?prev+1:next;
+    if(at<0)return;
+    rest.splice(at,0,me);
+    try{localStorage.setItem(KEY+'-kolejnosc-'+group,JSON.stringify(rest))}catch{alert('Brak miejsca na zapis w tej przeglądarce.')}
+  }
+  function settle(){
+    const {li,rows,i,to}=drag,ul=li.parentElement;
+    ul.classList.remove('sorting');li.classList.remove('held','drop');document.documentElement.classList.remove('dragging');
+    for(const r of rows)r.style.transform='';
+    if(to!==i)ul.insertBefore(li,to>i?rows[to].nextSibling:rows[to]);
+    drag=null;
+  }
+  const moving=()=>drag?.on&&!drag.off;
+  $('vc').addEventListener('pointerdown',e=>{
+    if(moving())return;
+    if(drag?.off)settle();else if(drag)disarm();
+    swallow=false;
+    const li=e.target.closest('.jobs li');
+    if(!li||e.button||!e.isPrimary||e.target.closest('p')||li.parentElement.children.length<2)return void setTimeout(flush,80);
+    const touch=e.pointerType!=='mouse';
+    drag={li,id:e.pointerId,touch,x0:e.clientX,y0:e.clientY,y:e.clientY,hold:touch?setTimeout(lift,HOLD_TOUCH):0};
+  });
+  addEventListener('pointermove',e=>{
+    if(!drag||drag.off||e.pointerId!==drag.id)return;
+    drag.y=e.clientY;
+    if(!drag.touch&&!e.buttons)return drag.on?drop():disarm(); // puszczone poza oknem
+    if(!drag.on){
+      const far=Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0);
+      if(drag.touch){if(far>8)disarm();return} // to zwykłe przewijanie
+      if(far<5)return;
+      lift();
+    }
+    place();
+  });
+  const release=back=>{if(drag&&!drag.off)drag.on?drop(back):disarm()};
+  addEventListener('pointerup',e=>{if(e.pointerId!==drag?.id||drag.off)return;drag.y=e.clientY;if(drag.on)place();release()});
+  addEventListener('pointercancel',e=>{if(e.pointerId===drag?.id)release(true)});
+  addEventListener('blur',()=>release(true));
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&moving()){e.preventDefault();e.stopPropagation();release(true)}},true);
+  $('vc').addEventListener('click',e=>{if(moving()||swallow&&e.detail){swallow=false;e.preventDefault();e.stopPropagation()}},true);
+  $('vc').addEventListener('touchmove',e=>{if(drag?.on&&e.cancelable)e.preventDefault()},{passive:false});
+  $('vc').addEventListener('contextmenu',e=>{if(drag?.touch)e.preventDefault()});
+  return {holdPaint,dragging:()=>!!drag,tasks,tasksDone:()=>jobs(gSel).length>0&&jobs(gSel).every(x=>x.done),part,stops,alive,mount,focused,fold:()=>early.clear(),archive,again,trainings,ready:()=>[0,1,2].every(ready),share:()=>[0,1,2].filter(ready).length/3,asleep:()=>{const n=read(night()),d=read(today());return pending(n)||d.end?n.bed||d.end||Date.now():0}};
 })();
 function toggleSupp(id){
   const key='supp-day-'+gSel,set=new Set(readLocal(key,[]));
@@ -4196,7 +4303,7 @@ if(!MAMA){
   const loaded=Date.parse(document.lastModified);
   // Tuż po publikacji serwer potrafi jeszcze oddać starą stronę: dlatego najwyżej jedno przeładowanie na 10 min.
   // Trening, także wstrzymany, suwak i otwarte pole nie mogą zniknąć przez odświeżenie.
-  const busy=()=>document.hidden||fill||document.documentElement.classList.contains('training')||$('trening').querySelector('iframe').contentWindow?.pending?.()||document.activeElement?.closest('.journal');
+  const busy=()=>document.hidden||fill||rhythm.dragging()||document.documentElement.classList.contains('training')||$('trening').querySelector('iframe').contentWindow?.pending?.()||document.activeElement?.closest('.journal');
   const reload=()=>{
     if(busy()||Date.now()-Number(sessionStorage.getItem('przeladowane'))<6e5)return;
     sessionStorage.setItem('przeladowane',Date.now());
