@@ -2826,7 +2826,8 @@ function setAmount(k,want){
 let fill=null; // fill: właśnie ciągnięta kreska
 let view=(v=>v==='do'||v==='zad'?v:'num')(readLocal('widok','num')); // ostatnio otwarta zakładka: liczniki albo odhaczanie
 const goalMet=(log,[name,k,min,unit])=>skipped(logDay(log),k)||met(log,name,got(log,k,unit),min);
-// Każdy cel w Licznikach, dobity albo zaliczony, stoi na zielono jeszcze 30 s i znika; widać go pod okiem.
+// Makro, produkty i suplementy dzienne, dobite albo zaliczone, stoją na zielono jeszcze 30 s i znikają; widać je pod okiem.
+// Minerały i Witaminy znikają tylko całą sekcją, po komplecie jej celów. Tydzień znika, gdy nic w nim nie zostało.
 // Chwilę zapisuje klucz „dobite-DATA”, więc odświeżenie jej nie przesuwa. To, co było gotowe już przy wejściu, jest ukryte od razu.
 const HOLD=30000,holdKey=k=>'dobite-'+k;
 let settled=null,holdTimer=0,pulled=false;
@@ -4026,7 +4027,8 @@ function paintDash(){
   const grams=[['m-bialko','Białko',m.p,120],['m-tluszcz','Tłuszcz',m.f,100],['m-wegle','Węgle',m.c,500]];
   const taken=readLocal('supp-day-'+gSel,[]),allSupp=skipped(gSel,'supp'),suppIds=[...SUPP_DAILY_LEFT.map(s=>s.id),'bor'];
   const goals=Object.fromEntries([...grams.map(([id,,v,goal])=>[id,Math.round(v)>=goal||skipped(gSel,id)]),['m-plyny',drinksMet(log)],['m-sol',saltMet(log)],
-    ...DAILY.map(x=>[x[1],goalMet(log,x)]),...suppIds.map(id=>['s-'+id,allSupp||taken.includes(id)]),...TEN.filter(n=>n.goal).map(n=>['n-'+n.name,measure(log,n).ok])]);
+    ...DAILY.map(x=>[x[1],goalMet(log,x)]),...suppIds.map(id=>['s-'+id,allSupp||taken.includes(id)]),...MAIN.map(([,list],i)=>[i?'cale-vit':'cale-min',skipped(gSel,i?'vit':'min')||list.every(n=>!n.goal||measure(log,n).ok)]),
+    ['tydzien',!SUPP_WEEKLY.some(s=>(suppWeek(gSel)[s.id]||[]).length<s.slots)]]);
   const held=holding(goals),gone=goneIn(goals);
   const facts=grams.map(([id,name,v,goal])=>{
     if(gone(id))return '';
@@ -4040,29 +4042,31 @@ function paintDash(){
   const water=waterOf(log),salt=Math.round(vOf(log,'sol')*10)/10;
   const intake=(id,name,value,goal,plus='')=>gone(id)?'':`<div class="intake"${skipped(gSel,id)?'':pull10(name,value,goal)}>${macro(id,name,value,goal)}<dd${skipped(gSel,id)||met(log,name,value,goal)?' class="ok"':''}>${plain(value)}<small>/${goal}</small>${plus}</dd></div>`;
   const drinks=intake('m-plyny','Płyny',water,WATER_GOAL)+intake('m-sol','Sól',salt,SALT_GOAL,`<button type="button" data-step="1" data-id="sol" aria-label="Sól plus 1 g" ${gSel>TODAY?'disabled':''}>+</button>`);
-  const stat=(n,src)=>{const x=measure(log,n);return gone('n-'+n.name)?'':`<li class="stat"${x.pull||''}${src?` data-source="${n.name}" tabindex="0" aria-expanded="${sourceOpen===n.name}"`:''}><span>${n.name}</span>${figures(x.value,x.goal,x.ok)}${n.goal?meterBar(x.share||0,x.ok):''}</li>${src&&sourceOpen===n.name?`<li class="source">${foodList(log,n,8)}</li>`:''}`};
+  const stat=(n,src)=>{const x=measure(log,n);return `<li class="stat"${x.pull||''}${src?` data-source="${n.name}" tabindex="0" aria-expanded="${sourceOpen===n.name}"`:''}><span>${n.name}</span>${figures(x.value,x.goal,x.ok)}${n.goal?meterBar(x.share||0,x.ok):''}</li>${src&&sourceOpen===n.name?`<li class="source">${foodList(log,n,8)}</li>`:''}`};
   // Lewa kolumna: B1, K2, Selen i jod, Izotek. Prawa: B2 i B6, Wit. C, na samym dole Bor. Kreatyny i Magnez stoją w „Do odhaczenia”.
+  const weekBox=supp=>gone('tydzien')?'':`<div class="group cycles${supp.weekLeft?' wait':''}"><h2><button type="button" data-cycles aria-expanded="${cyclesOpen}">Tydzień</button></h2>${cyclesOpen?`<div class="weekly">${supp.week}</div>`:''}</div>`;
   const supplements=supp=>{
     const side=(ids,c)=>ids.map(id=>supp.day[id].replace('class="','class="'+c+' ')).join('');
     return `<div class="supps"><div class="marks two">${side(['b1b6','k2mk4','selen','izotek'],'kol1')+side(['b2','c','bor'],'kol2')}</div>
-    ${supp.week?`<div class="group cycles${supp.weekLeft?' wait':''}"><h2><button type="button" data-cycles aria-expanded="${cyclesOpen}">Tydzień</button></h2>${cyclesOpen?`<div class="weekly">${supp.week}</div>`:''}</div>`:''}<output role="status"></output></div>`;
+    ${weekBox(supp)}<output role="status"></output></div>`;
   };
-  const numDone=!fill&&!showDone&&countersDone(log)&&!Object.keys(held).length;
+  const numDone=!fill&&!showDone&&countersDone(log)&&!Object.keys(held).some(k=>k!=='tydzien');
   const wholeDay=countersDone(log)&&rhythm.ready()&&(readLocal('rytm-'+gSel,{}).zadania||[]).every(x=>x.done||x.stale);
-  // Zakładka Suplementy jest zielona po komplecie dziennych; Tydzień ma własny kolor nagłówka, bo do niedzieli zawsze coś w nim zostaje.
+  // Zakładka Suplementy zależy tylko od dziennych; Tydzień ma własny kolor nagłówka, bo do niedzieli zawsze coś w nim zostaje.
   const counters=()=>{
     const supp=suppPanel(gone),foodLeft=!DAILY.every(x=>goalMet(log,x)),pick=(id,name,cls)=>`<button type="button" data-box="${id}" aria-expanded="${boxNow===id}"${cls?` class="${cls}"`:''}>${name}</button>`;
-    // Pusta zakładka znika: Jedzenie po komplecie, Posiłki są tylko pod okiem. Suplementy zostają, bo jest w nich Tydzień.
+    // Pusta zakładka znika, Posiłki są tylko pod okiem. Bez zakładki Suplementy Tydzień stoi sam, dopóki coś w nim zostało.
     const hasFood=!!fill||DAILY.some(x=>!gone(x[1])),daily=suppIds.some(id=>id!=='bor'&&!gone('s-'+id))||supp.day.bor;
     boxNow=panels.box==='meals'&&!showDone?'food':panels.box;
-    if(boxNow==='food'&&!hasFood)boxNow='';
+    if(boxNow==='food'&&!hasFood||boxNow==='supp'&&!daily)boxNow='';
+    const week=daily?'':weekBox(supp),alone=week?`<section class="blk food"><div class="supps">${week}<output role="status"></output></div></section>`:'';
     const read=MAIN.map(([title,list],i)=>{
-      if(list.every(n=>!n.goal||gone('n-'+n.name)))return '';
+      if(gone(i?'cale-vit':'cale-min'))return '';
       const id=i?'vit':'min',on=!!panels[id],all=on&&!!panels[id+'More'];
       return `<section${all?' class="all"':''}><h2${doneClass(skipped(gSel,id)||list.every(n=>!n.goal||measure(log,n).ok))}><button type="button" data-panel="${id}" aria-expanded="${on}">${title}</button>${skipBtn(id,title)}</h2>${on?`<ul>${list.concat(all&&i?MORE_VITS:[]).map(n=>stat(n,!i)).join('')}</ul><button type="button" class="rest" data-panel="${id}More" aria-expanded="${all}">${all?'mniej':'więcej'}</button>`:''}</section>`;
     }).join('');
     return `<section class="hero"><p class="energy"><b${day.ok?' class="ok"':''}>${plain(Math.round(Math.round(day.kcal)/50)*50)}</b> <em>/${KCAL_GOAL}</em> kcal</p>${facts||drinks?`<dl class="macros">${facts}${drinks}</dl>`:''}${meterBar(day.share,day.ok)}</section>
-    ${numDone?finale(wholeDay,'Liczniki dobite'):`<section class="blk food"><div class="picks">${hasFood?pick('food','Jedzenie',foodLeft?'wait':'done'):''}${pick('supp','Suplementy',supp.dayLeft&&!skipped(gSel,'supp')?'wait':'done')}${showDone?pick('meals','Posiłki',''):''}</div>${boxNow==='food'?goalList(log,gone)+skipBtn('food','całe jedzenie','<span>Zalicz</span>'):boxNow==='supp'?supplements(supp)+(daily?skipBtn('supp','suplementy dzienne','<span>Zalicz</span>'):''):boxNow==='meals'?foodList(log):''}</section>
+    ${numDone?finale(wholeDay,'Liczniki dobite')+alone:`${hasFood||daily?`<section class="blk food"><div class="picks">${hasFood?pick('food','Jedzenie',foodLeft?'wait':'done'):''}${daily?pick('supp','Suplementy',supp.dayLeft&&!skipped(gSel,'supp')?'wait':'done'):''}${showDone?pick('meals','Posiłki',''):''}</div>${boxNow==='food'?goalList(log,gone)+skipBtn('food','całe jedzenie','<span>Zalicz</span>'):boxNow==='supp'?supplements(supp)+skipBtn('supp','suplementy dzienne','<span>Zalicz</span>'):boxNow==='meals'?foodList(log):''}</section>`:''}${alone}
     ${read?`<div class="read">${read}</div>`:''}`}`;
   };
   const todo=()=>{
