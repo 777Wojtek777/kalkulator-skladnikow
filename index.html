@@ -2649,7 +2649,7 @@ $('vc').addEventListener('change',event=>{
   changeCounter(input.dataset.total,input.valueAsNumber);
 });
 /* ===== Dashboard Wojtka ===== Tylko pokazuje. Jedzenie wpisuje agent do dane.json. */
-// per100: ilość w 100 g produktu, goal: minimum dnia ustalone przez Wojtka (minerały 30.12.2026). Bez goal to sam licznik.
+// per100: ilość w 100 g produktu, goal: minimum dnia ustalone przez Wojtka (minerały 31.12.2026). Bez goal to sam licznik.
 // Magnez i fosfor w „Reszta”: Health Canada DRI z 19.11.2025.
 const mineral=(name,goal,per100,unit='mg')=>({name,goal,per100,unit});
 const micro=i=>id=>MICRO[id]?.[i];
@@ -2660,9 +2660,9 @@ const vitamin=name=>{
 };
 const added=(name,goal,id)=>mineral(name,goal,x=>x===id?100:0,'g'); // to, co dyktowane w gramach
 const MAIN=[
-  ['Minerały',[mineral('Potas',10000,id=>MINERALS[id]?.[0]),mineral('Sód',8000,id=>MINERALS[id]?.[1]),
-    mineral('Magnez',600,micro(0)),
-    mineral('Wapń',3000,micro(2)),mineral('Fosfor',2000,micro(3)),mineral('Cynk',20,id=>ZINC[id]),{...mineral('Miedź',3,micro(1)),decimal:true}]],
+  ['Minerały',[mineral('Potas',9000,id=>MINERALS[id]?.[0]),mineral('Sód',7000,id=>MINERALS[id]?.[1]),
+    mineral('Magnez',500,micro(0)),
+    mineral('Wapń',2400,micro(2)),mineral('Fosfor',2000,micro(3)),mineral('Cynk',15,id=>ZINC[id]),{...mineral('Miedź',2,micro(1)),decimal:true}]],
   ['Witaminy',['A','B1','B2','B6','B9'].map(vitamin)]
 ];
 const TEN=MAIN.flatMap(([,list])=>list);
