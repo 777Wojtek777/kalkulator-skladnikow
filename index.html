@@ -444,9 +444,9 @@ html{scroll-padding-top:205px}
 /* Szczegóły (cele, jednostki, dawki) widać dopiero po kliknięciu nagłówka. */
 .me #vc .dt{display:none}
 .me #vc .read .all .dt{display:inline}
-.me #vc :is([data-panel]:not(.rest),[data-cycles],[data-tallies]){display:flex;align-items:center;gap:.5rem}
-.me #vc :is([data-panel]:not(.rest),[data-cycles],[data-tallies]):after{content:"";width:.375rem;height:.375rem;margin:0 .125rem .1875rem;border:solid var(--muted);border-width:0 1.5px 1.5px 0;transform:none;rotate:45deg}
-.me #vc :is([data-panel]:not(.rest)[aria-expanded=true],[data-cycles][aria-expanded=true],[data-tallies][aria-expanded=true]):after{transform:none;rotate:225deg;margin-bottom:-.125rem}
+.me #vc :is([data-panel]:not(.rest),[data-cycles],[data-tallies],[data-side]){display:flex;align-items:center;gap:.5rem}
+.me #vc :is([data-panel]:not(.rest),[data-cycles],[data-tallies],[data-side]):after{content:"";width:.375rem;height:.375rem;margin:0 .125rem .1875rem;border:solid var(--muted);border-width:0 1.5px 1.5px 0;transform:none;rotate:45deg}
+.me #vc :is([data-panel]:not(.rest)[aria-expanded=true],[data-cycles][aria-expanded=true],[data-tallies][aria-expanded=true],[data-side][aria-expanded=true]):after{transform:none;rotate:225deg;margin-bottom:-.125rem}
 
 /* Kalorie i makro */
 .me .hero{display:flex;flex-wrap:wrap;align-items:last baseline;justify-content:space-between;gap:.625rem 1rem;padding:.625rem var(--pad) .5rem}
@@ -486,8 +486,8 @@ html{scroll-padding-top:205px}
 .me #vc .jobs h2.done{color:var(--have)}
 .me #vc .jobs ul{margin:0;padding:0;list-style:none}
 .me #vc .jobs li{display:flex;flex-wrap:wrap;align-items:flex-start;column-gap:.5rem;border-top:1px solid var(--line)}
-.me #vc .jobs li button{display:flex;align-items:flex-start;gap:.5rem;min-height:2rem;padding:.375rem 0;text-align:left;white-space:normal;line-height:1.25rem}
-.me #vc .jobs li button{touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.me #vc .jobs li button{display:flex;align-items:flex-start;min-height:2rem;padding:.375rem 0;line-height:1.25rem}
+.me #vc .jobs li :is(button,.txt){touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .me #vc .jobs .sorting li{transition:transform .16s ease}
 .me #vc .jobs .sorting .held{position:relative;z-index:2;border-color:transparent;transition:none}
 .me #vc .jobs .sorting .held.drop{transition:transform .16s ease}
@@ -495,13 +495,18 @@ html{scroll-padding-top:205px}
 .me.dragging,.me.dragging *{cursor:grabbing!important;user-select:none!important}
 @media(prefers-reduced-motion:reduce){.me #vc .jobs .sorting li{transition:none!important}}
 .me #vc .jobs li .sq:before{margin-top:.1875rem}
-.me #vc .jobs li .sq:has(span){flex:1}
-.me #vc .jobs li .sq:not([aria-pressed=true]),.me #vc .jobs .name{color:var(--ink)}
-.me #vc .jobs .name{flex:1;min-width:0;justify-content:space-between}
-.me #vc .jobs .name:after{content:"";flex:none;width:.375rem;height:.375rem;margin:.375rem .25rem 0;border:solid var(--muted);border-width:0 1.5px 1.5px 0;rotate:45deg}
-.me #vc .jobs .name[aria-expanded=true]:after{margin-top:.5625rem;rotate:225deg}
-.me #vc .jobs [aria-pressed=true]+.name{color:var(--have)}
-.me #vc .jobs li p{flex-basis:100%;margin:0;padding:0 0 .625rem 1.375rem;line-height:1.25rem;white-space:pre-line;overflow-wrap:anywhere}
+.me #vc .jobs .txt{flex:1;min-width:0;padding:.375rem 0;color:var(--ink);line-height:1.25rem;white-space:pre-wrap;overflow-wrap:anywhere;cursor:pointer}
+.me #vc .jobs [aria-pressed=true]+.txt{color:var(--have)}
+.me #vc .jobs .txt a{color:inherit;text-decoration:underline;text-decoration-color:var(--muted);text-underline-offset:.125rem}
+.me .jobs .tools{display:flex;margin-right:-.375rem}
+.me #vc .jobs .tools button{width:1.5rem;justify-content:center;color:var(--muted)}
+.me .jobs .tools svg{width:.875rem;height:.875rem;margin-top:.1875rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.me #vc .jobs .tools button:hover{color:var(--ink)}
+.me .jobs form{flex:1;min-width:0;padding:.375rem 0}
+.me .jobs textarea{display:block;box-sizing:border-box;width:100%;min-height:2rem;margin:0;padding:.375rem .5rem;border:0;border-radius:.5rem;background:var(--tile);color:var(--ink);font:inherit;line-height:1.25rem;resize:none;overflow:hidden}
+.me .jobs form div{display:flex;justify-content:flex-end;gap:1rem}
+.me #vc .jobs form [type=submit]{color:var(--ink);font-weight:600}
+@media(max-width:699px){.me #vc .jobs .tools button{width:2.25rem;min-height:2.5rem}.me #vc .jobs form button{min-height:2.5rem;padding:.625rem .5rem}.me .jobs textarea{font-size:16px}}
 
 /* Liczniki: jedzenie z suwakami, płyny i sól */
 .me .food{display:grid;gap:.375rem;padding:0}
@@ -3332,6 +3337,12 @@ const rhythm=MAMA?null:(()=>{
     localStorage.setItem(KEYNAME,m[1]);
     history.replaceState(null,'',location.pathname+location.search);
   }
+  // Zadanie zmienione w aplikacji: base trzyma wartości z czatu sprzed zmiany, mod jej chwilę.
+  // Nowszy wpis z czatu zmienia tylko to pole, w którym sam niesie coś innego niż base.
+  function mine(old,item){
+    const kept=Object.entries(old?.base||{}).filter(([f,v])=>(item[f]??null)===v||f==='text'&&!item.text);
+    return kept.length?{...item,...Object.fromEntries(kept.map(([f])=>[f,old[f]])),base:Object.fromEntries(kept),mod:old.mod}:item;
+  }
   function apply(ops){
     let cleaned=false;
     for(const o of ops.filter(o=>o.op==='only')){
@@ -3353,11 +3364,13 @@ const rhythm=MAMA?null:(()=>{
       if(o.op==='set')for(const x of gone)for(const n of FIELDS[x.kind]||(x.kind==='bed'?(x.data.endDay===o.day?['end']:['bed','wake','planned']):[]))delete o.v[n];
       if(o.op==='set')put(prefix+o.day,{...d,...o.v});
       else if(o.op==='add'){
-        const old=(d[o.list]||[]).find(e=>e.t===o.item.t),item=old?.text&&!o.item.text?{...o.item,text:old.text}:o.item; // opis dopisany w aplikacji zostaje
+        const old=(d[o.list]||[]).find(e=>e.t===o.item.t);
+        if(old?.mod>=o.n)continue; // zadanie zmienione w aplikacji później niż ten wpis
+        const own=mine(old,o.item),item=old?.text&&!own.text?{...own,text:old.text}:own; // opis dopisany w aplikacji zostaje
         put(prefix+o.day,{...d,[o.list]:(d[o.list]||[]).filter(e=>e.t!==item.t).concat(item).sort((x,y)=>x.t-y.t)});
       }
       else if(o.op==='remove'){
-        const x=(d[o.list]||[]).filter(e=>e.t===o.t);if(x.length&&!archive(o.list,o.day,x))continue;
+        const x=(d[o.list]||[]).filter(e=>e.t===o.t);if(x.some(e=>e.mod>=o.n)||x.length&&!archive(o.list,o.day,x))continue;
         put(prefix+o.day,{...d,[o.list]:(d[o.list]||[]).filter(e=>e.t!==o.t)});
       }
       else if(o.op==='supp')tick('supp-day-'+o.day,o.id,o.on);
@@ -3460,41 +3473,108 @@ const rhythm=MAMA?null:(()=>{
   });
   // Zadania dnia wpisane z czatu: lista zadania {t, text, done}; odhaczone znikają, oko je pokazuje.
   // Zadania bez terminu mają stale:true, title i pełny text; stoją w każdym dniu, aż zostaną odhaczone, i nie liczą się do dnia.
-  const jobs=k=>(read(k).zadania||[]).filter(x=>!x.stale);
-  const backlog=()=>Object.keys(localStorage).filter(n=>n.startsWith(key(''))).map(n=>n.slice(key('').length)).flatMap(k=>(read(k).zadania||[]).filter(x=>x.stale).map(x=>({...x,k}))).sort((a,b)=>b.t-a.t);
-  // Ręczna kolejność: lista „dzień|t” w kluczu „kolejnosc-DATA” albo „kolejnosc-bez”, razem z odhaczonymi.
-  // Zadanie spoza niej staje w „Bez terminu” na górze, a w zadaniach dnia na końcu.
+  // Poboczne (poboczne:true) stoją w zwijanej sekcji na dole i też nie liczą się do dnia.
+  const jobs=k=>(read(k).zadania||[]).filter(x=>!x.stale&&!x.poboczne);
+  const backlog=side=>Object.keys(localStorage).filter(n=>n.startsWith(key(''))).map(n=>n.slice(key('').length)).flatMap(k=>(read(k).zadania||[]).filter(x=>side?x.poboczne:x.stale&&!x.poboczne).map(x=>({...x,k}))).sort((a,b)=>b.t-a.t);
+  // Ręczna kolejność: lista „dzień|t” w kluczu „kolejnosc-DATA”, „kolejnosc-bez” albo „kolejnosc-poboczne”, razem z odhaczonymi.
+  // Zadanie spoza niej staje w „Bez terminu” i Pobocznych na górze, a w zadaniach dnia na końcu.
   const jobId=x=>x.k+'|'+x.t;
   const ordered=group=>{
-    const list=group==='bez'?backlog():jobs(group).map(x=>({...x,k:group})),rank=new Map(readLocal('kolejnosc-'+group,[]).map((id,i)=>[id,i]));
-    const at=x=>rank.get(jobId(x))??(group==='bez'?-1:1e9);
+    const loose=group==='bez'||group==='poboczne',list=loose?backlog(group==='poboczne'):jobs(group).map(x=>({...x,k:group})),rank=new Map(readLocal('kolejnosc-'+group,[]).map((id,i)=>[id,i]));
+    const at=x=>rank.get(jobId(x))??(loose?-1:1e9);
     return list.sort((a,b)=>at(a)-at(b));
   };
-  let jobOpen='';
+  let sideOpen=false;
+  const edits=new Map(); // otwarte pola edycji: „dzień|t” → formularz, ten sam element po każdym odświeżeniu
+  const typing=()=>[...edits.values()].some(f=>f.contains(document.activeElement));
+  const linked=s=>String(s??'').split(/((?:https?:\/\/|www\.)[^\s<>"]+)/i).map((x,i)=>{
+    if(!(i%2))return clean(x);
+    let url=x.replace(/[.,;:!?'”’]+$/,'');
+    while(/\)$/.test(url)&&url.split(')').length>url.split('(').length)url=url.slice(0,-1); // nawias zdania, nie adresu
+    return '<a href="'+clean(/^www/i.test(url)?'https://'+url:url)+'" target="_blank" rel="noopener noreferrer" draggable="false">'+clean(url)+'</a>'+clean(x.slice(url.length));
+  }).join('');
+  const icon=d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>';
   function tasks(){
     const row=x=>{
-      const id=jobId(x),more=!!x.title&&x.title!==x.text,on=more&&jobOpen===id;
-      return '<li><button type="button" class="sq" data-job="'+id+'" aria-pressed="'+!!x.done+'"'+(more?' aria-label="'+clean(x.title)+'"':'')+'>'+(more?'':'<span>'+clean(x.text)+'</span>')+'</button>'+
-        (more?'<button type="button" class="name" data-job-more="'+id+'" aria-expanded="'+on+'">'+clean(x.title)+'</button>':'')+(on?'<p>'+clean(x.text)+'</p>':'')+'</li>';
+      const id=jobId(x),text=x.text||x.title,move=x.poboczne?'Przenieś z pobocznych':'Przenieś do pobocznych';
+      if(edits.has(id))return '<li data-id="'+id+'"></li>';
+      return '<li data-id="'+id+'"><button type="button" class="sq" data-job="'+id+'" aria-pressed="'+!!x.done+'" aria-label="'+clean(text)+'"></button><div class="txt" data-job="'+id+'">'+linked(text)+'</div>'+
+        '<div class="tools"><button type="button" data-job-edit="'+id+'" aria-label="Edytuj" title="Edytuj">'+icon('M4 20h4L19 9l-4-4L4 16zM13 7l4 4')+'</button><button type="button" data-job-move="'+id+'" aria-label="'+move+'" title="'+move+'">'+icon(x.poboczne?'M12 20V5M6 11l6-6 6 6':'M12 4v15M6 13l6 6 6-6')+'</button></div></li>';
     };
     const card=(name,group,empty)=>{
-      const all=ordered(group),list=all.filter(x=>showDone||!x.done);
-      return !all.length&&!empty?'':'<section class="blk jobs"><h2'+(all.length&&all.every(x=>x.done)?' class="done"':'')+'>'+name+'</h2>'+(list.length?'<ul data-sort="'+group+'">'+list.map(row).join('')+'</ul>':'<p>'+(all.length?'Zrobione':'Brak zadań')+'</p>')+'</section>';
+      const all=ordered(group),list=all.filter(x=>showDone||!x.done||edits.has(jobId(x))),side=group==='poboczne';
+      return !all.length&&!empty?'':'<section class="blk jobs"><h2'+(all.length&&all.every(x=>x.done)?' class="done"':'')+'>'+(side?'<button type="button" data-side aria-expanded="'+sideOpen+'">'+name+'</button>':name)+'</h2>'+(side&&!sideOpen?'':list.length?'<ul data-sort="'+group+'">'+list.map(row).join('')+'</ul>':'<p>'+(all.length?'Zrobione':'Brak zadań')+'</p>')+'</section>';
     };
-    return card(gSel===TODAY?'Dziś':'Ten dzień',gSel,true)+card('Bez terminu','bez');
+    return card(gSel===TODAY?'Dziś':'Ten dzień',gSel,true)+card('Bez terminu','bez')+card('Poboczne','poboczne');
   }
+  // Zmiana w aplikacji: pamięta wartości z czatu sprzed niej, żeby stary wpis jej nie nadpisał.
+  function change(id,fields,lost){
+    const [k,t]=id.split('|'),d=read(k),list=d.zadania||[],old=list.find(x=>x.t===+t),x=old||lost;
+    if(!x)return renderDash();
+    const next={...x,...fields,base:{...Object.fromEntries(Object.keys(fields).map(f=>[f,x[f]??null])),...x.base},mod:Math.max(Date.now(),Number(localStorage.getItem(DONE))||0)};
+    return write(k,{...d,zadania:old?list.map(y=>y===old?next:y):list.concat(next).sort((a,b)=>a.t-b.t)});
+  }
+  const fit=a=>{a.style.height='auto';a.style.height=a.scrollHeight+'px'};
+  function putEdits(){
+    for(const [id,f] of edits){
+      const li=$('vc').querySelector('.jobs li[data-id="'+id+'"]');
+      if(li&&f.parentElement!==li){li.append(f);fit(f.elements.text)}
+      const [k,t]=id.split('|');if(!li&&!(read(k).zadania||[]).some(x=>x.t===+t))edits.delete(id); // zadanie usunięte z czatu
+    }
+  }
+  addEventListener('resize',()=>{for(const f of edits.values())if(f.isConnected)fit(f.elements.text)});
+  function edit(id){
+    const [k,t]=id.split('|'),x=(read(k).zadania||[]).find(x=>x.t===+t);if(!x)return renderDash();
+    const f=document.createElement('form'),text=x.text||x.title||'';
+    f.innerHTML='<textarea name="text" rows="1" aria-label="Treść zadania"></textarea><div><button type="button" data-job-cancel>Anuluj</button><button type="submit">Zapisz</button></div>';
+    f.item=x;f.elements.text.value=text;edits.set(id,f);renderDash();
+    f.elements.text.focus({preventScroll:true});f.elements.text.setSelectionRange(text.length,text.length);f.scrollIntoView({block:'nearest'});
+  }
+  const formId=f=>[...edits].find(([,x])=>x===f)?.[0];
+  function closeEdit(f,save){
+    const id=formId(f);if(!id)return;
+    const text=f.elements.text.value.trim();
+    if(save&&!text)return f.elements.text.focus();
+    edits.delete(id);
+    if(save&&text!==(f.item.text||f.item.title)){if(change(id,{text},f.item)===false){edits.set(id,f);return}}
+    else renderDash();
+    $('vc').querySelector('[data-job-edit="'+id+'"]')?.focus({preventScroll:true});
+  }
+  $('vc').addEventListener('submit',e=>{if(formId(e.target)){e.preventDefault();closeEdit(e.target,true)}});
+  $('vc').addEventListener('input',e=>{if(e.target.form&&formId(e.target.form))fit(e.target)});
+  $('vc').addEventListener('keydown',e=>{
+    const f=e.target.form;if(!f||!formId(f)||e.isComposing)return;
+    if(e.key==='Escape'){e.preventDefault();closeEdit(f)}
+    else if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();closeEdit(f,true)}
+  });
+  // Na telefonie stuknięcie obok nie zabiera kursora z pola, a pisanie wstrzymuje odświeżanie.
+  $('vc').addEventListener('click',e=>{if(typing()&&!e.target.closest('.jobs form'))document.activeElement.blur()},true);
   $('vc').addEventListener('click',e=>{
-    const m=e.target.closest('[data-job-more]');
-    if(m){jobOpen=jobOpen===m.dataset.jobMore?'':m.dataset.jobMore;return renderDash()}
-    const b=e.target.closest('[data-job]');if(!b)return;
+    const on=s=>e.target.closest(s);
+    if(on('.txt a'))return;
+    if(on('[data-side]')){sideOpen=!sideOpen;return renderDash()}
+    if(on('[data-job-cancel]'))return closeEdit(e.target.form||on('form'));
+    const w=on('[data-job-edit]');if(w)return edit(w.dataset.jobEdit);
+    const m=on('[data-job-move]');
+    if(m){
+      const id=m.dataset.jobMove,[k,t]=id.split('|'),x=(read(k).zadania||[]).find(x=>x.t===+t);
+      // Zadanie z innego dnia wraca do „Bez terminu”, żeby nie zniknęło w tamtym dniu.
+      return void change(id,x?.poboczne?{poboczne:false,...(!x.stale&&k!==gSel?{stale:true}:{})}:{poboczne:true});
+    }
+    const b=on('[data-job]');if(!b)return;
     const [k,t]=b.dataset.job.split('|'),d=read(k);
     write(k,{...d,zadania:d.zadania.map(x=>x.t===+t?{...x,done:!x.done}:x)});
   });
   /* ----- Przestawianie zadań: myszą od razu, palcem po przytrzymaniu ----- */
   const HOLD_TOUCH=300,GLIDE=160,still=matchMedia('(prefers-reduced-motion:reduce)');
   let drag=null,dirty=false,swallow=false; // drag: chwycone zadanie; dirty: przerysowanie czeka na koniec; swallow: klik po przeciągnięciu nic nie robi
-  const holdPaint=()=>dirty=!!drag;
-  const flush=()=>{if(dirty&&!drag)renderDash()};
+  const holdPaint=()=>dirty=!!drag||typing();
+  // Odświeżenie wstrzymane w trakcie pisania rusza po wyjściu z pola, ale nie między naciśnięciem a kliknięciem.
+  let pressed=false;
+  const flush=()=>{if(dirty&&!drag&&!pressed&&!typing())renderDash()};
+  addEventListener('pointerdown',()=>{pressed=true},true);
+  for(const n of ['pointerup','pointercancel'])addEventListener(n,()=>{pressed=false;setTimeout(flush,80)},true);
+  $('vc').addEventListener('focusout',()=>setTimeout(flush,80));
   const disarm=()=>{clearTimeout(drag.hold);drag=null;setTimeout(flush,80)}; // po kliku, żeby przerysowanie go nie zgubiło
   function lift(){
     const d=drag,ul=d.li.parentElement;
@@ -3535,7 +3615,7 @@ const rhythm=MAMA?null:(()=>{
   }
   // Zapis liczony ze świeżej listy: w trakcie mogło dojść albo zniknąć inne zadanie.
   function saveOrder({li,rows,i,to}){
-    const id=r=>r?.querySelector('[data-job]').dataset.job,me=id(li),group=li.parentElement.dataset.sort,ids=ordered(group).map(jobId);
+    const id=r=>r?.dataset.id,me=id(li),group=li.parentElement.dataset.sort,ids=ordered(group).map(jobId);
     dirty=true;
     if(!ids.includes(me))return;
     const rest=ids.filter(x=>x!==me),others=rows.filter(r=>r!==li),prev=rest.indexOf(id(others[to-1])),next=rest.indexOf(id(others[to]));
@@ -3557,7 +3637,7 @@ const rhythm=MAMA?null:(()=>{
     if(drag?.off)settle();else if(drag)disarm();
     swallow=false;
     const li=e.target.closest('.jobs li');
-    if(!li||e.button||!e.isPrimary||e.target.closest('p')||li.parentElement.children.length<2)return void setTimeout(flush,80);
+    if(!li||e.button||!e.isPrimary||e.target.closest('.tools,form')||li.parentElement.children.length<2)return void setTimeout(flush,80);
     const touch=e.pointerType!=='mouse';
     drag={li,id:e.pointerId,touch,x0:e.clientX,y0:e.clientY,y:e.clientY,hold:touch?setTimeout(lift,HOLD_TOUCH):0};
   });
@@ -3581,7 +3661,7 @@ const rhythm=MAMA?null:(()=>{
   $('vc').addEventListener('click',e=>{if(moving()||swallow&&e.detail){swallow=false;e.preventDefault();e.stopPropagation()}},true);
   $('vc').addEventListener('touchmove',e=>{if(drag?.on&&e.cancelable)e.preventDefault()},{passive:false});
   $('vc').addEventListener('contextmenu',e=>{if(drag?.touch)e.preventDefault()});
-  return {holdPaint,dragging:()=>!!drag,tasks,tasksDone:()=>jobs(gSel).length>0&&jobs(gSel).every(x=>x.done),part,stops,resting,mount,focused,fold:()=>early.clear(),archive,again,trainings,ready:()=>[0,1,2].every(ready),share:()=>[0,1,2].filter(ready).length/3,asleep:()=>{const n=read(night()),d=read(today());return pending(n)||d.end?n.bed||d.end||Date.now():0}};
+  return {holdPaint,dragging:()=>!!drag||edits.size>0,tasks,tasksDone:()=>jobs(gSel).length>0&&jobs(gSel).every(x=>x.done),part,stops,resting,mount:f=>{mount(f);putEdits()},focused,fold:()=>early.clear(),archive,again,trainings,ready:()=>[0,1,2].every(ready),share:()=>[0,1,2].filter(ready).length/3,asleep:()=>{const n=read(night()),d=read(today());return pending(n)||d.end?n.bed||d.end||Date.now():0}};
 })();
 function toggleSupp(id){
   const key='supp-day-'+gSel,set=new Set(readLocal(key,[]));
@@ -3999,7 +4079,7 @@ let fireDay='',fireFull=false;
 function feedFire(ready,log,supp){
   if(!campfire||gSel!==TODAY)return;
   const key=k=>KEY+'-ogien-'+k,avg=a=>a.reduce((x,y)=>x+y,0)/(a.length||1),cap=v=>Math.max(0,Math.min(1,v||0));
-  const tasks=(readLocal('rytm-'+TODAY,{}).zadania||[]).every(x=>x.done||x.stale),full=ready.num&&ready.do&&tasks;
+  const tasks=(readLocal('rytm-'+TODAY,{}).zadania||[]).every(x=>x.done||x.stale||x.poboczne),full=ready.num&&ready.do&&tasks;
   const goals=TEN.filter(n=>n.goal).map(n=>{const m=measure(log,n);return m.ok?1:cap(m.share)}).concat(DAILY.map(x=>goalMet(log,x)?1:cap(got(log,x[1],x[3])/x[2])),drinksMet(log)?1:cap(waterOf(log)/WATER_GOAL),saltMet(log)?1:cap(vOf(log,'sol')/SALT_GOAL));
   const part=full?1:.98*avg([cap(kcalDay(TODAY).share),avg(goals),avg(goals),skipped(TODAY,'supp')?1:cap(supp[0]/(supp[1]||1)),rhythm.share()]);
   let was=false,warm=false;
@@ -4059,7 +4139,7 @@ function paintDash(){
     ${weekBox(supp)}<output role="status"></output></div>`;
   };
   const numDone=!fill&&!showDone&&countersDone(log)&&!Object.keys(held).some(k=>k!=='tydzien'&&!k.startsWith('w-'));
-  const wholeDay=countersDone(log)&&rhythm.ready()&&(readLocal('rytm-'+gSel,{}).zadania||[]).every(x=>x.done||x.stale);
+  const wholeDay=countersDone(log)&&rhythm.ready()&&(readLocal('rytm-'+gSel,{}).zadania||[]).every(x=>x.done||x.stale||x.poboczne);
   // Zakładka Suplementy zależy tylko od dziennych; Tydzień ma własny kolor nagłówka, bo do niedzieli zawsze coś w nim zostaje.
   const counters=()=>{
     const supp=suppPanel(gone),foodLeft=!DAILY.every(x=>goalMet(log,x)),pick=(id,name,cls)=>`<button type="button" data-box="${id}" aria-expanded="${boxNow===id}"${cls?` class="${cls}"`:''}>${name}</button>`;
