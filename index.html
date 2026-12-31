@@ -4061,7 +4061,7 @@ function paintDash(){
       const id=i?'vit':'min',on=!!panels[id],all=on&&!!panels[id+'More'];
       return `<section${all?' class="all"':''}><h2${doneClass(skipped(gSel,id)||list.every(n=>!n.goal||measure(log,n).ok))}><button type="button" data-panel="${id}" aria-expanded="${on}">${title}</button>${skipBtn(id,title)}</h2>${on?`<ul>${list.concat(all&&i?MORE_VITS:[]).map(n=>stat(n,!i)).join('')}</ul><button type="button" class="rest" data-panel="${id}More" aria-expanded="${all}">${all?'mniej':'więcej'}</button>`:''}</section>`;
     }).join('');
-    return `<section class="hero"><p class="energy"><b${day.ok?' class="ok"':''}>${plain(Math.round(day.kcal/50)*50)}</b> <em>/${KCAL_GOAL}</em> kcal</p>${facts||drinks?`<dl class="macros">${facts}${drinks}</dl>`:''}${meterBar(day.share,day.ok)}</section>
+    return `<section class="hero"><p class="energy"><b${day.ok?' class="ok"':''}>${plain(Math.round(Math.round(day.kcal)/50)*50)}</b> <em>/${KCAL_GOAL}</em> kcal</p>${facts||drinks?`<dl class="macros">${facts}${drinks}</dl>`:''}${meterBar(day.share,day.ok)}</section>
     ${numDone?finale(wholeDay,'Liczniki dobite'):`<section class="blk food"><div class="picks">${hasFood?pick('food','Jedzenie',foodLeft?'wait':'done'):''}${pick('supp','Suplementy',supp.dayLeft&&!skipped(gSel,'supp')?'wait':'done')}${showDone?pick('meals','Posiłki',''):''}</div>${boxNow==='food'?goalList(log,gone)+skipBtn('food','całe jedzenie','<span>Zalicz</span>'):boxNow==='supp'?supplements(supp)+(daily?skipBtn('supp','suplementy dzienne','<span>Zalicz</span>'):''):boxNow==='meals'?foodList(log):''}</section>
     ${read?`<div class="read">${read}</div>`:''}`}`;
   };
