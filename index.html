@@ -393,6 +393,7 @@ html{scroll-padding-top:205px}
 @media(prefers-reduced-motion:reduce){.me .finale *{animation:none!important}}
 .me.asleep #ognisko{height:70vh}
 .me body{padding-bottom:9rem}
+.me[data-view=num] body{padding-bottom:0} /* lista składników mieści się w oknie bez przewijania */
 .me .nav,.me #vk,.me #vp,.me #vz,.me #ve{display:none}
 .me .w{max-width:28rem;padding:calc(.75rem + env(safe-area-inset-top)) calc(.75rem + env(safe-area-inset-right)) calc(1rem + env(safe-area-inset-bottom)) calc(.75rem + env(safe-area-inset-left))}
 .me #vc{font-size:var(--f4);line-height:1.25rem;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -519,6 +520,13 @@ html{scroll-padding-top:205px}
 .me .goal>.val{grid-column:4}
 .me .goal>.aim{color:var(--muted)}
 .me #vc .goal>.aim em{color:var(--muted)}
+.me #vc .quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--col);padding-top:.375rem}
+.me #vc .quick li{display:flex;align-items:center;gap:.375rem;height:var(--row)}
+.me .quick span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.me #vc .quick button{flex:none;height:var(--row);font-size:inherit;font-weight:500;line-height:var(--row);white-space:nowrap;touch-action:manipulation}
+.me #vc .quick .had{color:var(--have)}
+.me #vc .quick .plus{color:var(--muted);text-align:right}
+.me #vc .quick button:active{color:var(--ink)}
 .me .goal>[data-fill]{grid-column:1/-1;margin-top:.25rem}
 .me #vc :is([data-more],[data-step]){height:1.25rem;color:var(--ink);font-size:var(--f2);font-weight:300;line-height:1.25rem}
 .me [data-fill] .bar{cursor:ew-resize;touch-action:pan-y}
@@ -684,6 +692,7 @@ html{scroll-padding-top:205px}
   .me #vc .tabs button{height:2.375rem}
   .me #vc .goals{gap:.875rem;padding-top:.375rem}
   .me #vc .picks button{min-height:2.375rem}
+  .me #vc .quick :is(li,button){height:2.25rem;line-height:2.25rem}
   .me #vc .goal>[data-more]{position:relative;z-index:1;height:2.75rem;margin:-.75rem 0}
   .me [data-fill] .bar i{inset:-1rem 0 -.875rem}
   .me #vc :is(.marks button,.cyc,[data-supp-week],.wakebar button){min-height:2.25rem}
@@ -2833,6 +2842,14 @@ function setAmount(k,want){
   LOG[gSel]=log;DEL.push(...gone);
   save();
 }
+// Składniki spoza celów do dodania jednym plusem: id, nazwa, porcja, jednostka, gramy na jednostkę. Klik w dzisiejszą ilość zdejmuje jedną porcję.
+const QUICK=[['jajko','Jajko',1,'szt.',50],['banan','Banan',80,'g',1],['dakt','Daktyle',25,'g',1],['cukier','Cukier',10,'g',1],['miod','Miód',10,'g',1],
+  ['dzem_wis100','Dżem wiśn.',20,'g',1],['dzem_mal','Dżem mal.',20,'g',1],['mascarpone','Mascarpone',50,'g',1],['savoiardi','Biszkopty',1,'szt.',8],['kak_n','Kakao',5,'g',1],
+  ['ghee','Ghee',5,'g',1],['maslo','Masło',10,'g',1],['sm36','Śmietanka',50,'ml',1.01],['gouda','Gouda',20,'g',1],['jablko','Jabłko',150,'g',1],
+  ['ziem_g','Ziemniaki',100,'g',1],['pomidor','Pomidor',50,'g',1],['barszcz','Barszcz',250,'ml',1],['galareta','Galareta',150,'g',1],['skorupka','Wapń',500,'mg',.0025]];
+const quickList=log=>`<ul class="quick">${QUICK.map(([id,name,n,unit,g])=>{
+  const sum=log.reduce((a,e)=>a+(e.id===id&&!e.o?e.g:0),0)/g,step=+(n*g).toFixed(3),off=gSel>TODAY?'disabled':'';
+  return `<li><span>${name}</span>${sum>.04?`<button type="button" class="had" data-step="-${step}" data-id="${id}" title="Cofnij ${n} ${unit}" aria-label="${name} ${plain(sum)} ${unit}, cofnij ${n} ${unit}" ${off}>${plain(sum)}</button>`:''}<button type="button" class="plus" data-step="${step}" data-id="${id}" aria-label="${name} plus ${n} ${unit}" ${off}>+${n} ${unit}</button></li>`}).join('')}</ul>`;
 let fill=null; // fill: właśnie ciągnięta kreska
 let view=(v=>v==='do'||v==='zad'?v:'num')(readLocal('widok','num')); // ostatnio otwarta zakładka: liczniki albo odhaczanie
 const goalMet=(log,[name,k,min,unit])=>skipped(logDay(log),k)||met(log,name,got(log,k,unit),min);
@@ -4144,7 +4161,7 @@ function paintDash(){
   const counters=()=>{
     const supp=suppPanel(gone),foodLeft=!DAILY.every(x=>goalMet(log,x)),pick=(id,name,cls)=>`<button type="button" data-box="${id}" aria-expanded="${boxNow===id}"${cls?` class="${cls}"`:''}>${name}</button>`;
     // Pusta zakładka znika, Posiłki są tylko pod okiem. Tydzień znika razem z zakładką Suplementy.
-    const hasFood=!!fill||DAILY.some(x=>!gone(x[1])),daily=suppIds.some(id=>id!=='bor'&&!gone('s-'+id))||supp.day.bor;
+    const goalsLeft=!!fill||DAILY.some(x=>!gone(x[1])),hasFood=goalsLeft||gSel===TODAY,daily=suppIds.some(id=>id!=='bor'&&!gone('s-'+id))||supp.day.bor;
     boxNow=panels.box==='meals'&&!showDone?'food':panels.box;
     if(boxNow==='food'&&!hasFood||boxNow==='supp'&&!daily)boxNow='';
     const read=MAIN.map(([title,list],i)=>{
@@ -4153,7 +4170,7 @@ function paintDash(){
       return `<section${all?' class="all"':''}><h2${doneClass(skipped(gSel,id)||list.every(n=>!n.goal||measure(log,n).ok))}><button type="button" data-panel="${id}" aria-expanded="${on}">${title}</button>${skipBtn(id,title)}</h2>${on?`<ul>${list.concat(all&&i?MORE_VITS:[]).map(n=>stat(n,!i)).join('')}</ul><button type="button" class="rest" data-panel="${id}More" aria-expanded="${all}">${all?'mniej':'więcej'}</button>`:''}</section>`;
     }).join('');
     return `<section class="hero"><p class="energy"><b${day.ok?' class="ok"':''}>${plain(Math.round(Math.round(day.kcal)/50)*50)}</b> <em>/${KCAL_GOAL}</em> kcal</p>${facts||drinks?`<dl class="macros">${facts}${drinks}</dl>`:''}${meterBar(day.share,day.ok)}</section>
-    ${numDone?finale(wholeDay,'Liczniki dobite'):`${hasFood||daily?`<section class="blk food"><div class="picks">${hasFood?pick('food','Jedzenie',foodLeft?'wait':'done'):''}${daily?pick('supp','Suplementy',supp.dayLeft&&!skipped(gSel,'supp')?'wait':'done'):''}${showDone?pick('meals','Posiłki',''):''}</div>${boxNow==='food'?goalList(log,gone)+skipBtn('food','całe jedzenie','<span>Zalicz</span>'):boxNow==='supp'?supplements(supp)+skipBtn('supp','suplementy dzienne','<span>Zalicz</span>'):boxNow==='meals'?foodList(log):''}</section>`:''}
+    ${numDone?finale(wholeDay,'Liczniki dobite'):`${hasFood||daily?`<section class="blk food"><div class="picks">${hasFood?pick('food','Jedzenie',foodLeft?'wait':'done'):''}${daily?pick('supp','Suplementy',supp.dayLeft&&!skipped(gSel,'supp')?'wait':'done'):''}${showDone?pick('meals','Posiłki',''):''}</div>${boxNow==='food'?(goalsLeft?goalList(log,gone)+skipBtn('food','całe jedzenie','<span>Zalicz</span>'):'')+quickList(log):boxNow==='supp'?supplements(supp)+skipBtn('supp','suplementy dzienne','<span>Zalicz</span>'):boxNow==='meals'?foodList(log):''}</section>`:''}
     ${read?`<div class="read">${read}</div>`:''}`}`;
   };
   const todo=()=>{
